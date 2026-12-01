@@ -361,3 +361,17 @@ the surface calculation. New physical parameter values are calculated by PHOEBE.
 
 GPL-3.0-or-later. See LICENSE and NOTICE.txt. Independent educational prototype;
 not an official PHOEBE distribution or a complete scientific analysis pipeline.
+
+### Tuned Kepler surface preview
+
+The workbench example **Kepler · KIC 4544587 (tuned, tides + irradiation, with RVs)**
+shares the unfolded Kepler observations and measured RVs with the original
+example. It starts from the recorded workbench solution, not a published fit:
+1.89 solar masses, 6300 K, 87.9° inclination, and eccentricity 0.268. The
+PHOEBE light-curve overlay still uses Johnson V, not the Kepler passband.
+With both Roche distortion and Horvat irradiation enabled, the local preview
+interpolates 21 native PHOEBE models. It is bounded in each parameter and
+limits combinations of slider changes; beyond it, the exact engine still
+runs. Changing the epoch rephases the observations, not the orbital curve.
+Use `tools/train_kic_surface.py` to regenerate the artifact and score its
+independent native holdouts.

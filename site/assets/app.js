@@ -15,6 +15,9 @@ const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 applyColabRuntimeUI(document,colabNativeMode);
 const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
+const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
+  eccentricity:.268,omega:329,temperature_ratio:.935,mass_ratio:.84,
+  primary_mass:1.89,primary_teff:6300,distortion:true,irradiation:true};
 const GROUPS = [
   {name:'Orbit',items:[
     ['inclination','Inclination',0,90,.1,1,'°','0° is face-on. At 90° the orbit is edge-on.'],
@@ -40,7 +43,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
-let predictObservedRange = null;
+let predictObservedRange = null, predictKicSurface = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=modelMode;
@@ -239,6 +242,8 @@ const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curv
 function approximateView() {
   const p=state.parameters;
   if(unphysicalReason(p))return null;
+  const kic=state.dataset && predictKicSurface?.(p);
+  if(kic)return {...kic,...compareDisplayCurve(kic,normalizedData()),omitted:[]};
   const referenceScale=p.primary_mass===1.2 && p.primary_teff===6300;
   if(!referenceScale){
     if(!state.dataset)return null;
@@ -558,6 +563,8 @@ function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
+  if(dragView?.surfaceRegion==='KIC 4544587 neighborhood')
+    return `${prefix} · KIC 4544587 · tides and heating · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
   if(state.parameters.contact)return `${prefix} · contact envelope · native validation required`;
   if(state.parameters.semidetached)return `${prefix} · semi-detached · ${state.parameters.donor} donor · native validation required`;
@@ -1129,13 +1136,16 @@ async function loadExample(notify=true) {
   const id=++exampleRequest,choice=$('example-choice').value;
   try{
     const observed=OBSERVATION_EXAMPLES[choice];
-    const response=await fetch(new URL('../'+(observed?.path||choice),import.meta.url));
+    const tuned=choice==='kepler-tuned';
+    const path=tuned?'examples/kepler-4544587-time.json':observed?.path||choice;
+    const response=await fetch(new URL('../'+path,import.meta.url));
     if(!response.ok)throw Error('The example could not be loaded.');
     const data=observed?observationDataset(observed,parseText(await response.text())):await response.json();
     if(id!==exampleRequest || choice!==$('example-choice').value || state.fitting)return;
     const parameters=observed?observed.parameters:choice==='example.json'?DEFAULTS:(data.truth||data.starting_parameters);
-    installDataset(data,parameters);
-    if(notify)toast('Loaded '+data.name+'.');
+    installDataset(tuned?{...data,name:'Kepler · KIC 4544587 (tuned, unfolded)'}:data,
+      tuned?{...parameters,...KIC_TUNED}:parameters);
+    if(notify)toast('Loaded '+(tuned?'the tuned KIC 4544587 example':data.name)+'.');
   }catch(e){if(id===exampleRequest)toast(cleanError(e));}
 }
 function bindEvents() {
@@ -1396,6 +1406,14 @@ Promise.all([
   fetch(new URL('../study/table.json?v=dae38a397d622654',import.meta.url)).then(r=>r.json()),
 ]).then(([module,spec,table])=>{predictObservedRange=module.makeObservedRangePredictor(spec,table);refreshPreview();})
   .catch(error=>console.warn('Observed-range preview unavailable',error));
+Promise.all([
+  import('../experiment/kic-surface-predict.mjs?v=kic1'),
+  fetch(new URL('../experiment/kic-surface-model.json?v=kic1',import.meta.url)).then(r=>{
+    if(!r.ok)throw Error(r.status);
+    return r.json();
+  }),
+]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
+  .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
 const regionDetails=document.createElement('details');
 regionDetails.className='small';
 const regionTitle=document.createElement('summary');
@@ -1447,7 +1465,7 @@ const nativeFiles=bindNativeFiles(()=>{
 renderControls();bindEvents();drawPlots();
 const exampleSlug=new URLSearchParams(location.search).get('example');
 const picker=$('example-choice');
-const linked=Array.from(picker.options).find(option=>option.value==='examples/'+exampleSlug+'.json');
+const linked=Array.from(picker.options).find(option=>option.value==='examples/'+exampleSlug+'.json' || (exampleSlug==='kepler-tuned' && option.value==='kepler-tuned'));
 const linkedObserved=Array.from(picker.options).find(option=>option.value==='observed-'+exampleSlug);
 if(linked||linkedObserved)picker.value=(linked||linkedObserved).value;
 await loadExample(false);
