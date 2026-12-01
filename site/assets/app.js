@@ -27,10 +27,10 @@ const GROUPS = [
     ['omega','Periastron angle',0,360,1,0,'°','The orientation of an eccentric orbit.'],
   ]},
   {name:'The stars',items:[
-    ['radius_primary','Primary radius / separation',.025,.32,.002,3,'','Larger stars generally make broader eclipses.'],
-    ['radius_secondary','Secondary radius / separation',.02,.29,.002,3,'','Compare the eclipse widths and depths.'],
+    ['radius_primary','Primary radius / separation',.015,.32,.002,3,'','Larger stars generally make broader eclipses.'],
+    ['radius_secondary','Secondary radius / separation',.015,.29,.002,3,'','Compare the eclipse widths and depths.'],
     ['fillout_factor','Contact fill-out factor',.05,.67,.005,3,'','Sets the shared Roche-envelope potential in contact mode.'],
-    ['temperature_ratio','Temperature ratio T₂ / T₁',.50,1.14,.005,3,'','Watch the relative depths of the two eclipses.'],
+    ['temperature_ratio','Temperature ratio T₂ / T₁',.40,1.40,.005,3,'','Watch the relative depths of the two eclipses.'],
     ['mass_ratio','Mass ratio M₂ / M₁',.14,1.5,.01,2,'','At fixed fractional radii, changing mass ratio mainly shifts surface gravity in the spherical preview.'],
   ]},
   {name:'Stellar scale',items:[
@@ -45,7 +45,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
-let predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
+let predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=modelMode;
@@ -242,6 +242,12 @@ const previewTier=curve=>curve?.previewConfidence || (curve?.exploratory?'cautio
 const previewColor=curve=>({good:'#248a5a',caution:'#b56a08',outside:'#c43d3d'})[previewTier(curve)]||'#b56a08';
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 function approximateView() {
+  const existing=existingApproximateView();
+  if((existing && !existing.omitted?.length && !existing.primaryMassHeld) || !state.dataset) return existing;
+  const curve=predictCatalogRange?.(state.parameters);
+  return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : existing;
+}
+function existingApproximateView() {
   const p=state.parameters;
   if(unphysicalReason(p))return null;
   const isKic=state.dataset?.provenance?.paper==='https://doi.org/10.1093/mnras/stt886';
@@ -579,6 +585,8 @@ function previewLabel() {
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
+  if(dragView?.catalogRange)
+    return `Red · approximate ${dragView.surfaceMode} · native PHOEBE on release`;
   if(dragView?.contactTemperatureSketch)
     return 'Red · rough contact preview · temperature-adjusted · exact on release';
   if(dragView?.primaryTemperatureSketch)
@@ -1070,7 +1078,7 @@ function drawChart(canvas,residual) {
         if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
       // Wide teaching previews keep a continuous soft stroke.
-      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch&&!curve.contactTemperatureSketch) ? [6,4] : []);ctx.beginPath();
+      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch&&!curve.contactTemperatureSketch&&!curve.catalogRange) ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
       ctx.stroke();ctx.restore();
     }
@@ -1447,6 +1455,14 @@ Promise.all([
   }),
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
+Promise.all([
+  import('../experiment/cabbage-range-predict.mjs?v=catalog1'),
+  fetch(new URL('../experiment/cabbage-range-model.json.gz?v=catalog1',import.meta.url)).then(r=>{
+    if(!r.ok)throw Error(r.status);
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  }),
+]).then(([module,spec])=>{predictCatalogRange=module.makeCabbageRangePredictor(spec);refreshPreview();})
+  .catch(error=>console.warn('Catalog-range preview unavailable',error));
 fetch(new URL('../experiment/primary-temperature-model.json?v=teff1',import.meta.url))
   .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
   .then(spec=>{predictPrimaryTemperature=makePrimaryTemperaturePredictor(spec);refreshPreview();})

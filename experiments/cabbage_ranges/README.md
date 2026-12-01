@@ -1,0 +1,54 @@
+# Kepler catalog-guided preview expansion
+
+This updates **display-only** previews in the Fit and Timing Colab workbench. Existing validated paths retain priority. Missing previews can use a fuzzy red approximation that uses the entered temperature and mass, not the old reference values. On slider release the workbench still computes with the native Colab engine. The approximation is not used for fitting or export. Temperature ratio entry widened from 0.50–1.14 to 0.40–1.40; both fractional-radius minima are now 0.015. Widening entry does not imply every combination is trained or in the native atmosphere grid.
+
+## Coverage against the Cabbage first pass
+
+The supplied run has 2,920 orbital ephemerides (2,907 KICs), of which 2,824 produced a scored first-pass shape. The following is a **parameter admission audit**, not a claim that the fitted parameters are correct. Mapping uses the selected geometry, circular secondary donor and 0.2 contact fill-out assumptions from the run, Roche distortion, heating off, and 1.2 solar masses where no in-range SB2 conditional estimate is available. Prior counts use the ordinary released router with no pre-existing exact curve or dataset-specific metadata, and require no physics omitted. The old UI's control limits also count as exclusions. New counts include old paths, new limits, and the new red path.
+
+| First-pass geometry | Scored | Prior preview | Updated preview | Gain |
+|---|---:|---:|---:|---:|
+| Detached, Roche tides | 888 | 0 | 580 | +580 |
+| Contact | 1,513 | 337 | 514 | +177 |
+| Secondary-donor semi-detached | 423 | 22 | 58 | +36 |
+| **Total** | **2,824** | **359** | **1,152** | **+793** |
+
+Temperature ratio was the most frequent old slider exclusion: 190 detached, 592 contact, and 221 semi-detached rows. Other significant holes were the free-star radius in semi-detached cases, the fixed stellar scale for old detached/contact models, and the joint geometry of small or eccentric detached systems when tides were selected. Expanded models do not imply support for irradiation, primary-donor semi-detached parameter combinations beyond prior models, the long-period contact tail, spot physics, or atmosphere-grid failures. Both semi-detached donor choices remain available in the workbench. The new model addresses **only the secondary donor**, since Cabbage used only that donor.
+
+## Scientific validation
+
+Fit data are synthesized by **native PHOEBE 2.5.4, Johnson V**, on 129 phase samples from the workbench's own geometry/atmosphere physics, with higher mesh resolution for tests. Catalog solutions are used for learning where to simulate, never as authoritative geometries, absolute masses, or training flux. The Cabbage fit uses Kepler-band blackbody flux with exposure integration; these validations measure the workbench preview relative to the workbench native curve, **not against Kepler photometry**. Compared curve shapes use independent median normalization. The residual uses a spherical eclipse calculation as a baseline and learns the remaining shape from native synthetic curves. Red requires joint support in the feature space, physical consistency, and a broad atmosphere screen. A red curve is not an error bound for individual stars.
+
+KIC identity partitions training, tuning and held-out design groups. Training augments joint ranges rather than simply duplicating common assumed q and fill-out values. A separately seeded synthetic secondary-donor validation supplement increases the small original native-finite test set. Supplemental cases were not used for training or model selection.
+
+| Mode | Native attempts | Finite | Displayed / finite holdouts | 95th-percentile flux RMS | Worst sampled phase |
+|---|---:|---:|---:|---:|---:|
+| Detached, spherical | 102 | 82 | 20 / 27 | 0.15% | 0.80% |
+| Detached, Roche tides | 156 | 130 | 21 / 26 | 0.39% | 1.77% |
+| Contact | 154 | 143 | 26 / 30 | 0.21% | 0.56% |
+| Secondary-donor semi-detached | 176 | 130 | 24 / 46 | 0.66% | 2.55% |
+
+There were 485 finite curves out of 588 attempts; atmosphere extrapolation was the dominant failure. The semi-detached row combines 10 of 16 original KIC holdouts and 14 of 30 supplementary synthetic holdouts. Inclination sweeps on separate KICs gave 13 measurable admitted pairs across the three Roche modes; median response cosine exceeded 0.998 in each. All results are finite-sample measurements at the model phase grid; narrow unresolved features and deviations from assumed physics remain possible.
+
+## What the catalog fit does and does not establish
+
+- The fit selected a contact shape on 1,513 ephemerides, but 1,121 of those solutions had inclination below 40 degrees, 810 below 15 degrees, and 1,488 used an assumed mass ratio. This is not a reliable count of contact binaries. Long periods and low amplitudes can let a contact model resemble an almost constant light curve.
+- 835 of 2,824 first-pass choices beat the held-out Fourier fit, and only 77 escaped all of the run's poor-fit criteria. The latter are stringent, not a declaration that the remaining data are bad. Spectroscopy, eclipse coverage and better physical models matter much more than extending the sliders to extreme solutions.
+- KIC 6312521 is a useful example: the workbench now previews its published-style detached solution with non-reference temperature and small radii. Ten independent checks across ±2° in inclination, with and without Roche tides, gave at most 0.204% flux RMS and 1.05% at a sampled phase. The Cabbage choice for that target was a poorly fitting secondary-donor semi-detached solution, which would put the secondary near 2,322 K; it is not a target for extending this Johnson V approximation.
+- KIC 9164694 illustrates a different limitation: a photometric contact fit used q=0.65, whereas the two published RV epochs suggest about 0.20. A quick preview cannot resolve that disagreement. The previously available unheated rough contact preview remains; the new model does not synthesize irradiation.
+
+## Reproduction
+
+From repository root with native PHOEBE 2.5.4, numpy, scipy and Node. Use the supplied Cabbage `summary.csv`; it is not distributed in this repository.
+
+```sh
+python experiments/cabbage_ranges/design.py /path/to/summary.csv runs/cabbage
+node experiments/cabbage_ranges/baseline.mjs <runs/cabbage/catalog.json >runs/cabbage/baseline.json
+python experiments/cabbage_ranges/simulate.py runs/cabbage --workers 7
+python experiments/cabbage_ranges/supplement.py runs/cabbage-supplement
+python experiments/cabbage_ranges/simulate.py runs/cabbage-supplement --workers 7
+OPENBLAS_NUM_THREADS=1 python experiments/cabbage_ranges/fit.py runs/cabbage --supplement runs/cabbage-supplement
+python experiments/cabbage_ranges/report.py runs/cabbage
+node tests/cabbage_range_predict.mjs
+python tests/cabbage_range_browser.py
+```

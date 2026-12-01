@@ -25,8 +25,8 @@ DEFAULTS = {
     "fillout_factor": 0.25, "primary_mass": 1.2, "primary_teff": 6300.0,
 }
 LIMITS = {
-    "inclination": (0.0, 90.0), "radius_primary": (0.025, 0.32),
-    "radius_secondary": (0.02, 0.29), "temperature_ratio": (0.50, 1.14),
+    "inclination": (0.0, 90.0), "radius_primary": (0.015, 0.32),
+    "radius_secondary": (0.015, 0.29), "temperature_ratio": (0.40, 1.40),
     "mass_ratio": (0.14, 1.5), "eccentricity": (0.0, 0.50),
     "omega": (0.0, 360.0), "period": (0.1, 100.0), "epoch": (-1e9, 1e9),
     "fillout_factor": (0.05, 0.67),
