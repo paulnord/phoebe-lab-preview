@@ -376,7 +376,7 @@ runs. Changing the epoch rephases the observations, not the orbital curve.
 Use `tools/train_kic_surface.py` to regenerate the artifact and score its
 independent native holdouts.
 
-For the built-in KIC examples only, a **red dashed** preview with tides and/or
+For the built-in KIC examples only, a **fuzzy red** preview with tides and/or
 irradiation enabled remains available far outside the trained neighborhood.
 It uses the current orbit and eclipses with approximate limb darkening, tides,
 and heating. It omits gravity/atmosphere changes from absolute mass and period

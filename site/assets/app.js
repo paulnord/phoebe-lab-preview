@@ -565,7 +565,7 @@ function previewLabel() {
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.kicSketch)
-    return `Red dashed · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
+    return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
   if(dragView?.surfaceRegion==='KIC 4544587 neighborhood')
     return `${prefix} · KIC 4544587 · tides and heating · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
@@ -1031,17 +1031,17 @@ function drawChart(canvas,residual) {
       const faint=curve===faintPreview;
       const dashed=curve===reference || curve.prior;
       const outside=faint&&previewTier(curve)==='outside';
-      const rough=faint&&curve.kicSketch;
       ctx.save();
       ctx.strokeStyle=dashed ? '#27716e' : faint ? previewColor(curve) : '#6a59da';
-      ctx.lineWidth=rough ? 3 : faint ? 12 : dashed ? 1.8 : 2.2;
+      ctx.lineWidth=faint ? 12 : dashed ? 1.8 : 2.2;
       if(faint) {
-        ctx.globalAlpha=rough ? .72 : .30;
+        ctx.globalAlpha=.30;
         ctx.lineJoin='round';
         ctx.lineCap='round';
-        if(!rough && 'filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
+        if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
-      ctx.setLineDash(dashed||outside ? [6,4] : []);ctx.beginPath();
+      // A wide KIC preview uses the same soft stroke as the trained preview.
+      ctx.setLineDash(dashed||(outside&&!curve.kicSketch) ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
       ctx.stroke();ctx.restore();
     }

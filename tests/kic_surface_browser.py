@@ -51,15 +51,16 @@ try:
         page.evaluate("""()=>{
           const stroke=CanvasRenderingContext2D.prototype.stroke;
           CanvasRenderingContext2D.prototype.stroke=function(...args){
-            if(this.canvas.id==='light-curve' && this.strokeStyle==='#c43d3d' && this.getLineDash().length)
-                window.redStroke=true;
+            if(this.canvas.id==='light-curve' && this.strokeStyle==='#c43d3d')
+                window.redStroke={dash:this.getLineDash(),filter:this.filter,alpha:this.globalAlpha};
             return stroke.apply(this,args);
           };
         }""")
         slider.dispatch_event("pointerdown")
         slider.evaluate("el=>{el.value=72;el.dispatchEvent(new Event('input'));}")
-        expect(page.locator(".chart-legend")).to_contain_text("Red dashed · rough KIC preview")
-        assert page.evaluate("window.redStroke===true")
+        expect(page.locator(".chart-legend")).to_contain_text("Red · rough KIC preview")
+        red=page.evaluate("window.redStroke")
+        assert red["dash"] == [] and red["filter"].startswith("blur(") and red["alpha"] < .5,red
         expect(page.locator("#export-button")).to_be_disabled()
         expect(page.locator("#rms-stat")).to_have_text("—")
         slider.dispatch_event("pointerup")
@@ -69,7 +70,7 @@ try:
         page.locator('#number-radius_primary').evaluate("el=>{el.value=.32;el.dispatchEvent(new Event('change'));}")
         expect(page.locator(".chart-legend")).to_contain_text("Roche lobe")
         expect(page.locator("#export-button")).to_be_disabled()
-        print("KIC Colab workbench: tested and red-dashed previews, native release, exact-only export, and Roche gate passed.")
+        print("KIC Colab workbench: tested and fuzzy red previews, native release, exact-only export, and Roche gate passed.")
         browser.close()
 finally:
     server.shutdown()
