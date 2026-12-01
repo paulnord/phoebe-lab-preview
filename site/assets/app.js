@@ -1,4 +1,5 @@
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
+import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
 import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
@@ -257,6 +258,9 @@ function approximateView() {
     if(!state.dataset)return null;
     const curve=predictObservedRange?.(p);
     if(curve)return {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]};
+    const contactSketch=contactTemperaturePreview(p,q=>predictObservedRange?.(q)
+        ?? predictContactRange?.(q) ?? predictContact?.(q));
+    if(contactSketch)return finish(contactSketch);
     const sketch=temperature && temperatureFromCompleted(p,latestCompleted);
     if(sketch)return finish(sketch);
     const mass=heldPrimaryMass(p);
@@ -575,6 +579,8 @@ function previewLabel() {
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
+  if(dragView?.contactTemperatureSketch)
+    return 'Red · rough contact preview · temperature-adjusted · exact on release';
   if(dragView?.primaryTemperatureSketch)
     return 'Red · rough temperature preview from the last exact curve · exact on release';
   if(dragView?.primaryTemperatureTrack)
@@ -1064,7 +1070,7 @@ function drawChart(canvas,residual) {
         if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
       // Wide teaching previews keep a continuous soft stroke.
-      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch) ? [6,4] : []);ctx.beginPath();
+      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch&&!curve.contactTemperatureSketch) ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
       ctx.stroke();ctx.restore();
     }

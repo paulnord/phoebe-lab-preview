@@ -405,3 +405,10 @@ statistics, and exports are unchanged. See
 When the current geometry is blocked, the light-curve panel explains the
 estimated lobe filling or surface overlap and identifies controls to change.
 It preserves the observations without displaying a misleading model curve.
+
+Contact systems outside the fixed 6,300 K training scale can also draw a
+fuzzy red preview when a trained contact model covers the equivalent Johnson V
+brightness contrast. This keeps the requested inclination, mass ratio, period
+and fill-out, and works without a prior exact Contact curve. It is limited to
+circular systems with irradiation off and remains a rough correction, not an
+atmosphere or absolute-gravity calculation.
