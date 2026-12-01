@@ -35,7 +35,7 @@ const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,result:nu
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
 let predictEccentricSweep = null, eccentricSweepSpec = null;
-let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
+let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=p=>p.contact?'contact':p.semidetached?'semi':'detached';
 const modeSnapshots={detached:{...DEFAULTS},semi:null,contact:null};
 let timingRevision=-1, liveTiming=null;
@@ -234,7 +234,8 @@ function approximateView() {
   if(unphysicalReason(p))return null;
   if(p.contact){
     if(!state.dataset)return null;
-    const curve=predictLiteratureLocal?.({...p,epoch:0}) ?? predictContact?.({...p,epoch:0});
+    const previewParameters={...p,epoch:0};
+    const curve=predictLiteratureLocal?.(previewParameters) ?? predictContact?.(previewParameters) ?? predictContactRange?.(previewParameters);
     return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : null;
   }
   if(p.semidetached){
@@ -1328,6 +1329,16 @@ Promise.all([
   predictContact=module.makeContactPredictor(spec);
   refreshPreview();
 }).catch(error=>console.warn('Contact preview unavailable',error));
+Promise.all([
+  import('../experiment/contact-predict.mjs?v=period-range1'),
+  fetch(new URL('../experiment/contact-range-model.json?v=period-range1',import.meta.url)).then(response=>{
+    if(!response.ok)throw Error(response.status);
+    return response.json();
+  }),
+]).then(([module,spec])=>{
+  predictContactRange=module.makeContactPredictor(spec);
+  refreshPreview();
+}).catch(error=>console.warn('Wider contact preview unavailable',error));
 Promise.all([
   import('../experiment/semi-predict.mjs?v=confidence1'),
   fetch(new URL('../experiment/semi-model.json',import.meta.url)).then(response=>{if(!response.ok)throw Error(response.status);return response.json();}),
