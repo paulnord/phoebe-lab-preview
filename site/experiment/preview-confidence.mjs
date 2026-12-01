@@ -21,20 +21,63 @@ export function classifyCoordinates(prepared,nearest,validatedLimit){
 }
 
 const rocheFraction=q=>{const u=Math.cbrt(q);return .49*u*u/(.6*u*u+Math.log1p(u));};
-export function geometryPhysicalReason(p){
-  if(!Number.isFinite(p.mass_ratio)||p.mass_ratio<=0)return 'No model · mass ratio must be positive';
+const percent=x=>(100*x).toFixed(1)+'%';
+const named=component=>component==='primary'?'Primary':'Secondary';
+export function geometryPhysicalIssue(p){
+  if(!Number.isFinite(p.mass_ratio)||p.mass_ratio<=0)return {
+    reason:'No model · mass ratio must be positive',
+    title:'A binary needs two positive masses',
+    detail:'The mass ratio is the secondary mass divided by the primary mass. It cannot be zero or negative.',
+    action:'Set Mass ratio to a positive value.'
+  };
   if(p.contact){
-    return !Number.isFinite(p.fillout_factor)||p.fillout_factor<=0||p.fillout_factor>=1
-      ? 'No model · contact fill-out must stay between the inner and outer Roche surfaces' : null;
+    if(Number.isFinite(p.fillout_factor)&&p.fillout_factor>0&&p.fillout_factor<1)return null;
+    return {
+      reason:'No model · contact fill-out must stay between the inner and outer Roche surfaces',
+      title:'The shared envelope is outside the contact model',
+      detail:'At 0% fill-out the stars just meet; at 100% the envelope hits the outer Roche surface.'+
+        (Number.isFinite(p.fillout_factor)?' Current fill-out: '+percent(p.fillout_factor)+'.':''),
+      action:'Set Fill-out factor strictly between 0 and 1.'
+    };
   }
+  const pLobe=rocheFraction(1/p.mass_ratio);
+  const sLobe=rocheFraction(p.mass_ratio);
   if(p.semidetached){
-    const freeRadius=p.donor==='primary'?p.radius_secondary:p.radius_primary;
-    const freeLobe=rocheFraction(p.donor==='primary'?p.mass_ratio:1/p.mass_ratio);
-    return freeRadius>=.995*freeLobe ? `No model · the free ${p.donor==='primary'?'secondary':'primary'} also fills its Roche lobe` : null;
+    const free=p.donor==='primary'?'secondary':'primary';
+    const fill=p['radius_'+free]/(free==='primary'?pLobe:sLobe);
+    if(!(p['radius_'+free]>=.995*(free==='primary'?pLobe:sLobe)))return null;
+    return {
+      reason:'No model · the free '+free+' also fills its Roche lobe',
+      title:'The second star is also at its Roche limit',
+      detail:'The '+free+' is about '+percent(fill)+' of its estimated Roche-lobe radius. A semi-detached model allows only the donor to fill its lobe.',
+      action:'Reduce '+named(free)+' radius. If the system actually has a shared envelope, try Contact instead.'
+    };
   }
-  if(p.radius_primary+p.radius_secondary>=1-p.eccentricity)return 'No model · the detached stellar surfaces overlap at periastron';
-  const limit=.995*(1-p.eccentricity);
-  if(p.radius_primary>limit*rocheFraction(1/p.mass_ratio)||p.radius_secondary>limit*rocheFraction(p.mass_ratio))
-    return 'No model · a detached star fills its Roche lobe at periastron';
-  return null;
+  const separation=1-p.eccentricity;
+  const sum=p.radius_primary+p.radius_secondary;
+  if(sum>=separation)return {
+    reason:'No model · the detached stellar surfaces overlap at periastron',
+    title:'The stars would overlap at closest approach',
+    detail:separation>0
+      ? 'Their combined radii are '+percent(sum/separation)+' of the distance between their centers at periastron. Detached stars must stay separate.'
+      : 'This orbit leaves no positive separation at periastron.',
+    action:'Reduce a stellar radius or lower Eccentricity to increase the closest separation.'
+  };
+  const limit=.995*separation;
+  const primaryFull=p.radius_primary>limit*pLobe;
+  const secondaryFull=p.radius_secondary>limit*sLobe;
+  if(!primaryFull&&!secondaryFull)return null;
+  const fills=[];
+  if(primaryFull)fills.push('primary '+percent(p.radius_primary/(separation*pLobe)));
+  if(secondaryFull)fills.push('secondary '+percent(p.radius_secondary/(separation*sLobe)));
+  return {
+    reason:'No model · a detached star fills its Roche lobe at periastron',
+    title:'The detached model reaches a Roche limit',
+    detail:'Estimated lobe fill at closest approach: '+fills.join(', ')+'. A detached model requires both stars to stay inside their lobes.',
+    action:primaryFull&&secondaryFull
+      ? 'Reduce both radii or lower Eccentricity.'
+      : 'Reduce '+(primaryFull?'Primary':'Secondary')+' radius or lower Eccentricity. If that star fills its lobe in a circular system, try Semi-detached.'
+  };
 }
+
+export function geometryPhysicalReason(p){return geometryPhysicalIssue(p)?.reason??null;}

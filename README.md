@@ -383,3 +383,25 @@ and heating. It omits gravity/atmosphere changes from absolute mass and period
 at fixed fractional radii. Red is a teaching sketch, not an error bound or a
 fit; native PHOEBE still supplies the completed curve, statistics and exports.
 Detached geometries that fail the physical checks still show no preview.
+
+### Absolute primary-temperature previews
+
+The Primary temperature control changes both effective temperatures at fixed
+(T₂/T₁). Nine example configurations have native Johnson V preview grids
+that vary primary temperature and inclination (about ±2° at each reference
+inclination). The temperature span is 4,500–25,000 K on eight grids and
+6,300–25,000 K for SZ Her; the cooler SZ Her cases were not supported by the
+native atmosphere setup. Other physical coordinates must match the grid.
+These are model experiments, not stellar-evolution constraints or measured
+temperatures for the named systems. The amber curve is an interpolation.
+
+For other systems without irradiation, a completed native curve at the same
+geometry can seed a fuzzy red preview for a change in temperature alone.
+The red correction approximates how relative brightness changes in Johnson V;
+it does not solve atmosphere or Roche physics again. Native Compute and Fit,
+statistics, and exports are unchanged. See
+`tools/train_primary_temperature.py` to regenerate and score the native grids.
+
+When the current geometry is blocked, the light-curve panel explains the
+estimated lobe filling or surface overlap and identifies controls to change.
+It preserves the observations without displaying a misleading model curve.

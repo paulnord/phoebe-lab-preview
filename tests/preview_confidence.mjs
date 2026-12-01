@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {prepareCoordinates,classifyCoordinates,geometryPhysicalReason} from '../site/experiment/preview-confidence.mjs';
+import {prepareCoordinates,classifyCoordinates,geometryPhysicalReason,geometryPhysicalIssue} from '../site/experiment/preview-confidence.mjs';
 
 const bounds={a:[0,10],b:[-1,1]},keys=['a','b'];
 let prepared=prepareCoordinates({a:5,b:0},keys,bounds);
@@ -19,4 +19,16 @@ assert.equal(geometryPhysicalReason({...base,semidetached:true,radius_secondary:
 assert.match(geometryPhysicalReason({...base,semidetached:true,radius_secondary:.5}),/free secondary/);
 assert.equal(geometryPhysicalReason({...base,contact:true}),null);
 assert.match(geometryPhysicalReason({...base,contact:true,fillout_factor:1}),/contact fill-out/);
+assert.equal(geometryPhysicalIssue(base),null);
+assert.match(geometryPhysicalIssue({...base,mass_ratio:0}).action,/positive/);
+assert.match(geometryPhysicalIssue({...base,contact:true,fillout_factor:1}).detail,/Current fill-out: 100.0%/);
+const semi=geometryPhysicalIssue({...base,semidetached:true,radius_secondary:.5});
+assert.match(semi.detail,/secondary is about 141\.1%/);
+assert.match(semi.action,/Reduce Secondary radius.+try Contact/);
+const overlap=geometryPhysicalIssue({...base,eccentricity:.5,radius_primary:.32,radius_secondary:.25});
+assert.match(overlap.detail,/114\.0%/);
+assert.match(overlap.action,/lower Eccentricity/);
+const detached=geometryPhysicalIssue({...base,eccentricity:.3,radius_primary:.32});
+assert.match(detached.detail,/Estimated lobe fill.*primary 113\.1%/);
+assert.match(detached.action,/try Semi-detached/);
 console.log('Preview confidence: green, amber, red, unavailable, and all geometry physical gates passed');

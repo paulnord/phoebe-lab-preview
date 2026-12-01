@@ -1,3 +1,4 @@
+import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
 import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
@@ -8,7 +9,7 @@ import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
 import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-capacity1';
-import {geometryPhysicalReason} from '../experiment/preview-confidence.mjs?v=confidence1';
+import {geometryPhysicalReason,geometryPhysicalIssue} from '../experiment/preview-confidence.mjs?v=geometry-caution1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ const GROUPS = [
   ]},
   {name:'Stellar scale',items:[
     ['primary_mass','Primary mass',.4,12,.01,2,'M☉','Enter a measured mass if available. Also sets the radial-velocity scale.'],
-    ['primary_teff','Primary temperature',3500,25000,10,0,'K','Enter a measured temperature. Older instant previews are for the 6,300 K reference star only.'],
+    ['primary_teff','Primary temperature',3500,25000,10,0,'K','Changes both stars at fixed T₂/T₁. Tested examples have wider temperature previews; other systems can show a rough red preview after an exact run.'],
   ]},
   {name:'Timing',items:[
     ['period','Orbital period',.1,100,.01,7,'d','Use the arrow keys on a zoomed slider to step by 0.0000001 day.'],
@@ -43,7 +44,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
-let predictObservedRange = null, predictKicSurface = null;
+let predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=modelMode;
@@ -243,13 +244,21 @@ function approximateView() {
   const p=state.parameters;
   if(unphysicalReason(p))return null;
   const isKic=state.dataset?.provenance?.paper==='https://doi.org/10.1093/mnras/stt886';
-  const kic=state.dataset && predictKicSurface?.(p,isKic);
-  if(kic)return {...kic,...compareDisplayCurve(kic,normalizedData()),omitted:[]};
+  const finish=curve=>({...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]});
+  const temperature=p.primary_teff!==state.fileDefaults?.primary_teff;
+  const localKic=state.dataset && predictKicSurface?.(p);
+  if(localKic)return finish(localKic);
+  const grid=state.dataset && temperature && predictPrimaryTemperature?.(p);
+  if(grid)return finish(grid);
+  const kic=isKic && predictKicSurface?.(p,true);
+  if(kic)return finish(kic);
   const referenceScale=p.primary_mass===1.2 && p.primary_teff===6300;
   if(!referenceScale){
     if(!state.dataset)return null;
     const curve=predictObservedRange?.(p);
     if(curve)return {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]};
+    const sketch=temperature && temperatureFromCompleted(p,latestCompleted);
+    if(sketch)return finish(sketch);
     const mass=heldPrimaryMass(p);
     const held=mass===null ? null : holdMassPreview(predictObservedRange?.({...p,primary_mass:mass}),mass);
     return held ? {...held,...compareDisplayCurve(held,normalizedData()),omitted:[]} : null;
@@ -566,6 +575,10 @@ function previewLabel() {
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
+  if(dragView?.primaryTemperatureSketch)
+    return 'Red · rough temperature preview from the last exact curve · exact on release';
+  if(dragView?.primaryTemperatureTrack)
+    return 'Amber · '+dragView.surfaceMode+' · exact on release';
   if(dragView?.surfaceRegion==='KIC 4544587 neighborhood')
     return `${prefix} · KIC 4544587 · tides and heating · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
@@ -908,7 +921,17 @@ function drawTimeSeries() {
 }
 
 const drawVelocityPlot=bindVelocityPlot($('rv-panel'));
-function drawPlots() {drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
+function updateGeometryCaution() {
+  const issue=state.dataset && geometryPhysicalIssue(state.parameters);
+  const panel=$('geometry-caution');
+  panel.hidden=!issue;
+  if(!issue)return;
+  for(const key of ['title','detail','action']){
+    const text=$('geometry-caution-'+key);
+    if(text.textContent!==issue[key])text.textContent=issue[key];
+  }
+}
+function drawPlots() {updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
 function signedLogFraction(fraction){
@@ -1040,8 +1063,8 @@ function drawChart(canvas,residual) {
         ctx.lineCap='round';
         if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
-      // A wide KIC preview uses the same soft stroke as the trained preview.
-      ctx.setLineDash(dashed||(outside&&!curve.kicSketch) ? [6,4] : []);ctx.beginPath();
+      // Wide teaching previews keep a continuous soft stroke.
+      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch) ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
       ctx.stroke();ctx.restore();
     }
@@ -1418,6 +1441,10 @@ Promise.all([
   }),
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
+fetch(new URL('../experiment/primary-temperature-model.json?v=teff1',import.meta.url))
+  .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
+  .then(spec=>{predictPrimaryTemperature=makePrimaryTemperaturePredictor(spec);refreshPreview();})
+  .catch(error=>console.warn('Primary temperature native grids unavailable',error));
 const regionDetails=document.createElement('details');
 regionDetails.className='small';
 const regionTitle=document.createElement('summary');
@@ -1458,7 +1485,7 @@ predictDisplay=p=>joint(p) ?? paired(p) ??
     ? exploratory(p) : null);
 const coverage=document.createElement('p');
 coverage.className='muted small';
-coverage.textContent='Preview confidence is separate from native fitting: green is inside tested coverage, amber is near a tested edge or sparse region, and dashed red is an explicitly unvalidated boundary-held estimate. No curve is drawn for an unphysical geometry or when no defensible estimate exists. Native PHOEBE alone supplies fit statistics and export.';
+coverage.textContent='Preview confidence is separate from native fitting: green is inside tested coverage, amber is near a tested edge or sparse region, and fuzzy or dashed red is a rough teaching estimate outside tested coverage. No curve is drawn for an unphysical geometry or when no defensible estimate exists. Native PHOEBE alone supplies fit statistics and export.';
 $('parameter-controls').before(coverage);
 document.querySelector('#curve-title + span').textContent='Drag preview · green tested / amber caution / red unvalidated';
 const nativeFiles=bindNativeFiles(()=>{
