@@ -1,12 +1,12 @@
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
 
-// IAU nominal solar mass parameter (m³/s²); model.py fixes the primary at 1.2 solar masses.
+// IAU nominal solar mass parameter (m³/s²); presets without a mass use 1.2 solar masses.
 const solarGM = 1.3271244e20;
 const phases = Array.from({length:513}, (_,i)=>i/512-.5);
 
-export function radialVelocities({period, mass_ratio:q, inclination, eccentricity:e, omega}) {
+export function radialVelocities({period, mass_ratio:q, inclination, eccentricity:e, omega, primary_mass=1.2}) {
   const rad = Math.PI/180;
-  const speed = Math.cbrt(2*Math.PI*solarGM*1.2*(1+q)/(period*86400))/1000;
+  const speed = Math.cbrt(2*Math.PI*solarGM*primary_mass*(1+q)/(period*86400))/1000;
   const k2 = speed*Math.sin(inclination*rad)/((1+q)*Math.sqrt(1-e*e));
   const k1 = q*k2;
   const anomaly = eccentricAnomalyAtPhase(e,omega);
@@ -77,7 +77,7 @@ export function bindVelocityPlot(panel) {
     if(!width || !height || !dataset)return;
     const observations=dataset.radial_velocity;
     const gamma=observations?.gamma ?? 0;
-    const key=[params.epoch,gamma,params.period,params.mass_ratio,params.inclination,params.eccentricity,params.omega,width,height,dpr].join('/');
+    const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr].join('/');
     if(previousDataset!==dataset || previousMeasurements!==observations || rescale)limit=0;
     else if(key===previousKey)return;
     previousKey=key;previousDataset=dataset;previousMeasurements=observations;

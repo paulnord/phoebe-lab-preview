@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 import threading
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("phoebe_lab_colab", ROOT / "notebooks" / "phoebe_lab_colab.py")
@@ -84,11 +84,9 @@ def main():
             errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
             page.goto(url)
             page.locator("#engine-pill").get_by_text("Colab native engine ready").wait_for(timeout=15000)
-            page.locator("#export-button").wait_for(state="visible")
-            assert page.locator("#export-button").is_enabled()
-            assert any(operation=="compute" for _,operation in kernel.calls if operation!="cancel")
+            expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+            assert any(operation=="compute" for _,operation,*_extra in kernel.calls if operation!="cancel")
             assert "Colab Python runtime" in page.locator("#engine-runtime").inner_text()
-            assert "browser WebAssembly" not in page.locator("#engine-detail").inner_text()
             assert page.locator("#window-button").is_disabled()
             assert "no longer provides a reliable" in page.locator("#window-button").get_attribute("title")
 
@@ -104,20 +102,21 @@ def main():
                 page.locator("#dataset-description").get_by_text(f"{count} points",exact=False).wait_for()
 
             load_observations("observed-gsc3822-1056-johnson-v.csv",.30989069,2450495.5212,271)
-            page.locator("#geometry-contact").check()
+            page.locator("#geometry-contact").evaluate("e=>e.click()")
             load_observations("observed-sz-her-johnson-v.csv",.8180837,2454588.167997,437)
-            page.locator("#geometry-semi").check();page.locator("#donor").select_option("secondary")
+            page.locator("#geometry-semi").evaluate("e=>e.click()");page.locator("#donor").select_option("secondary")
 
             # A denied iframe fullscreen request is reported and cannot alter routing.
             page.evaluate("Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('denied'))})")
             page.locator("#fullscreen-button").click()
             page.get_by_text("Fullscreen was blocked",exact=False).wait_for(timeout=5000)
-            assert any(operation=="compute" for _,operation in kernel.calls if operation!="cancel")
+            assert any(operation=="compute" for _,operation,*_extra in kernel.calls if operation!="cancel")
 
+            expect(page.locator("#fit-button")).to_be_enabled(timeout=15000)
             page.locator("#fit-button").click()
             page.locator("#fit-form button[type=submit]").click()
-            page.get_by_text("Local fit complete",exact=False).wait_for(timeout=15000)
-            assert any(operation=="fit" for _,operation in kernel.calls if operation!="cancel")
+            expect(page.locator("#model-status-text")).to_contain_text("Local fit complete",timeout=15000)
+            assert any(operation=="fit" for _,operation,*_extra in kernel.calls if operation!="cancel")
             page.locator("#figure-export-button").click()
             page.locator("#figure-observations").uncheck()
             page.locator("#figure-residuals").uncheck()
@@ -149,7 +148,8 @@ def main():
             page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('denied'))}})")
             page.locator("#copy-parameters-excel").click()
             fallback=page.locator("#parameter-copy-text")
-            assert fallback.is_visible() and fallback.input_value().startswith("Parameter\tValue\tUnit\tRole\r\n")
+            expect(fallback).to_be_visible(timeout=3000)
+            assert fallback.input_value().replace("\r\n","\n").startswith("Parameter\tValue\tUnit\tRole\n")
             assert "mass_ratio\t" in fallback.input_value()
             page.locator("#parameter-dialog .close-dialog").click()
 

@@ -34,7 +34,7 @@ def test_contact_parameter_contract():
     with pytest.raises(ValueError, match="circular"):
         model.parameters(contact_parameters(eccentricity=.02))
     with pytest.raises(ValueError, match="fillout factor"):
-        model.parameters(contact_parameters(fillout_factor=.51))
+        model.parameters(contact_parameters(fillout_factor=.68))
 
 
 def test_native_contact_smoke():

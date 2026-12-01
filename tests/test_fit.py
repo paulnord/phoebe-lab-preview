@@ -11,7 +11,7 @@ class FitTests(unittest.TestCase):
 
     def test_all_eight_parameters_use_refined_grid_and_reuse_winning_curve(self):
         params = dict(model.DEFAULTS, eccentricity=.13, omega=72.)
-        keys = [key for key in model.LIMITS if key != 'epoch']
+        keys = [key for key in model.LIMITS if key not in {'epoch', 'primary_mass', 'primary_teff'}]
         grid = np.linspace(-.5,.5,513)
         _, flux = model._raw_model(params, 'refined', phases=grid)
         phase = np.linspace(-.49,.49,90)

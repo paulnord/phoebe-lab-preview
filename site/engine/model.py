@@ -22,14 +22,15 @@ DEFAULTS = {
     "omega": 90.0, "period": 1.8, "epoch": 0.0,
     "distortion": False, "irradiation": False, "contact": False, "semidetached": False,
     "donor": "primary",
-    "fillout_factor": 0.25,
+    "fillout_factor": 0.25, "primary_mass": 1.2, "primary_teff": 6300.0,
 }
 LIMITS = {
-    "inclination": (0.0, 90.0), "radius_primary": (0.10, 0.32),
-    "radius_secondary": (0.08, 0.29), "temperature_ratio": (0.58, 1.10),
-    "mass_ratio": (0.2, 1.5), "eccentricity": (0.0, 0.35),
+    "inclination": (0.0, 90.0), "radius_primary": (0.025, 0.32),
+    "radius_secondary": (0.02, 0.29), "temperature_ratio": (0.50, 1.14),
+    "mass_ratio": (0.14, 1.5), "eccentricity": (0.0, 0.50),
     "omega": (0.0, 360.0), "period": (0.1, 100.0), "epoch": (-1e9, 1e9),
-    "fillout_factor": (0.10, 0.50),
+    "fillout_factor": (0.05, 0.67),
+    "primary_mass": (0.4, 12.0), "primary_teff": (3500.0, 25000.0),
 }
 _bundle = None
 _contact_bundle = None
@@ -137,10 +138,10 @@ def _invalid_curve_diagnostic(phases, flux, *, bundle=None, parameters_used=None
     options = _compute_option_diagnostic(bundle) if bundle is not None else None
     probe = _diagnostic_blackbody_probe(bundle, phases) if bundle is not None else None
     payload = None if parameters_used is None else {
-        key: parameters_used[key] for key in (
+        key: parameters_used.get(key, DEFAULTS[key]) for key in (
             "contact", "semidetached", "donor", "inclination", "radius_primary",
             "radius_secondary", "fillout_factor", "temperature_ratio", "mass_ratio",
-            "eccentricity", "omega", "period", "distortion", "irradiation")
+            "eccentricity", "omega", "period", "distortion", "irradiation", "primary_mass", "primary_teff")
     }
     finite_range = (f"{curve['finite_min']}..{curve['finite_max']}"
                     if curve["finite_min"] is not None else "none..none")
@@ -271,6 +272,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
                             dataset="observed_lc", passband="Johnson:V")
     _stage("Applying the model parameters…")
     b = _contact_bundle if p["contact"] else _semi_bundles[p["donor"]] if p["semidetached"] else _bundle
+    b.set_value("mass", component="primary", value=p.get("primary_mass", 1.2))
     b.set_value("period", component="binary", value=p["period"])
     b.set_value("q", component="binary", value=p["mass_ratio"])
     if p["contact"]:
@@ -284,8 +286,8 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         separation = b.get_value("sma", component="binary", context="component")
         b.set_value("requiv", component="primary", value=p["radius_primary"] * separation)
         b.set_value("requiv", component="secondary", value=p["radius_secondary"] * separation)
-    b.set_value("teff", component="primary", value=6300.0)
-    b.set_value("teff", component="secondary", value=6300.0 * p["temperature_ratio"])
+    b.set_value("teff", component="primary", value=p.get("primary_teff", 6300.0))
+    b.set_value("teff", component="secondary", value=p.get("primary_teff", 6300.0) * p["temperature_ratio"])
     b.set_value("incl", component="binary", value=p["inclination"])
     if not p["contact"] and not p["semidetached"]:
         b.set_value("ecc", component="binary", value=p["eccentricity"])
@@ -304,6 +306,9 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         b.run_compute(model="ui_model", overwrite=True, progressbar=False)
     except Exception as error:
         message = str(error)
+        if "atmosphere extrapolation" in message.lower():
+            raise ValueError("This geometry may be physical, but the selected atmosphere table does not cover "
+                             "one star's temperature or surface gravity. " + message[:350]) from error
         if "overflow" in message.lower() or "roche" in message.lower():
             raise ValueError("This geometry reaches a Roche-lobe limit. Reduce a radius or eccentricity, or adjust the mass ratio.") from error
         raise ValueError(message[:650]) from error
@@ -359,6 +364,7 @@ def _orbit_surface_bundle(p):
 def _cached_orbit_surface(shape_values, requested_triangles):
     p = dict(DEFAULTS, **dict(shape_values))
     b = _orbit_surface_bundle(p)
+    b.set_value("mass", component="primary", value=p.get("primary_mass", 1.2))
     b.set_value("period", component="binary", value=p["period"])
     b.set_value("q", component="binary", value=p["mass_ratio"])
     if p["contact"]:
@@ -371,8 +377,8 @@ def _cached_orbit_surface(shape_values, requested_triangles):
                     value=p[f"radius_{free}"] * separation)
     # The surface shape does not depend on temperature or viewing inclination,
     # but PHOEBE still requires finite stellar values for the mesh backend.
-    b.set_value("teff", component="primary", value=6300.0)
-    b.set_value("teff", component="secondary", value=6300.0 * p["temperature_ratio"])
+    b.set_value("teff", component="primary", value=p.get("primary_teff", 6300.0))
+    b.set_value("teff", component="secondary", value=p.get("primary_teff", 6300.0) * p["temperature_ratio"])
     b.set_value("incl", component="binary", value=p["inclination"])
     actual = int(requested_triangles)
     while True:
@@ -422,7 +428,7 @@ def surface_mesh(payload):
         raise ValueError("Choose 300, 500, 800 or 1500 surface triangles.")
     keys = ["contact", "semidetached", "donor", "mass_ratio", "period",
             "inclination", "temperature_ratio", "fillout_factor",
-            "radius_primary", "radius_secondary"]
+            "radius_primary", "radius_secondary", "primary_mass", "primary_teff"]
     values = tuple((key, p[key]) for key in keys)
     return _cached_orbit_surface(values, requested)
 
@@ -525,7 +531,7 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
     if type(plot_count) is not int or plot_count not in (129, 513):
         raise ValueError("Choose 129 or 513 plot phases.")
     stride = 512 // (plot_count - 1)
-    if surface and not p["contact"] and not p["semidetached"] and quality == "preview" and not fitted_count:
+    if surface and not p["contact"] and not p["semidetached"] and quality == "preview" and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300:
         for saved in _surface_references():
             if all(p.get(key) == value for key, value in saved["parameters"].items()):
                 flux = np.asarray(saved["flux"])[::stride]
@@ -676,13 +682,48 @@ def _fit_parameters(payload):
 
     start = [initial[key] for key in keys]
     residual(start)  # Include the exact starting model, even when a bound is active.
-    result = least_squares(
-        residual, start, bounds=(lower, upper), jac=jacobian,
-        x_scale="jac", max_nfev=12, ftol=2e-4, xtol=1e-8, gtol=2e-4,
-    )
+    inclination_only = list(keys) == ["inclination"]
+    if inclination_only:
+        from scipy.optimize import minimize_scalar
+
+        # A tiny finite-difference gradient can be misleading at 90 degrees
+        # or near a change in eclipse topology. Scan the allowed interval
+        # first, then refine its best sampled neighborhood without derivatives.
+        anchors = sorted({float(lower[0]), 30., 50., 65., 75., 82.5, 87.,
+                          float(upper[0]), float(start[0])})
+
+        failed_trials = set()
+
+        def objective(inclination):
+            inclination = float(inclination)
+            if inclination not in failed_trials:
+                try:
+                    r = evaluate((inclination,))
+                    return float(np.dot(r, r))
+                except ValueError:
+                    # The starting model was already checked above. Some
+                    # optional angles can hit a native numerical failure;
+                    # do not let one bad trial discard the valid fits.
+                    failed_trials.add(inclination)
+            return 1e100
+
+        k = min(range(len(anchors)), key=lambda j: objective(anchors[j]))
+        bracket = (anchors[max(0, k-1)], anchors[min(len(anchors)-1, k+1)])
+        result = minimize_scalar(objective, bounds=bracket, method="bounded",
+                                 options={"xatol": .05, "maxiter": 12})
+    else:
+        result = least_squares(
+            residual, start, bounds=(lower, upper), jac=jacobian,
+            x_scale="jac", max_nfev=12, ftol=2e-4, xtol=1e-8, gtol=2e-4,
+        )
     info = {"parameters": keys, "evaluations": evaluations, "objective_phases": len(phases),
             "objective_triangles": 1500 if quality == "refined" else (800 if initial["contact"] or initial["semidetached"] else 400),
             "converged": bool(result.success), "message": str(result.message)}
+    if inclination_only:
+        info["search"] = "inclination-scan-and-refine"
+        info["invalid_trials"] = len(failed_trials)
+        if len(failed_trials) >= evaluations-1:
+            info.update(converged=False, message="No alternative inclination returned a valid native light curve.")
     return best["parameters"], info, best["seed"]
 
 

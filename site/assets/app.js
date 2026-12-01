@@ -1,43 +1,49 @@
+import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
 import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
-import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=f528f9d33a0f0306';
+import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=absolute-scale1';
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
 import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-capacity1';
 import {geometryPhysicalReason} from '../experiment/preview-confidence.mjs?v=confidence1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
-import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=scientific-export2';
+import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 applyColabRuntimeUI(document,colabNativeMode);
-const DEFAULTS = {contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
+const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
 const GROUPS = [
   {name:'Orbit',items:[
     ['inclination','Inclination',0,90,.1,1,'°','0° is face-on. At 90° the orbit is edge-on.'],
-    ['eccentricity','Eccentricity',0,.35,.001,4,'','Zero is a circular orbit. Increasing eccentricity brings the stars closer together at periastron.'],
+    ['eccentricity','Eccentricity',0,.50,.001,4,'','Zero is a circular orbit. Increasing eccentricity brings the stars closer together at periastron.'],
     ['omega','Periastron angle',0,360,1,0,'°','The orientation of an eccentric orbit.'],
   ]},
   {name:'The stars',items:[
-    ['radius_primary','Primary radius / separation',.10,.32,.002,3,'','Larger stars generally make broader eclipses.'],
-    ['radius_secondary','Secondary radius / separation',.08,.29,.002,3,'','Compare the eclipse widths and depths.'],
-    ['fillout_factor','Contact fill-out factor',.10,.50,.005,3,'','Sets the shared Roche-envelope potential in contact mode.'],
-    ['temperature_ratio','Temperature ratio T₂ / T₁',.58,1.10,.005,3,'','Watch the relative depths of the two eclipses.'],
-    ['mass_ratio','Mass ratio M₂ / M₁',.2,1.5,.01,2,'','At fixed fractional radii, changing mass ratio mainly shifts surface gravity in the spherical preview.'],
+    ['radius_primary','Primary radius / separation',.025,.32,.002,3,'','Larger stars generally make broader eclipses.'],
+    ['radius_secondary','Secondary radius / separation',.02,.29,.002,3,'','Compare the eclipse widths and depths.'],
+    ['fillout_factor','Contact fill-out factor',.05,.67,.005,3,'','Sets the shared Roche-envelope potential in contact mode.'],
+    ['temperature_ratio','Temperature ratio T₂ / T₁',.50,1.14,.005,3,'','Watch the relative depths of the two eclipses.'],
+    ['mass_ratio','Mass ratio M₂ / M₁',.14,1.5,.01,2,'','At fixed fractional radii, changing mass ratio mainly shifts surface gravity in the spherical preview.'],
+  ]},
+  {name:'Stellar scale',items:[
+    ['primary_mass','Primary mass',.4,12,.01,2,'M☉','Enter a measured mass if available. Also sets the radial-velocity scale.'],
+    ['primary_teff','Primary temperature',3500,25000,10,0,'K','Enter a measured temperature. Older instant previews are for the 6,300 K reference star only.'],
   ]},
   {name:'Timing',items:[
     ['period','Orbital period',.1,100,.01,7,'d','Use the arrow keys on a zoomed slider to step by 0.0000001 day.'],
     ['epoch','Primary-eclipse epoch',-1e9,1e9,.001,7,'d','Time of phase zero, in the same time system as your observations.'],
   ]},
 ];
-const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
+const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
+let predictObservedRange = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
-const modeOf=p=>p.contact?'contact':p.semidetached?'semi':'detached';
-const modeSnapshots={detached:{...DEFAULTS},semi:null,contact:null};
+const modeOf=modelMode;
+const modeSnapshots={detached:null,semi:null,contact:null};
 let timingRevision=-1, liveTiming=null;
 let exactPartial = null, previousExact = null, engineFailed = false, elapsedTimer;
 let orbitDetail='high',orbitSurface={key:null,geometryKey:null,detail:'high',displayDetail:null,status:'idle',mesh:null,error:null,id:null},surfaceRequest=0,surfaceTimer;
@@ -232,19 +238,33 @@ const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curv
 function approximateView() {
   const p=state.parameters;
   if(unphysicalReason(p))return null;
+  const referenceScale=p.primary_mass===1.2 && p.primary_teff===6300;
+  if(!referenceScale){
+    if(!state.dataset)return null;
+    const curve=predictObservedRange?.(p);
+    return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : null;
+  }
   if(p.contact){
     if(!state.dataset)return null;
     const previewParameters={...p,epoch:0};
-    const curve=predictLiteratureLocal?.(previewParameters) ?? predictContact?.(previewParameters) ?? predictContactRange?.(previewParameters);
+    const old=predictLiteratureLocal?.(previewParameters) ?? predictContact?.(previewParameters) ?? predictContactRange?.(previewParameters);
+    const curve=old&&old.previewConfidence!=='outside' ? old : predictObservedRange?.(previewParameters) ?? old;
     return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : null;
   }
   if(p.semidetached){
     if(!state.dataset)return null;
-    const curve=predictLiteratureLocal?.({...p,epoch:0}) ?? predictSemi?.({...p,epoch:0});
+    const previewParameters={...p,epoch:0};
+    const old=predictLiteratureLocal?.(previewParameters) ?? predictSemi?.(previewParameters);
+    const curve=old&&old.previewConfidence!=='outside' ? old : predictObservedRange?.(previewParameters) ?? old;
     return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : null;
   }
   const omitted=[p.distortion && 'tides',p.irradiation && 'heating'].filter(Boolean);
   if (!state.dataset || !predictDisplay || secondaryOverflows(p)) return null;
+  const smallRadius=p.radius_primary<.10 || p.radius_secondary<.08 || p.eccentricity>.35;
+  if(smallRadius){
+    const c=predictObservedRange?.(p);
+    return c ? {...c,...compareDisplayCurve(c,normalizedData()),omitted:[]} : null;
+  }
   if(nearRocheReference && Object.entries(nearRocheReference.parameters).every(([key,value])=>p[key]===value)){
     const mode=p.distortion?(p.irradiation?'tides and heating':'tides'):(p.irradiation?'heating':'spherical');
     const curve={phases:nearRocheReference.phases,model:nearRocheReference.models[mode]};
@@ -451,11 +471,7 @@ function renderControls() {
 
 function setGeometryMode(mode) {
   const prior=modeOf(state.parameters);if(mode===prior)return;
-  modeSnapshots[prior]={...state.parameters};
-  if(modeSnapshots[mode])state.parameters={...modeSnapshots[mode]};
-  else if(mode==='contact')state.parameters={...state.parameters,contact:true,semidetached:false,fillout_factor:.25,eccentricity:0,omega:90,period:1.8,distortion:false,irradiation:false};
-  else if(mode==='semi')state.parameters={...state.parameters,contact:false,semidetached:true,donor:'primary',radius_secondary:.195,eccentricity:0,omega:90,period:1.8,distortion:false,irradiation:false};
-  else state.parameters={...DEFAULTS};
+  state.parameters=switchModelGeometry(state.parameters,mode,modeSnapshots,DEFAULTS);
   Object.keys(zoomOptions).forEach(centerSlider);
   updateControlValues();
   parametersChanged(false,true,'geometry');
@@ -526,10 +542,10 @@ function updateControlValues() {
     freeFit.closest('label').querySelector('strong').textContent=`Free ${freeRadius==='radius_primary'?'primary':'secondary'} radius`;
   }
   $('fit-scope').textContent=contact
-    ? 'Contact fits use inclination, shared fill-out factor, temperature ratio and mass ratio. The final curve, residuals and CSV are recomputed natively at 513 phases.'
+    ? 'Use Fit inclination only to keep the period, epoch, temperatures and shape fixed, or select parameters for a joint fit. The final curve and residuals use 513 native phases.'
     : semi
-    ? `Semi-detached fits keep the ${state.parameters.donor} donor on its native Roche constraint and can move inclination, the free-star radius, temperature ratio, mass ratio or period. The final curve is recomputed natively at 513 phases.`
-    : 'Choose detached model parameters and a phase budget for each trial. Every observation contributes; the final curve, residuals and CSV are recomputed natively at 513 phases.';
+    ? `Semi-detached fits keep the ${state.parameters.donor} donor on its native Roche constraint and can move inclination, the free-star radius, temperature ratio, mass ratio or period. Use Fit inclination only to freeze everything else. The final curve is recomputed natively at 513 phases.`
+    : 'Choose detached model parameters and a phase budget, or use Fit inclination only to freeze everything else. Every observation contributes; the final curve, residuals and CSV are recomputed natively at 513 phases.';
   $('example-button').disabled=state.fitting;
   drawStarGuide(state.parameters);
 }
@@ -537,6 +553,7 @@ function updateControlValues() {
 function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
+  if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
   if(state.parameters.contact)return `${prefix} · contact envelope · native validation required`;
   if(state.parameters.semidetached)return `${prefix} · semi-detached · ${state.parameters.donor} donor · native validation required`;
   if (dragView.savedPreview) return 'Saved PHOEBE preview · '+dragView.surfaceMode+' · 256 phases';
@@ -566,6 +583,8 @@ function refreshPreview() {
 
 function unavailableReason() {
   const invalid=unphysicalReason();if(invalid)return invalid;
+  if(state.parameters.primary_mass!==1.2 || state.parameters.primary_teff!==6300)
+    return 'No validated preview at this stellar mass or temperature · release for exact PHOEBE';
   if(state.parameters.contact)return 'Contact preview unavailable outside its validated domain · release for native PHOEBE';
   if(state.parameters.semidetached)return 'Semi-detached preview unavailable outside its validated domain · release for native PHOEBE';
   if (state.quality!=='preview') return 'Drag preview unavailable · choose Preview quality';
@@ -1021,14 +1040,18 @@ function updateStats() {
   $('chi-note').textContent=!current && live?'Waiting for completed PHOEBE result':c?.reduced_chi2!=null?'Uses measurement errors':'Add errors to estimate χ²';
 }
 
-function installDataset(dataset,parameters=null) {
+function installDataset(dataset,parameters=null,session=null) {
   validateDataset(dataset);
-  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;if(parameters)state.parameters={...DEFAULTS,...parameters};
-  $('time-panel').hidden=dataset.x_kind!=='time';
+  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;
+  const mode=modeOf(parameters??state.parameters);
+  const donor=(parameters??state.parameters).donor;
+  const baselinePreset=session?.restore ? session.baseline : parameters;
+  state.fileDefaults=Object.freeze(fileDefaults(DEFAULTS,dataset,mode,donor,baselinePreset));
+  state.parameters=session?.restore ? {...state.fileDefaults,...parameters} : {...state.fileDefaults};
+  for(const key of Object.keys(modeSnapshots))modeSnapshots[key]=null;
   modeSnapshots[modeOf(state.parameters)]={...state.parameters};
+  $('time-panel').hidden=dataset.x_kind!=='time';
   if(dataset.x_kind==='time'){
-    state.parameters.period=parameters?.period??dataset.period;
-    state.parameters.epoch=parameters?.epoch??dataset.epoch;
     const origin=Math.min(...dataset.x);
     $('time-origin').textContent='Days since '+origin.toFixed(5)+(dataset.time_system?' ('+dataset.time_system+')':'')+
       ' · '+(dataset.y_kind==='magnitude'?'magnitude':'flux')+' · dashed guides mark phase zero';
@@ -1088,7 +1111,7 @@ function prepareImport(parsed,name) {
   $('x-column').value='0';$('y-column').value='1';$('sigma-column').value=parsed.headers.length>=3?'2':'none';
   const first=Number(parsed.rows[0]?.cells[0]);$('x-kind').value=/phase/i.test(parsed.headers[0])||Math.abs(first)<=2?'phase':'time';
   $('y-kind').value=/mag/i.test(parsed.headers[1])?'magnitude':'flux';
-  $('import-period').value=state.parameters.period;$('import-epoch').value=$('x-kind').value==='time'?first:state.parameters.epoch;
+  $('import-period').value=DEFAULTS.period;$('import-epoch').value=$('x-kind').value==='time'?first:DEFAULTS.epoch;
   $('timing-options').hidden=$('x-kind').value!=='time';$('import-options').hidden=false;$('load-file-button').disabled=false;
   const table=document.createElement('table'),head=document.createElement('tr');
   for(const h of parsed.headers){const td=document.createElement('th');td.textContent=h;head.append(td);}table.append(head);
@@ -1163,10 +1186,16 @@ function bindEvents() {
     if(state.current?.type==='compute' && (state.current.mode!=='detached' || state.current.tides || state.current.heating))startEngine();
   };
   $('engine-retry').onclick=startEngine;
-  $('reset-button').onclick=()=>{const mode=modeOf(state.parameters);state.parameters=mode==='contact'?{...DEFAULTS,contact:true,fillout_factor:.25}:mode==='semi'?{...DEFAULTS,semidetached:true,donor:state.parameters.donor,radius_secondary:state.parameters.donor==='primary' ? .195 : .17,radius_primary:state.parameters.donor==='secondary' ? .222 : .21}:{...DEFAULTS};modeSnapshots[mode]={...state.parameters};Object.keys(zoomOptions).forEach(centerSlider);updateControlValues();parametersChanged();};
+  $('reset-button').onclick=()=>{
+    state.parameters={...(state.fileDefaults??DEFAULTS)};
+    for(const key of Object.keys(modeSnapshots))modeSnapshots[key]=null;
+    modeSnapshots[modeOf(state.parameters)]={...state.parameters};
+    Object.keys(zoomOptions).forEach(centerSlider);
+    updateControlValues();parametersChanged(false,true);
+  };
   $('example-button').onclick=()=>loadExample();
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
-  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value)},null,2));};
+  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value)},null,2));};
   $('export-button').onclick=()=>{
     if(!currentExact())return;
     const runtime=state.result.runtime || (colabNativeMode?'Colab native Python':'Browser WebAssembly');
@@ -1218,13 +1247,18 @@ function bindEvents() {
           $('import-dialog').close();nativeFiles.openFile(file);return;
         }
         if(project.schema!=='phoebe-lab-session-v1')throw Error('This is not a PHOEBE Lab session file.');
-        for(const [key,spec] of parameterInputs){const value=Number(project.parameters?.[key] ?? DEFAULTS[key]);if(!Number.isFinite(value)||value<spec.min||value>spec.max)throw Error(`The saved ${key} value is outside this app’s supported range.`);}
-        for(const key of ['contact','semidetached','distortion','irradiation'])if(typeof (project.parameters?.[key] ?? (key==='contact'||key==='semidetached'?false:undefined))!=='boolean')throw Error(`The saved ${key} setting is invalid.`);
-        if(project.parameters?.donor!=null && !['primary','secondary'].includes(project.parameters.donor))throw Error('The saved donor setting is invalid.');
+        for(const model of [project.parameters,project.reset_parameters].filter(Boolean)){
+          for(const [key,spec] of parameterInputs){
+            const value=Number(model[key]??DEFAULTS[key]);
+            if(!Number.isFinite(value)||value<spec.min||value>spec.max)throw Error(`The saved ${key} value is outside this app’s supported range.`);
+          }
+          for(const key of ['contact','semidetached','distortion','irradiation'])if(model[key]!=null&&typeof model[key]!=='boolean')throw Error(`The saved ${key} setting is invalid.`);
+          if(model.donor!=null&&!['primary','secondary'].includes(model.donor))throw Error('The saved donor setting is invalid.');
+        }
         $('tidal-phases').value=project.tidal_phases===129?'129':'513'; // Older sessions used 513.
         state.quality=project.quality==='refined'?'refined':'preview';
         document.querySelectorAll('.quality').forEach(b=>{const active=b.dataset.quality===state.quality;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-        installDataset(project.dataset,project.parameters);$('import-dialog').close();toast('Restored the saved session.');return;
+        installDataset(project.dataset,project.parameters,{restore:true,baseline:project.reset_parameters});$('import-dialog').close();toast('Restored the saved session.');return;
       }
       prepareImport(parseText(text),file.name);
     }catch(error){$('import-error').textContent=cleanError(error);$('load-file-button').disabled=true;}
@@ -1241,7 +1275,11 @@ function bindEvents() {
     }catch(error){$('import-error').textContent=cleanError(error);}
   };
   $('fit-button').onclick=()=>{$('fit-error').textContent='';$('fit-dialog').showModal();};
-  $('fit-form').onsubmit=(e)=>{e.preventDefault();const keys=[...document.querySelectorAll('input[name=fit]:checked')].map(x=>x.value);if(!keys.length){$('fit-error').textContent='Select at least one parameter.';return;}if(keys.includes('omega') && state.parameters.eccentricity===0 && !keys.includes('eccentricity')){$('fit-error').textContent='Also select eccentricity to fit periastron angle from a circular orbit.';return;}if(state.busy){$('fit-error').textContent='Wait for the current model to finish.';return;}$('fit-dialog').close();requestModel('fit',keys);};
+  $('fit-inclination-only').onclick=()=>{
+    if(state.busy){$('fit-error').textContent='Wait for the current model to finish.';return;}
+    $('fit-dialog').close();requestModel('fit',['inclination']);
+  };
+  $('fit-form').onsubmit=(e)=>{e.preventDefault();const keys=[...document.querySelectorAll('input[name=fit]:checked')].filter(x=>!x.closest('label').hidden).map(x=>x.value);if(!keys.length){$('fit-error').textContent='Select at least one parameter.';return;}if(keys.includes('omega') && state.parameters.eccentricity===0 && !keys.includes('eccentricity')){$('fit-error').textContent='Also select eccentricity to fit periastron angle from a circular orbit.';return;}if(state.busy){$('fit-error').textContent='Wait for the current model to finish.';return;}$('fit-dialog').close();requestModel('fit',keys);};
   $('light-curve').addEventListener('pointermove',(e)=>{
     const canvas=$('light-curve'),c=canvas.chart;if(!c||!c.data.phase.length)return;
     const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
@@ -1344,6 +1382,15 @@ Promise.all([
   fetch(new URL('../experiment/semi-model.json',import.meta.url)).then(response=>{if(!response.ok)throw Error(response.status);return response.json();}),
 ]).then(([module,spec])=>{predictSemi=module.makeSemiPredictor(spec);refreshPreview();})
   .catch(error=>console.warn('Semi-detached preview unavailable',error));
+Promise.all([
+  import('../experiment/observed-range-predict.mjs?v=observed1'),
+  fetch(new URL('../experiment/observed-range-model.json.gz?v=observed1',import.meta.url)).then(r=>{
+    if(!r.ok)throw Error(r.status);
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  }),
+  fetch(new URL('../study/table.json?v=dae38a397d622654',import.meta.url)).then(r=>r.json()),
+]).then(([module,spec,table])=>{predictObservedRange=module.makeObservedRangePredictor(spec,table);refreshPreview();})
+  .catch(error=>console.warn('Observed-range preview unavailable',error));
 const regionDetails=document.createElement('details');
 regionDetails.className='small';
 const regionTitle=document.createElement('summary');

@@ -15,8 +15,8 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
     'temperature_ratio','mass_ratio','period','epoch'];
   const rows=active.map(name=>({name,value:finite(parameters[name]),unit:units[name],
     role:fitted.has(name)?'fitted':result?.fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value'}));
-  rows.push({name:'primary_mass',value:1.2,unit:'solar mass',role:'fixed by PHOEBE Lab'},
-            {name:'primary_temperature',value:6300,unit:'K',role:'fixed by PHOEBE Lab'},
+  rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
+            {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
             {name:'passband',value:'Johnson:V',unit:null,role:'fixed by PHOEBE Lab'});
   const comparison=result?.comparison;
   return {

@@ -1,0 +1,328 @@
+{
+  "semi_primary": {
+    "attempted": 440,
+    "finite": 398,
+    "failures": [
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1704/1704) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        8
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1718/1718) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        7
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1712/1712) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        7
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1714/1714) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        5
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1708/1708) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        3
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1750/1750) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        3
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1730/1730) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        2
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1722/1722) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1748/1748) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1676/1676) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1738/1738) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1694/1694) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1732/1732) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1724/1724) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ]
+    ],
+    "train": 224,
+    "tune": 28,
+    "test": 58,
+    "covered": 55,
+    "test_mean": 0.0022609207178840842,
+    "test_p95": 0.005123208478460688,
+    "baseline_mean": 0.04886892312810487,
+    "stress": {
+      "inclination": {
+        "n": 8,
+        "mean_error": 0.0008007601058613821,
+        "median_cosine": 0.9858647789671471
+      },
+      "temperature_ratio": {
+        "n": 5,
+        "mean_error": 0.00045494940083700834,
+        "median_cosine": 0.9991902152355574
+      },
+      "mass_ratio": {
+        "n": 6,
+        "mean_error": 0.0004355211180897755,
+        "median_cosine": 0.9486293696166397
+      },
+      "shape": {
+        "n": 5,
+        "mean_error": 0.0006077414814191598,
+        "median_cosine": 0.9894429718004485
+      }
+    },
+    "stress_pairs_raw": 40,
+    "basis": "physical",
+    "features": "geometry",
+    "median_dist_cap": 1.3998921245788292,
+    "accepted": true
+  },
+  "semi_secondary": {
+    "attempted": 440,
+    "finite": 397,
+    "failures": [
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1704/1704) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        8
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1712/1712) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        7
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1718/1718) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        6
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1708/1708) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        4
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1710/1710) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        2
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1730/1730) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        2
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1722/1722) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1714/1714) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.913194 = 1578/1728) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1716/1716) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1726/1726) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.418203 = 726/1736) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1734/1734) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.557670 = 967/1734) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.788889 = 1349/1710) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1704/1704) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.407834 = 708/1736) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (0.631823 = 1088/1722) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1698/1698) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        1
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 1718/1718) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        1
+      ]
+    ],
+    "train": 229,
+    "tune": 26,
+    "test": 54,
+    "covered": 53,
+    "test_mean": 0.003928388239954851,
+    "test_p95": 0.010776925428797036,
+    "baseline_mean": 0.03860877782344217,
+    "stress": {
+      "inclination": {
+        "n": 8,
+        "mean_error": 0.0010162456278146725,
+        "median_cosine": 0.9714266733978362
+      },
+      "mass_ratio": {
+        "n": 6,
+        "mean_error": 0.0002898271400897738,
+        "median_cosine": 0.9805535070078186
+      },
+      "shape": {
+        "n": 8,
+        "mean_error": 0.0009046868883997696,
+        "median_cosine": 0.9756781745463777
+      },
+      "temperature_ratio": {
+        "n": 8,
+        "mean_error": 0.0005690192566833081,
+        "median_cosine": 0.9961566201935157
+      }
+    },
+    "stress_pairs_raw": 40,
+    "basis": "physical",
+    "features": "geometry",
+    "median_dist_cap": 1.5976337019622402,
+    "accepted": true
+  },
+  "contact": {
+    "attempted": 440,
+    "finite": 436,
+    "failures": [
+      [
+        "Mesh failed or incomplete. Try increasing the number of triangles (ntriangles)!",
+        3
+      ],
+      [
+        "Projections are failing!",
+        1
+      ]
+    ],
+    "train": 253,
+    "tune": 32,
+    "test": 63,
+    "covered": 61,
+    "test_mean": 0.0016011404137648575,
+    "test_p95": 0.0034179422991991192,
+    "baseline_mean": 0.07050156852731422,
+    "stress": {
+      "inclination": {
+        "n": 8,
+        "mean_error": 0.0008194017699908038,
+        "median_cosine": 0.9862261856533334
+      },
+      "mass_ratio": {
+        "n": 8,
+        "mean_error": 0.0009420636171785085,
+        "median_cosine": 0.9058846566509082
+      },
+      "shape": {
+        "n": 7,
+        "mean_error": 0.001152885234368887,
+        "median_cosine": 0.935637491712591
+      },
+      "temperature_ratio": {
+        "n": 8,
+        "mean_error": 0.0010298442591459987,
+        "median_cosine": 0.9886784918344105
+      },
+      "period": {
+        "n": 3,
+        "mean_error": 0.0014866097878066164,
+        "median_cosine": -0.10046755923140592
+      }
+    },
+    "stress_pairs_raw": 39,
+    "basis": "physical",
+    "features": "geometry",
+    "median_dist_cap": 0.6679554542234405,
+    "accepted": true
+  },
+  "detached": {
+    "attempted": 440,
+    "finite": 297,
+    "failures": [
+      [
+        "preflight: not safely detached at periastron",
+        97
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 944/944) exceeds extrapolation_max_frac=0.250000 for component='secondary' and dataset='observed_lc'",
+        23
+      ],
+      [
+        "fraction of surface elements requiring atmosphere extrapolation (1.000000 = 944/944) exceeds extrapolation_max_frac=0.250000 for component='primary' and dataset='observed_lc'",
+        23
+      ]
+    ],
+    "train": 160,
+    "tune": 22,
+    "test": 38,
+    "covered": 38,
+    "test_mean": 0.0002343531705230991,
+    "test_p95": 0.00032211658357361673,
+    "baseline_mean": 0.00029236742318486473,
+    "stress": {
+      "eccentricity": {
+        "n": 6,
+        "mean_error": 0.0001874828018266488,
+        "median_cosine": 0.999423580540353
+      },
+      "inclination": {
+        "n": 6,
+        "mean_error": 0.00023300053004812865,
+        "median_cosine": 0.9998333995245481
+      },
+      "radius_primary": {
+        "n": 6,
+        "mean_error": 9.899798084185393e-05,
+        "median_cosine": 0.9998801091147713
+      },
+      "radius_secondary": {
+        "n": 6,
+        "mean_error": 4.039800069784172e-05,
+        "median_cosine": 0.9999705648416337
+      },
+      "temperature_ratio": {
+        "n": 4,
+        "mean_error": 4.74024884073102e-05,
+        "median_cosine": 0.9999150447281565
+      }
+    },
+    "stress_pairs_raw": 35,
+    "basis": "discs",
+    "features": "raw",
+    "median_dist_cap": 1.1203072000514103,
+    "accepted": true
+  }
+}
