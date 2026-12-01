@@ -88,6 +88,18 @@ with sync_playwright() as pw:
     assert v['parameters']['mass_ratio']==.286 and v['parameters']['fillout_factor']==.221
     assert not any(post['type']=='fit' for post in page.evaluate('window.fakePosts'))
 
+    # The red drag preview holds its own mass, not the exact compute request.
+    page.wait_for_function("""async()=>{const r=await fetch('/experiment/observed-range-model.json.gz');
+        return r.ok && !!(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()).modes.contact}""")
+    mass_slider=page.locator('#range-primary_mass')
+    mass_slider.dispatch_event('pointerdown')
+    mass_slider.evaluate("""e=>{e.value='2.40';e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    expect(page.locator('.chart-legend')).to_contain_text('light curve holds mass at 1.2')
+    expect(page.locator('#export-button')).to_be_disabled()
+    mass_slider.dispatch_event('pointerup')
+    page.wait_for_function("window.fakePosts.filter(p=>p.type==='compute').at(-1).payload.parameters.primary_mass===2.4")
+    expect(page.locator('#export-button')).to_be_enabled(timeout=30000)
+
     # The same picker remains available from Contact and Detached.
     page.evaluate('window.fakeDelay=5')
     choice.select_option('example.json');load.click()

@@ -20,3 +20,9 @@ python experiments/observed_ranges/check_exact.py --workers 2
 ```
  
 The generator checkpoints one row at a time. Use the same run size and seeds when resuming. The fitter selects architecture and ridge strength on tuning cases, not final test cases. Its held-out release check requires at least 70% of native-finite cases accepted, 1% mean and 2.5% 95th-percentile normalized-flux RMS or better, as well as agreement of measurable held-out inclination response. Matched numerical resolution is required for scored paired responses. A mode that fails is not shipped. These labels do not establish unique recovery of a physical orbit or support spots, pulsation, on-the-fly irradiation in the new preview, or a joint photometry/RV fit.
+
+## Red preview for primary masses outside training
+
+When primary mass is the only reason the expanded model declines, the browser can show a dashed red light curve at a supported reference mass. For detached and contact at 6300 K, it holds the light curve at 1.2 solar masses for inputs 0.8–3.0 solar masses. For semi-detached, it holds at the nearest trained mass edge for inputs 0.8–1.2 or 3.5–4.2 solar masses. The other parameters must still pass the corresponding preview checks. Irradiated cases and tidally distorted detached cases are not eligible.
+
+A 24-case spot check of this fallback with native Johnson V curves (V2612 Oph, two synthetic contact systems, two detached systems, and both semi-detached donors) found 0.023–0.542% median-normalized flux RMS error across the individual test cases. The worst point differed by 3.35% of normalized flux. For V2612 Oph the four held-mass tests were about 0.06% RMS. These are spot checks, not guarantees outside the tested settings. The caption explicitly states that the light-curve mass is held. RV overlays and exact PHOEBE still use the entered mass; fit, residual statistics, and export do not use the dashed curve.

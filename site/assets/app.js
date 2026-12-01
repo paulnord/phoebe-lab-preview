@@ -1,3 +1,4 @@
+import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
 import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
@@ -242,7 +243,10 @@ function approximateView() {
   if(!referenceScale){
     if(!state.dataset)return null;
     const curve=predictObservedRange?.(p);
-    return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : null;
+    if(curve)return {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]};
+    const mass=heldPrimaryMass(p);
+    const held=mass===null ? null : holdMassPreview(predictObservedRange?.({...p,primary_mass:mass}),mass);
+    return held ? {...held,...compareDisplayCurve(held,normalizedData()),omitted:[]} : null;
   }
   if(p.contact){
     if(!state.dataset)return null;
@@ -553,6 +557,7 @@ function updateControlValues() {
 function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
+  if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
   if(state.parameters.contact)return `${prefix} · contact envelope · native validation required`;
   if(state.parameters.semidetached)return `${prefix} · semi-detached · ${state.parameters.donor} donor · native validation required`;
