@@ -75,6 +75,19 @@ with sync_playwright() as pw:
     assert contact['parameters']['mass_ratio']==.534
     assert not any(post['type']=='fit' for post in page.evaluate('window.fakePosts'))
 
+    choice.select_option('examples/observed-v2612-oph.json');load.click()
+    expect(page.locator('#geometry-contact')).to_be_checked()
+    expect(page.locator('#dataset-name')).to_contain_text('V2612 Oph')
+    expect(page.locator('#dataset-description')).to_contain_text('346 points')
+    expect(page.locator('#number-period')).to_have_value('0.3753070')
+    expect(page.locator('#rv-summary')).to_contain_text('68')
+    expect(page.locator('#export-button')).to_be_enabled(timeout=30000)
+    v=page.evaluate("window.fakePosts.filter(p=>p.type==='compute').at(-1).payload")
+    assert len(v['dataset']['radial_velocity']['rows'])==34
+    assert all(row[1] is not None and row[2] is not None for row in v['dataset']['radial_velocity']['rows'])
+    assert v['parameters']['mass_ratio']==.286 and v['parameters']['fillout_factor']==.221
+    assert not any(post['type']=='fit' for post in page.evaluate('window.fakePosts'))
+
     # The same picker remains available from Contact and Detached.
     page.evaluate('window.fakeDelay=5')
     choice.select_option('example.json');load.click()

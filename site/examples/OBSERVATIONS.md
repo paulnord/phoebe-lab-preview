@@ -36,14 +36,20 @@ These files are unchanged numeric columns selected from public CDS/VizieR tables
 - Point uncertainties / flags: the source light-curve table publishes neither. The catalog's separate minima table contains timing errors, not photometric errors, and they were not reused.
 - Sources: [CDS/VizieR catalog](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/143/34), [machine-readable query](https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J/AJ/143/34&-out=HJD-V,DVmag&-out.max=500), [paper](https://arxiv.org/abs/1111.3691), [paper DOI](https://doi.org/10.1088/0004-6256/143/2/34).
 
-## Loading in PHOEBE Lab
+## V2612 Oph (contact with measured radial velocities)
+
+Choose **Examples → Contact · V2612 Oph (with RVs)** and click **Load**. The preset combines 346 published Johnson V measurements with 34 measured radial-velocity pairs. The observations come from separate campaigns and are aligned using their respective conjunction epochs; they are not a joint timing solution. Component 1 is the more massive star. Velocities are in km/s, with unmodified published values; the source weights are retained in provenance and are not treated as formal uncertainties. The velocities are shown as an overlay and are not included in the light-curve fit.
+
+Sources: [Çalışkan et al. photometry, Table 3](https://doi.org/10.1088/0004-6256/148/6/126), [Pribulla et al. spectroscopy, Table 1](https://doi.org/10.1086/512772), [VizieR photometry](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/148/126), [VizieR spectroscopy](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/133/1977).
+
+## Loading CSV data in PHOEBE Lab
 
 1. Choose **Load data** and select a CSV.
 2. Keep the first column as **Time**, the second as **Magnitude**, and uncertainty as **None**.
 3. Enter the epoch and period above. For V1128 Tau model comparison, use the documented model-alignment epoch HJD 2454842.4996855. Select **Contact** for GSC 3822-1056 or V1128 Tau, or **Semi-detached → Secondary fills lobe** for SZ Her.
 4. The app converts magnitude to relative flux internally. Retain the original CSV as the archival observation table.
 
-These examples only demonstrate import and model comparison. They are not evidence that the app's fixed 1.2-solar-mass, 6300 K reference system represents any target, and a low residual does not establish a unique physical solution. No radial-velocity file is bundled: these CDS light-curve tables contain no two-component RV table, and unrelated or non-contemporaneous velocities were not combined.
+These examples only demonstrate import and model comparison. They are not evidence that the app's default 1.2-solar-mass, 6300 K reference system represents any target, and a low residual does not establish a unique physical solution. The standalone photometry CSVs do not include velocities; the V2612 Oph example has the separate spectroscopy identified above.
 
 The source catalogs are publicly served by CDS/VizieR. Cite both the original paper and VizieR when using the data, and follow the [VizieR usage and licensing information](https://cds.unistra.fr/vizier-org/licences_vizier.html). The repository does not relicense the authors' measurements.
 
