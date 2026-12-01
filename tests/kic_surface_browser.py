@@ -48,7 +48,28 @@ try:
         p=kernel.requested[-1]
         assert p["distortion"] and p["irradiation"] and abs(p["inclination"]-87.4)<1e-8 and p["primary_mass"]==1.89,p
         assert p["epoch"]==54954.135787,p
-        print("KIC Colab workbench: instant joint preview, exact-only export, and native release payload passed.")
+        page.evaluate("""()=>{
+          const stroke=CanvasRenderingContext2D.prototype.stroke;
+          CanvasRenderingContext2D.prototype.stroke=function(...args){
+            if(this.canvas.id==='light-curve' && this.strokeStyle==='#c43d3d' && this.getLineDash().length)
+                window.redStroke=true;
+            return stroke.apply(this,args);
+          };
+        }""")
+        slider.dispatch_event("pointerdown")
+        slider.evaluate("el=>{el.value=72;el.dispatchEvent(new Event('input'));}")
+        expect(page.locator(".chart-legend")).to_contain_text("Red dashed · rough KIC preview")
+        assert page.evaluate("window.redStroke===true")
+        expect(page.locator("#export-button")).to_be_disabled()
+        expect(page.locator("#rms-stat")).to_have_text("—")
+        slider.dispatch_event("pointerup")
+        expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+        assert kernel.requested[-1]["inclination"]==72
+        assert kernel.requested[-1]["distortion"] and kernel.requested[-1]["irradiation"]
+        page.locator('#number-radius_primary').evaluate("el=>{el.value=.32;el.dispatchEvent(new Event('change'));}")
+        expect(page.locator(".chart-legend")).to_contain_text("Roche lobe")
+        expect(page.locator("#export-button")).to_be_disabled()
+        print("KIC Colab workbench: tested and red-dashed previews, native release, exact-only export, and Roche gate passed.")
         browser.close()
 finally:
     server.shutdown()

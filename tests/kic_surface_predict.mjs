@@ -20,3 +20,24 @@ for(const delta of [{radius_primary:.32},{contact:true},{semidetached:true},{irr
                     {inclination:86.4,omega:324},{primary_mass:NaN}])
   assert.equal(predict({...p,...delta}),null);
 console.log('KIC surface preview: center, timing independence, 20 endpoints, physical gates and multiaxis cap passed.');
+const red=delta=>predict({...p,...delta},true);
+for(const delta of [{inclination:70},{inclination:45},{eccentricity:.45,omega:270},
+  {primary_mass:4.5,period:4.7},{primary_teff:8000,temperature_ratio:.65},
+  {mass_ratio:.35},{radius_primary:.245,radius_secondary:.205},
+  {distortion:false},{irradiation:false}]){
+  assert.equal(predict({...p,...delta}),null);
+  const curve=red(delta);
+  assert.equal(curve.previewConfidence,'outside');
+  assert.equal(curve.kicSketch,true);
+  assert.ok(curve.model.every(v=>v>0&&Number.isFinite(v)));
+  assert.ok(Math.abs(curve.model[0]-curve.model.at(-1))<1e-10);
+}
+assert.ok(Math.min(...red({inclination:45}).model)>.98,'do not retain eclipses at low inclination');
+assert.ok(Math.min(...red({inclination:79}).model)<.93,'retain eclipses when present');
+for(const delta of [{radius_primary:.32},{radius_primary:-.01},{contact:true},{semidetached:true},
+  {distortion:false,irradiation:false},{eccentricity:.65},{primary_mass:NaN}])assert.equal(red(delta),null);
+const edge=red({inclination:86.4}), beyond=red({inclination:86.39999});
+assert.equal(edge.previewConfidence,'caution');
+assert.equal(beyond.previewConfidence,'outside');
+assert.ok(Math.max(...edge.model.map((v,j)=>Math.abs(v-beyond.model[j])))<.00001);
+console.log('Red preview: scope is opt-in, large changes move the geometry, and the physical gate and boundary blend passed.');

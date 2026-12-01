@@ -242,7 +242,8 @@ const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curv
 function approximateView() {
   const p=state.parameters;
   if(unphysicalReason(p))return null;
-  const kic=state.dataset && predictKicSurface?.(p);
+  const isKic=state.dataset?.provenance?.paper==='https://doi.org/10.1093/mnras/stt886';
+  const kic=state.dataset && predictKicSurface?.(p,isKic);
   if(kic)return {...kic,...compareDisplayCurve(kic,normalizedData()),omitted:[]};
   const referenceScale=p.primary_mass===1.2 && p.primary_teff===6300;
   if(!referenceScale){
@@ -563,6 +564,8 @@ function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
+  if(dragView?.kicSketch)
+    return `Red dashed · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
   if(dragView?.surfaceRegion==='KIC 4544587 neighborhood')
     return `${prefix} · KIC 4544587 · tides and heating · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
@@ -1028,14 +1031,15 @@ function drawChart(canvas,residual) {
       const faint=curve===faintPreview;
       const dashed=curve===reference || curve.prior;
       const outside=faint&&previewTier(curve)==='outside';
+      const rough=faint&&curve.kicSketch;
       ctx.save();
       ctx.strokeStyle=dashed ? '#27716e' : faint ? previewColor(curve) : '#6a59da';
-      ctx.lineWidth=faint ? 12 : dashed ? 1.8 : 2.2;
+      ctx.lineWidth=rough ? 3 : faint ? 12 : dashed ? 1.8 : 2.2;
       if(faint) {
-        ctx.globalAlpha=.30;
+        ctx.globalAlpha=rough ? .72 : .30;
         ctx.lineJoin='round';
         ctx.lineCap='round';
-        if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
+        if(!rough && 'filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
       ctx.setLineDash(dashed||outside ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
@@ -1407,7 +1411,7 @@ Promise.all([
 ]).then(([module,spec,table])=>{predictObservedRange=module.makeObservedRangePredictor(spec,table);refreshPreview();})
   .catch(error=>console.warn('Observed-range preview unavailable',error));
 Promise.all([
-  import('../experiment/kic-surface-predict.mjs?v=kic1'),
+  import('../experiment/kic-surface-predict.mjs?v=kic2'),
   fetch(new URL('../experiment/kic-surface-model.json?v=kic1',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return r.json();
