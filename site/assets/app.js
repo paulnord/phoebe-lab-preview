@@ -45,6 +45,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
+let predictGrazing = null;
 let predictLongContact = null, predictBlackbodyRange = null, predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
@@ -242,10 +243,36 @@ const previewTier=curve=>curve?.previewConfidence || (curve?.exploratory?'cautio
 const previewColor=curve=>({good:'#248a5a',caution:'#b56a08',outside:'#c43d3d'})[previewTier(curve)]||'#b56a08';
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 function approximateView() {
+  const p=state.parameters;
+  const grazing=state.dataset && inSliderRanges(p) && predictGrazing?.(p);
   const existing=existingApproximateView();
-  if((existing && !existing.omitted?.length && !existing.primaryMassHeld) || !state.dataset) return existing;
-  const curve=predictPrimaryDonor?.(state.parameters) ?? predictCatalogRange?.(state.parameters) ?? predictBlackbodyRange?.(state.parameters) ?? predictLongContact?.(state.parameters);
-  return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : existing;
+  const wellFormed=c=>c && !c.omitted?.length && !c.primaryMassHeld;
+  const old=wellFormed(existing)||!state.dataset ? existing : (
+    predictPrimaryDonor?.(p) ?? predictCatalogRange?.(p) ?? predictBlackbodyRange?.(p) ?? predictLongContact?.(p)
+  );
+  if(grazing) {
+    const guided={...grazing,...compareDisplayCurve(grazing,normalizedData()),omitted:[]};
+    if(!wellFormed(old)||grazing.edgeWeight>=1) return guided;
+    // Fade to a prior preview at the edge of the trained band instead
+    // of replacing it abruptly. Both curves are scaled against the same observations.
+    const previous=old===existing?old:{...old,...compareDisplayCurve(old,normalizedData()),omitted:[]};
+    if(grazing.edgeWeight<=0) return previous;
+    const grid=[...new Set([...guided.phases,...previous.phases])].sort((a,b)=>a-b);
+    const along=(curve,p)=>{
+      const x=curve.phases,y=curve.model;
+      let j=0;
+      return p.map(t=>{
+        while(j<x.length-2&&x[j+1]<t)j++;
+        const w=Math.max(0,Math.min(1,(t-x[j])/(x[j+1]-x[j])));
+        return y[j]+w*(y[j+1]-y[j]);
+      });
+    };
+    const before=along(previous,grid),after=along(guided,grid);
+    const model=before.map((v,j)=>v+grazing.edgeWeight*(after[j]-v));
+    return {...guided,...compareDisplayCurve({phases:grid,model},normalizedData(),false)};
+  }
+  if(old===existing)return old;
+  return old ? {...old,...compareDisplayCurve(old,normalizedData()),omitted:[]} : existing;
 }
 function existingApproximateView() {
   const p=state.parameters;
@@ -583,6 +610,7 @@ function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
+  if(dragView?.grazingGuide)return 'Red · grazing-eclipse guide · native PHOEBE on release';
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
   if(dragView?.longContact)
@@ -1495,6 +1523,14 @@ Promise.all([
   predictLongContact=p=>{const curve=guide(p);return curve?{...curve,longContact:true}:null;};
   refreshPreview();
 }).catch(error=>console.warn('Long-period contact guide unavailable',error));
+Promise.all([
+  import('../experiment/grazing-predict.mjs?v=grazing1'),
+  fetch(new URL('../experiment/grazing-calibration.json?v=grazing1',import.meta.url))
+    .then(r=>{if(!r.ok)throw Error(r.status);return r.json();}),
+]).then(([module,spec])=>{
+  predictGrazing=module.makeGrazingPredictor(spec);
+  refreshPreview();
+}).catch(error=>console.warn('Grazing eclipse guide unavailable',error));
 const regionDetails=document.createElement('details');
 regionDetails.className='small';
 const regionTitle=document.createElement('summary');

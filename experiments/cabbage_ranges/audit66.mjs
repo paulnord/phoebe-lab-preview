@@ -1,6 +1,7 @@
 // Exercise the existing application router with the exact released predictor artifacts, excluding dataset-specific historical fits.
 import {makeCabbageRangePredictor} from '../../site/experiment/cabbage-range-predict.mjs';
 import fs from 'node:fs';
+import {makeGrazingPredictor} from '../../site/experiment/grazing-predict.mjs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {gunzipSync} from 'node:zlib';
@@ -29,7 +30,7 @@ const bounds={inclination:[0,90],radius_primary:[.015,.32],radius_secondary:[.01
 const ecc=exp('eccentric-lobe');
 const ctx=vm.createContext({state,latestCompleted:null,geometryPhysicalReason,clearSeparation,detachedWithin,
  inSliderRanges:p=>Object.entries(bounds).every(([k,[a,b]])=>p[k]>=a&&p[k]<=b),
- compareDisplayCurve:()=>({}), normalizedData:()=>({}), temperatureFromCompleted:()=>null,
+ compareDisplayCurve:(curve,obs,match=true)=>match?{}:{phases:curve.phases,model:curve.model}, normalizedData:()=>({}), temperatureFromCompleted:()=>null,
  contactTemperaturePreview,heldPrimaryMass,holdMassPreview,discModel,
  predictDisplay:makePredictor(display),paired:makePredictor(display),joint:makeJointPredictor(exp('joint')),
  predictObservedRange:makeObservedRangePredictor(JSON.parse(gunzipSync(fs.readFileSync(new URL('../../site/experiment/observed-range-model.json.gz',import.meta.url)))),table),
@@ -41,6 +42,7 @@ const ctx=vm.createContext({state,latestCompleted:null,geometryPhysicalReason,cl
  predictSurface:makeSurfacePredictor(exp('surface'),discModel),predictTemperature:makeTemperaturePredictor(exp('temperature-tides')),
  predictEccentricSweep:makeEccentricLobePredictor(ecc),eccentricSweepSpec:ecc,nearRocheReference:exp('near-roche-reference'),
  predictPrimaryTemperature:null,
+ predictGrazing:process.argv.includes('--grazing')?makeGrazingPredictor(exp('grazing-calibration')):null,
  predictLongContact:process.argv.includes('--long-contact')?makeCabbageRangePredictor(exp('long-contact-blackbody')):null,
  predictBlackbodyRange:process.argv.includes('--blackbody')?makeCabbageRangePredictor(exp('broad-blackbody-preview')):null,
  predictPrimaryDonor:makeCabbageRangePredictor(exp('primary-donor-neighborhood')),

@@ -1,0 +1,1654 @@
+{
+  "modes": {
+    "roche": {
+      "attempted": 15,
+      "answered": 15,
+      "anchors": 3,
+      "measurable": 12,
+      "depthPass": 1,
+      "plainDepthPass": 0.75,
+      "absences": 18,
+      "falseDip": 0,
+      "added": 0,
+      "rmsP95": 0.00023225169110137803,
+      "peakP95": 0.00042151231438154464,
+      "common": 15,
+      "commonOldRms": 0.001791107121167719,
+      "commonNewRms": 0.00014430020881243616,
+      "reversedFades": 0,
+      "routedCount": 15,
+      "routedRmsP95": 0.0012647679016120465,
+      "routedPeakP95": 0.0025673424433907523,
+      "routedRegressions": 0,
+      "accepted": true
+    },
+    "semi_secondary": {
+      "attempted": 15,
+      "answered": 15,
+      "anchors": 3,
+      "measurable": 9,
+      "depthPass": 1,
+      "plainDepthPass": 0,
+      "absences": 18,
+      "falseDip": 0,
+      "added": 0,
+      "rmsP95": 0.0013155631728759322,
+      "peakP95": 0.0021336881659062223,
+      "common": 15,
+      "commonOldRms": 0.002485054055954195,
+      "commonNewRms": 0.0007725795705270312,
+      "reversedFades": 0,
+      "routedCount": 0,
+      "routedRmsP95": null,
+      "routedPeakP95": null,
+      "routedRegressions": 0,
+      "accepted": false
+    },
+    "semi_primary": {
+      "attempted": 15,
+      "answered": 15,
+      "anchors": 3,
+      "measurable": 8,
+      "depthPass": 1,
+      "plainDepthPass": 0,
+      "absences": 18,
+      "falseDip": 0,
+      "added": 10,
+      "rmsP95": 0.00150862260259993,
+      "peakP95": 0.0028256633730600277,
+      "common": 5,
+      "commonOldRms": 0.00257722254992844,
+      "commonNewRms": 0.000945924674514065,
+      "reversedFades": 0,
+      "routedCount": 0,
+      "routedRmsP95": null,
+      "routedPeakP95": null,
+      "routedRegressions": 0,
+      "accepted": false
+    },
+    "sphere": {
+      "attempted": 15,
+      "answered": 15,
+      "anchors": 3,
+      "measurable": 12,
+      "depthPass": 1,
+      "plainDepthPass": 0.5,
+      "absences": 16,
+      "falseDip": 0,
+      "added": 0,
+      "rmsP95": 0.00010036542462670304,
+      "peakP95": 0.0003550221636407169,
+      "common": 15,
+      "commonOldRms": 0.0010198649654325005,
+      "commonNewRms": 0.00006656260166929672,
+      "reversedFades": 0,
+      "routedCount": 15,
+      "routedRmsP95": 0.000761695321351862,
+      "routedPeakP95": 0.0017458971376360204,
+      "routedRegressions": 0,
+      "accepted": true
+    }
+  },
+  "validation": [
+    {
+      "id": "confirm-roche-3-0-0",
+      "anchor": "confirm-roche-3",
+      "mode": "roche",
+      "inclination": 75.9162459103049,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00007839747118827568,
+      "newPeak": 0.000176109356123888,
+      "oldRms": 0.0020605804372037934,
+      "oldPeak": 0.004274936433117715,
+      "routedRms": 0.0007790426100272552,
+      "routedPeak": 0.0015850511811389412,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-3-0-1",
+      "anchor": "confirm-roche-3",
+      "mode": "roche",
+      "inclination": 76.35060254891205,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00008868290809828942,
+      "newPeak": 0.00017731040101831574,
+      "oldRms": 0.0020301171991579403,
+      "oldPeak": 0.004411802886413851,
+      "routedRms": 0.00008868290809828942,
+      "routedPeak": 0.00017731040101831574,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-3-0-2",
+      "anchor": "confirm-roche-3",
+      "mode": "roche",
+      "inclination": 76.77062409951927,
+      "nominal": 0.005,
+      "td": [
+        0.00004314874278210645,
+        0.000021856692554056423
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00013729626629764257,
+        0.00006483859008204752
+      ],
+      "newRms": 0.00009021234500923536,
+      "newPeak": 0.00019154645593788544,
+      "oldRms": 0.001980533530083238,
+      "oldPeak": 0.004358287589635523,
+      "routedRms": 0.00009021234500923536,
+      "routedPeak": 0.00019154645593788544,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-3-0-3",
+      "anchor": "confirm-roche-3",
+      "mode": "roche",
+      "inclination": 77.18992302162351,
+      "nominal": 0.036,
+      "td": [
+        0.00241999981749752,
+        0.0011311452200643002
+      ],
+      "md": [
+        0.00240552935548015,
+        0.001110027648030474
+      ],
+      "pd": [
+        0.0026371285499402685,
+        0.0012453921847558455
+      ],
+      "newRms": 0.00008011161107727796,
+      "newPeak": 0.00019911122348370558,
+      "oldRms": 0.0018810615890750043,
+      "oldPeak": 0.003908363961323991,
+      "routedRms": 0.00008011161107727796,
+      "routedPeak": 0.00019911122348370558,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-3-0-4",
+      "anchor": "confirm-roche-3",
+      "mode": "roche",
+      "inclination": 77.66248917519806,
+      "nominal": 0.071,
+      "td": [
+        0.0078127777882816,
+        0.0037598125358994094
+      ],
+      "md": [
+        0.007599468812406559,
+        0.0036123608597699356
+      ],
+      "pd": [
+        0.007255121178941449,
+        0.003426253610547333
+      ],
+      "newRms": 0.00008726619965743402,
+      "newPeak": 0.00020289223831360115,
+      "oldRms": 0.001731635877838166,
+      "oldPeak": 0.003393496295265974,
+      "routedRms": 0.0012913614070536239,
+      "routedPeak": 0.0025650952771887336,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-4-0-0",
+      "anchor": "confirm-roche-4",
+      "mode": "roche",
+      "inclination": 77.10071216961455,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00004808731943605757,
+      "newPeak": 0.00012065002219596721,
+      "oldRms": 0.001617032346299442,
+      "oldPeak": 0.003524946887765168,
+      "routedRms": 0.0006192913872720289,
+      "routedPeak": 0.0013367896853813122,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-4-0-1",
+      "anchor": "confirm-roche-4",
+      "mode": "roche",
+      "inclination": 77.4972777318007,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00006202792719880361,
+      "newPeak": 0.00014914241210983725,
+      "oldRms": 0.0016087084816166608,
+      "oldPeak": 0.0033534269087587276,
+      "routedRms": 0.00006202792719880361,
+      "routedPeak": 0.00014914241210983725,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-4-0-2",
+      "anchor": "confirm-roche-4",
+      "mode": "roche",
+      "inclination": 77.88087087515568,
+      "nominal": 0.005,
+      "td": [
+        0.00006254999621035928,
+        0.00003715956916938712
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00013775880693977203,
+        0.00010136361670491551
+      ],
+      "newRms": 0.000057784096848338784,
+      "newPeak": 0.0001614551602092673,
+      "oldRms": 0.0015560421888727038,
+      "oldPeak": 0.0033970746022043974,
+      "routedRms": 0.000057784096848338784,
+      "routedPeak": 0.0001614551602092673,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-4-0-3",
+      "anchor": "confirm-roche-4",
+      "mode": "roche",
+      "inclination": 78.26391334050214,
+      "nominal": 0.036,
+      "td": [
+        0.002509159274800221,
+        0.0018631826658087602
+      ],
+      "md": [
+        0.002592488456252625,
+        0.0018992276572307573
+      ],
+      "pd": [
+        0.0026481612175554736,
+        0.0019485302217118604
+      ],
+      "newRms": 0.00007016976082446879,
+      "newPeak": 0.0002080437397335988,
+      "oldRms": 0.001460228194647032,
+      "oldPeak": 0.0031246428034090723,
+      "routedRms": 0.00007016976082446879,
+      "routedPeak": 0.0002080437397335988,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-4-0-4",
+      "anchor": "confirm-roche-4",
+      "mode": "roche",
+      "inclination": 78.69574312053108,
+      "nominal": 0.071,
+      "td": [
+        0.008104443381384607,
+        0.00609204396634333
+      ],
+      "md": [
+        0.008073368055482954,
+        0.006005340184149233
+      ],
+      "pd": [
+        0.007292673220811826,
+        0.005365985300901699
+      ],
+      "newRms": 0.00006627660673576763,
+      "newPeak": 0.0001648385458120627,
+      "oldRms": 0.001311929769362151,
+      "oldPeak": 0.0028302924728835777,
+      "routedRms": 0.0009799518443358078,
+      "routedPeak": 0.0021037052260570732,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-5-0-0",
+      "anchor": "confirm-roche-5",
+      "mode": "roche",
+      "inclination": 73.65454929202924,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00022565703270905656,
+      "newPeak": 0.0003827138912000372,
+      "oldRms": 0.0019901265953323434,
+      "oldPeak": 0.004151705828952301,
+      "routedRms": 0.0007500894684926612,
+      "routedPeak": 0.0015748354616734739,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-5-0-1",
+      "anchor": "confirm-roche-5",
+      "mode": "roche",
+      "inclination": 74.16214021137651,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00023066042952241678,
+      "newPeak": 0.00041120438831709905,
+      "oldRms": 0.001970501539491497,
+      "oldPeak": 0.0040635444640867435,
+      "routedRms": 0.00023066042952241678,
+      "routedPeak": 0.00041120438831709905,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-5-0-2",
+      "anchor": "confirm-roche-5",
+      "mode": "roche",
+      "inclination": 74.6526549280733,
+      "nominal": 0.005,
+      "td": [
+        0.000023476474463324237,
+        0.000010718903512119127
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00013931797455040933,
+        0.00005204256831156592
+      ],
+      "newRms": 0.00023266672239006045,
+      "newPeak": 0.00040123662991109477,
+      "oldRms": 0.0019286173643606678,
+      "oldPeak": 0.003948099060384513,
+      "routedRms": 0.00023266672239006045,
+      "routedPeak": 0.00040123662991109477,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-5-0-3",
+      "anchor": "confirm-roche-5",
+      "mode": "roche",
+      "inclination": 75.14201976729599,
+      "nominal": 0.036,
+      "td": [
+        0.0023313867021160783,
+        0.0008343588052295292
+      ],
+      "md": [
+        0.0023721303941531113,
+        0.00084124935259883
+      ],
+      "pd": [
+        0.0026755817884918528,
+        0.000999470085967883
+      ],
+      "newRms": 0.00023207382054908556,
+      "newPeak": 0.0004455641418652512,
+      "oldRms": 0.001839508963781034,
+      "oldPeak": 0.0037079176393441937,
+      "routedRms": 0.00023207382054908556,
+      "routedPeak": 0.0004455641418652512,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-roche-5-0-4",
+      "anchor": "confirm-roche-5",
+      "mode": "roche",
+      "inclination": 75.69320095110155,
+      "nominal": 0.071,
+      "td": [
+        0.007751056492225072,
+        0.002883929771020699
+      ],
+      "md": [
+        0.007504092695609483,
+        0.002741461572059655
+      ],
+      "pd": [
+        0.007359640266255479,
+        0.002749211525226173
+      ],
+      "newRms": 0.0002126576435760336,
+      "newPeak": 0.0003763386138797564,
+      "oldRms": 0.00169406797466921,
+      "oldPeak": 0.0034185539354861794,
+      "routedRms": 0.0012533706849942278,
+      "routedPeak": 0.002572585831195462,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-semi-4-0-0",
+      "anchor": "confirm-semi-4",
+      "mode": "semi_secondary",
+      "inclination": 52.239110121523254,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0.000007849585446528806
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0006683323314663589,
+      "newPeak": 0.0014433864416460995,
+      "oldRms": 0.002534699842666219,
+      "oldPeak": 0.004947622652978656,
+      "routedRms": 0.002534699842666219,
+      "routedPeak": 0.004947622652978656,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-4-0-1",
+      "anchor": "confirm-semi-4",
+      "mode": "semi_secondary",
+      "inclination": 53.56958766037074,
+      "nominal": -0.026,
+      "td": [
+        0.000005406337182156662,
+        6.383135396914597e-7
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00029355621098036506,
+      "newPeak": 0.0009457517843609597,
+      "oldRms": 0.0008991967987850781,
+      "oldPeak": 0.0014072738512057592,
+      "routedRms": 0.0008991967987850781,
+      "routedPeak": 0.0014072738512057592,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-4-0-2",
+      "anchor": "confirm-semi-4",
+      "mode": "semi_secondary",
+      "inclination": 54.837083150275284,
+      "nominal": 0.005,
+      "td": [
+        0.0000069608090524919675,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00019768425829858944,
+        0.00008391767328951789
+      ],
+      "newRms": 0.0002908425079616055,
+      "newPeak": 0.0005302924773847861,
+      "oldRms": 0.0018933421215469506,
+      "oldPeak": 0.0036734426966352762,
+      "routedRms": 0.0018933421215469506,
+      "routedPeak": 0.0036734426966352762,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-4-0-3",
+      "anchor": "confirm-semi-4",
+      "mode": "semi_secondary",
+      "inclination": 56.08512307752192,
+      "nominal": 0.036,
+      "td": [
+        0.001212611769568439,
+        0.0003935520345070831
+      ],
+      "md": [
+        0.0013219877358993256,
+        0.00042643515609833664
+      ],
+      "pd": [
+        0.003799046060606698,
+        0.0016127086135724834
+      ],
+      "newRms": 0.0006033000136651504,
+      "newPeak": 0.0010507989546288954,
+      "oldRms": 0.0029619251088090063,
+      "oldPeak": 0.004783750540737541,
+      "routedRms": 0.0029619251088090063,
+      "routedPeak": 0.004783750540737541,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-4-0-4",
+      "anchor": "confirm-semi-4",
+      "mode": "semi_secondary",
+      "inclination": 57.472611929448036,
+      "nominal": 0.071,
+      "td": [
+        0.007014607010629614,
+        0.002146437091562925
+      ],
+      "md": [
+        0.006918472471514577,
+        0.002158630528065346
+      ],
+      "pd": [
+        0.010458464100410889,
+        0.00443965534252504
+      ],
+      "newRms": 0.0010269105419872342,
+      "newPeak": 0.0017198784153904523,
+      "oldRms": 0.003636431536768652,
+      "oldPeak": 0.005752032676983987,
+      "routedRms": 0.003636431536768652,
+      "routedPeak": 0.005752032676983987,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-5-0-0",
+      "anchor": "confirm-semi-5",
+      "mode": "semi_secondary",
+      "inclination": 52.562310739129146,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.001409493786987402,
+      "newPeak": 0.002141546644084613,
+      "oldRms": 0.0025376594261573935,
+      "oldPeak": 0.004506366072922985,
+      "routedRms": 0.0025376594261573935,
+      "routedPeak": 0.004506366072922985,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-5-0-1",
+      "anchor": "confirm-semi-5",
+      "mode": "semi_secondary",
+      "inclination": 53.87761849111515,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.000989063780870297,
+      "newPeak": 0.001499705173332977,
+      "oldRms": 0.0008139810711574763,
+      "oldPeak": 0.0019068919070303059,
+      "routedRms": 0.0008139810711574763,
+      "routedPeak": 0.0019068919070303059,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-5-0-2",
+      "anchor": "confirm-semi-5",
+      "mode": "semi_secondary",
+      "inclination": 55.13113064228522,
+      "nominal": 0.005,
+      "td": [
+        0.0000012513734241048624,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00016984834298613917,
+        0.000097373447657554
+      ],
+      "newRms": 0.0005995225615314001,
+      "newPeak": 0.0008934893706011859,
+      "oldRms": 0.0014494824845636277,
+      "oldPeak": 0.0027146071854872167,
+      "routedRms": 0.0014494824845636277,
+      "routedPeak": 0.0027146071854872167,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-5-0-3",
+      "anchor": "confirm-semi-5",
+      "mode": "semi_secondary",
+      "inclination": 56.36581470030747,
+      "nominal": 0.036,
+      "td": [
+        0.000999747635077819,
+        0.0004646133905665817
+      ],
+      "md": [
+        0.0009900394391115874,
+        0.0004377609002045014
+      ],
+      "pd": [
+        0.0032629361851249767,
+        0.0018706296466968438
+      ],
+      "newRms": 0.00038591747420157547,
+      "newPeak": 0.0006665198745683387,
+      "oldRms": 0.002400556228764089,
+      "oldPeak": 0.003731517061771328,
+      "routedRms": 0.002400556228764089,
+      "routedPeak": 0.003731517061771328,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-5-0-4",
+      "anchor": "confirm-semi-5",
+      "mode": "semi_secondary",
+      "inclination": 57.73889976725794,
+      "nominal": 0.071,
+      "td": [
+        0.006035247402410682,
+        0.002603118273606597
+      ],
+      "md": [
+        0.005719676311575894,
+        0.002482042859282946
+      ],
+      "pd": [
+        0.008978690351533059,
+        0.005147451070804603
+      ],
+      "newRms": 0.000536823363390821,
+      "newPeak": 0.0008402733641016402,
+      "oldRms": 0.002963818247341445,
+      "oldPeak": 0.004651718558178031,
+      "routedRms": 0.002963818247341445,
+      "routedPeak": 0.004651718558178031,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-6-0-0",
+      "anchor": "confirm-semi-6",
+      "mode": "semi_secondary",
+      "inclination": 53.073281440503344,
+      "nominal": -0.058,
+      "td": [
+        7.589861017454069e-8,
+        7.2177013987762e-7
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0006352281078413744,
+      "newPeak": 0.001604564015491805,
+      "oldRms": 0.0013741620812906315,
+      "oldPeak": 0.002662119822816056,
+      "routedRms": 0.0013741620812906315,
+      "routedPeak": 0.002662119822816056,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-6-0-1",
+      "anchor": "confirm-semi-6",
+      "mode": "semi_secondary",
+      "inclination": 54.3648531698463,
+      "nominal": -0.026,
+      "td": [
+        0.000002307298816228709,
+        0.0000012303807305213965
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0003938087171567049,
+      "newPeak": 0.0012059938839086293,
+      "oldRms": 0.0008636235698957708,
+      "oldPeak": 0.0017962897351794238,
+      "routedRms": 0.0008636235698957708,
+      "routedPeak": 0.0017962897351794238,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-6-0-2",
+      "anchor": "confirm-semi-6",
+      "mode": "semi_secondary",
+      "inclination": 55.596454458141345,
+      "nominal": 0.005,
+      "td": [
+        0.000005313876837553799,
+        0.0000017409232427878507
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00019267132941638615,
+        0.0000877702951190364
+      ],
+      "newRms": 0.000520705881031573,
+      "newPeak": 0.0008749919425133923,
+      "oldRms": 0.002510820938628119,
+      "oldPeak": 0.004029190746989042,
+      "routedRms": 0.002510820938628119,
+      "routedPeak": 0.004029190746989042,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-6-0-3",
+      "anchor": "confirm-semi-6",
+      "mode": "semi_secondary",
+      "inclination": 56.810184069955824,
+      "nominal": 0.036,
+      "td": [
+        0.0010571896476553322,
+        0.00037525872678589867
+      ],
+      "md": [
+        0.001196333264438352,
+        0.00041912976853628893
+      ],
+      "pd": [
+        0.003701627131214136,
+        0.0016862545491922352
+      ],
+      "newRms": 0.0008364431081974757,
+      "newPeak": 0.0013994228669773623,
+      "oldRms": 0.003428476252357364,
+      "oldPeak": 0.004976994440281879,
+      "routedRms": 0.003428476252357364,
+      "routedPeak": 0.004976994440281879,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-6-0-4",
+      "anchor": "confirm-semi-6",
+      "mode": "semi_secondary",
+      "inclination": 58.16064257837063,
+      "nominal": 0.071,
+      "td": [
+        0.006657377572185097,
+        0.002212894827429812
+      ],
+      "md": [
+        0.0066201757310505455,
+        0.002252442420972408
+      ],
+      "pd": [
+        0.010186654374000554,
+        0.0046404707093156755
+      ],
+      "newRms": 0.0012753071953995883,
+      "newPeak": 0.002130320246686912,
+      "oldRms": 0.003921066252017465,
+      "oldPeak": 0.005837142856198629,
+      "routedRms": 0.003921066252017465,
+      "routedPeak": 0.005837142856198629,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-7-0-0",
+      "anchor": "confirm-semi-7",
+      "mode": "semi_primary",
+      "inclination": 51.085805264751244,
+      "nominal": -0.058,
+      "td": [
+        0.000007506532000212118,
+        0.0000031979489949485185
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0014870023929447072,
+      "newPeak": 0.0028087095111575255,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.005810588624924043,
+      "routedPeak": 0.009280924088223896,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-7-0-1",
+      "anchor": "confirm-semi-7",
+      "mode": "semi_primary",
+      "inclination": 52.47144082940901,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0.0000035335603379982317
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0007861901745215594,
+      "newPeak": 0.0018567551577604036,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.003346579675461317,
+      "routedPeak": 0.0056136513791178455,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-7-0-2",
+      "anchor": "confirm-semi-7",
+      "mode": "semi_primary",
+      "inclination": 53.789646410729596,
+      "nominal": 0.005,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.00011708903102345693,
+        0.00005927705001135554
+      ],
+      "newRms": 0.00037300655378917397,
+      "newPeak": 0.0011012343090499588,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0018760595898688927,
+      "routedPeak": 0.003857047672261471,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-7-0-3",
+      "anchor": "confirm-semi-7",
+      "mode": "semi_primary",
+      "inclination": 55.08600703084983,
+      "nominal": 0.036,
+      "td": [
+        0.0006406361491728685,
+        0.0003554176859729141
+      ],
+      "md": [
+        0.0006842791279354116,
+        0.0003817640981386827
+      ],
+      "pd": [
+        0.0022454504825351828,
+        0.001136773268920427
+      ],
+      "newRms": 0.0007691071526971142,
+      "newPeak": 0.0013243057123493163,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0010441788340273526,
+      "routedPeak": 0.002880914642865662,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-7-0-4",
+      "anchor": "confirm-semi-7",
+      "mode": "semi_primary",
+      "inclination": 56.52548958952905,
+      "nominal": 0.071,
+      "td": [
+        0.003350854455598018,
+        0.002012352595130551
+      ],
+      "md": [
+        0.003337990937941372,
+        0.002001543093524029
+      ],
+      "pd": [
+        0.006165636276452124,
+        0.0031213917026767625
+      ],
+      "newRms": 0.0014788719721000431,
+      "newPeak": 0.0024155519772864897,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0010312682658652728,
+      "routedPeak": 0.0022228814804120534,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-8-0-0",
+      "anchor": "confirm-semi-8",
+      "mode": "semi_primary",
+      "inclination": 52.437078387610676,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.001258779808623946,
+      "newPeak": 0.0021828637970460196,
+      "oldRms": 0.004416957637405684,
+      "oldPeak": 0.007399261239470989,
+      "routedRms": 0.004416957637405684,
+      "routedPeak": 0.007399261239470989,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-8-0-1",
+      "anchor": "confirm-semi-8",
+      "mode": "semi_primary",
+      "inclination": 53.758249516159296,
+      "nominal": -0.026,
+      "td": [
+        8.014797056032918e-7,
+        0.000004049768224101413
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0006551198956184134,
+      "newPeak": 0.0014426089554797628,
+      "oldRms": 0.002850032814001384,
+      "oldPeak": 0.004875619589599145,
+      "routedRms": 0.002850032814001384,
+      "routedPeak": 0.004875619589599145,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-8-0-2",
+      "anchor": "confirm-semi-8",
+      "mode": "semi_primary",
+      "inclination": 55.0171683209155,
+      "nominal": 0.005,
+      "td": [
+        2.6908019556959317e-7,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.0001150483042500968,
+        0.00007232625695371319
+      ],
+      "newRms": 0.0002788170508690058,
+      "newPeak": 0.0006880781689022619,
+      "oldRms": 0.0015980243019506452,
+      "oldPeak": 0.003278249234402897,
+      "routedRms": 0.0015980243019506452,
+      "routedPeak": 0.003278249234402897,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-8-0-3",
+      "anchor": "confirm-semi-8",
+      "mode": "semi_primary",
+      "inclination": 56.25701801052379,
+      "nominal": 0.036,
+      "td": [
+        0.0005314208881830318,
+        0.00037203986582945436
+      ],
+      "md": [
+        0.000580081623940376,
+        0.00039744431775364035
+      ],
+      "pd": [
+        0.0022065401888961157,
+        0.0013871633634327213
+      ],
+      "newRms": 0.000704574316831055,
+      "newPeak": 0.0011409954749647122,
+      "oldRms": 0.0011623171616991057,
+      "oldPeak": 0.002538468230268265,
+      "routedRms": 0.0011623171616991057,
+      "routedPeak": 0.002538468230268265,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-8-0-4",
+      "anchor": "confirm-semi-8",
+      "mode": "semi_primary",
+      "inclination": 57.6356756678691,
+      "nominal": 0.071,
+      "td": [
+        0.00318332555030032,
+        0.002380100065828783
+      ],
+      "md": [
+        0.0031985490887521044,
+        0.0023528803618570815
+      ],
+      "pd": [
+        0.006059555291811336,
+        0.003809399503256133
+      ],
+      "newRms": 0.0013733152767099921,
+      "newPeak": 0.002138751085129842,
+      "oldRms": 0.001293644345935969,
+      "oldPeak": 0.0023342534813907134,
+      "routedRms": 0.001293644345935969,
+      "routedPeak": 0.0023342534813907134,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-9-0-0",
+      "anchor": "confirm-semi-9",
+      "mode": "semi_primary",
+      "inclination": 50.358154205042084,
+      "nominal": -0.058,
+      "td": [
+        0.0000014803479044811496,
+        0.000004788635309838085
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0015553087952595438,
+      "newPeak": 0.0028652223841658664,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.006346104306174175,
+      "routedPeak": 0.009961443024079863,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-9-0-1",
+      "anchor": "confirm-semi-9",
+      "mode": "semi_primary",
+      "inclination": 51.779452431990066,
+      "nominal": -0.026,
+      "td": [
+        4.9195447937577796e-8,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.0008832877888531858,
+      "newPeak": 0.0020708753729150597,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.003719578316517702,
+      "routedPeak": 0.006014707780340078,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-9-0-2",
+      "anchor": "confirm-semi-9",
+      "mode": "semi_primary",
+      "inclination": 53.13033055905387,
+      "nominal": 0.005,
+      "td": [
+        0,
+        9.90710213422119e-7
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0.0001179634009803978,
+        0.00005980196525780012
+      ],
+      "newRms": 0.0003905901543276134,
+      "newPeak": 0.0012610653920148707,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0017448253146403216,
+      "routedPeak": 0.003523506477940419,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-9-0-3",
+      "anchor": "confirm-semi-9",
+      "mode": "semi_primary",
+      "inclination": 54.45772762757471,
+      "nominal": 0.036,
+      "td": [
+        0.0007036023839088745,
+        0.00039094009716289513
+      ],
+      "md": [
+        0.0007087103285152612,
+        0.00039693219289214444
+      ],
+      "pd": [
+        0.002262433922616715,
+        0.0011469489156291446
+      ],
+      "newRms": 0.0007230323913837196,
+      "newPeak": 0.001259951199537368,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0008687090022655049,
+      "routedPeak": 0.002563273556576151,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-semi-9-0-4",
+      "anchor": "confirm-semi-9",
+      "mode": "semi_primary",
+      "inclination": 55.93050605552997,
+      "nominal": 0.071,
+      "td": [
+        0.003444974967592329,
+        0.0020865956222156923
+      ],
+      "md": [
+        0.003378724420257038,
+        0.0020292209110606206
+      ],
+      "pd": [
+        0.00621299677073934,
+        0.003149700788063235
+      ],
+      "newRms": 0.0014886142343172387,
+      "newPeak": 0.0024629791821596525,
+      "oldRms": null,
+      "oldPeak": null,
+      "routedRms": 0.0010740661676805917,
+      "routedPeak": 0.0019140888743639506,
+      "routedGrazing": false
+    },
+    {
+      "id": "confirm-sphere-3-0-0",
+      "anchor": "confirm-sphere-3",
+      "mode": "sphere",
+      "inclination": 75.9162459103049,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.000056851548065028814,
+      "newPeak": 0.00013261040924372747,
+      "oldRms": 0.001129501832024006,
+      "oldPeak": 0.003090383099314975,
+      "routedRms": 0.0004186893682964344,
+      "routedPeak": 0.0011912417981330137,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-3-0-1",
+      "anchor": "confirm-sphere-3",
+      "mode": "sphere",
+      "inclination": 76.35060254891205,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00005718931323916663,
+      "newPeak": 0.00014027165224206328,
+      "oldRms": 0.0011469790351265146,
+      "oldPeak": 0.003025510944169252,
+      "routedRms": 0.00005718931323916663,
+      "routedPeak": 0.00014027165224206328,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-3-0-2",
+      "anchor": "confirm-sphere-3",
+      "mode": "sphere",
+      "inclination": 76.77062409951927,
+      "nominal": 0.005,
+      "td": [
+        0.00009678714574468117,
+        0.00004288339883751213
+      ],
+      "md": [
+        0.00004526206718039983,
+        0
+      ],
+      "pd": [
+        0.00013729626629764257,
+        0.00006483859008204752
+      ],
+      "newRms": 0.000057491851105644846,
+      "newPeak": 0.00014897202214758654,
+      "oldRms": 0.0011444996297075567,
+      "oldPeak": 0.0029126927153882987,
+      "routedRms": 0.000057491851105644846,
+      "routedPeak": 0.00014897202214758654,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-3-0-3",
+      "anchor": "confirm-sphere-3",
+      "mode": "sphere",
+      "inclination": 77.18992302162351,
+      "nominal": 0.036,
+      "td": [
+        0.0026200150049713322,
+        0.001230648370423415
+      ],
+      "md": [
+        0.0026466681260098345,
+        0.0011437655746892145
+      ],
+      "pd": [
+        0.0026371285499402685,
+        0.0012453921847558455
+      ],
+      "newRms": 0.00006794318474285161,
+      "newPeak": 0.0002044148557529546,
+      "oldRms": 0.0010799837191104273,
+      "oldPeak": 0.0026044694416780256,
+      "routedRms": 0.00006794318474285161,
+      "routedPeak": 0.0002044148557529546,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-3-0-4",
+      "anchor": "confirm-sphere-3",
+      "mode": "sphere",
+      "inclination": 77.66248917519806,
+      "nominal": 0.071,
+      "td": [
+        0.008183207583342345,
+        0.0039286653539957195
+      ],
+      "md": [
+        0.007741011242508203,
+        0.0036893233448875976
+      ],
+      "pd": [
+        0.007255121178941449,
+        0.003426253610547333
+      ],
+      "newRms": 0.00010791721482020468,
+      "newPeak": 0.00037191886491683146,
+      "oldRms": 0.0009840162845749711,
+      "oldPeak": 0.0021240694283225503,
+      "routedRms": 0.0007438666126624441,
+      "routedPeak": 0.001571740299858515,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-4-0-0",
+      "anchor": "confirm-sphere-4",
+      "mode": "sphere",
+      "inclination": 77.10071216961455,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00003705222541878052,
+      "newPeak": 0.00008830012975502566,
+      "oldRms": 0.0008410330018928076,
+      "oldPeak": 0.0022865701022379836,
+      "routedRms": 0.00031564780412751784,
+      "routedPeak": 0.0008620740454480247,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-4-0-1",
+      "anchor": "confirm-sphere-4",
+      "mode": "sphere",
+      "inclination": 77.4972777318007,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.000037544918255642766,
+      "newPeak": 0.00009194025945635786,
+      "oldRms": 0.0008244207659709543,
+      "oldPeak": 0.0021866959733305436,
+      "routedRms": 0.000037544918255642766,
+      "routedPeak": 0.00009194025945635786,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-4-0-2",
+      "anchor": "confirm-sphere-4",
+      "mode": "sphere",
+      "inclination": 77.88087087515568,
+      "nominal": 0.005,
+      "td": [
+        0.00010626150576686921,
+        0.00007457305306635131
+      ],
+      "md": [
+        0.00005943179301174203,
+        0.000044812873169244405
+      ],
+      "pd": [
+        0.00013775880693977203,
+        0.00010136361670491551
+      ],
+      "newRms": 0.000039496591520591226,
+      "newPeak": 0.00009392616629022577,
+      "oldRms": 0.0008033768611986,
+      "oldPeak": 0.0021001203963799675,
+      "routedRms": 0.000039496591520591226,
+      "routedPeak": 0.00009392616629022577,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-4-0-3",
+      "anchor": "confirm-sphere-4",
+      "mode": "sphere",
+      "inclination": 78.26391334050214,
+      "nominal": 0.036,
+      "td": [
+        0.002661803731960233,
+        0.0019838893352112086
+      ],
+      "md": [
+        0.0027680511917290394,
+        0.0020497564118611466
+      ],
+      "pd": [
+        0.0026481612175554736,
+        0.0019485302217118604
+      ],
+      "newRms": 0.00004737441187982898,
+      "newPeak": 0.00015177392264176248,
+      "oldRms": 0.0007270753571115318,
+      "oldPeak": 0.0019257765783050607,
+      "routedRms": 0.00004737441187982898,
+      "routedPeak": 0.00015177392264176248,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-4-0-4",
+      "anchor": "confirm-sphere-4",
+      "mode": "sphere",
+      "inclination": 78.69574312053108,
+      "nominal": 0.071,
+      "td": [
+        0.00832852095454295,
+        0.006257842067685981
+      ],
+      "md": [
+        0.008031500211989945,
+        0.005942762123389205
+      ],
+      "pd": [
+        0.007292673220811826,
+        0.005365985300901699
+      ],
+      "newRms": 0.00008479014731681735,
+      "newPeak": 0.00034778072023666784,
+      "oldRms": 0.000594651367147518,
+      "oldPeak": 0.001437281725338413,
+      "routedRms": 0.0004438111313487254,
+      "routedPeak": 0.001035562615828045,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-5-0-0",
+      "anchor": "confirm-sphere-5",
+      "mode": "sphere",
+      "inclination": 73.65454929202924,
+      "nominal": -0.058,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00006219933848699849,
+      "newPeak": 0.00012872487410531264,
+      "oldRms": 0.0011764928650861445,
+      "oldPeak": 0.0032556840786697183,
+      "routedRms": 0.000437747080328899,
+      "routedPeak": 0.0011898550014777243,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-5-0-1",
+      "anchor": "confirm-sphere-5",
+      "mode": "sphere",
+      "inclination": 74.16214021137651,
+      "nominal": -0.026,
+      "td": [
+        0,
+        0
+      ],
+      "md": [
+        0,
+        0
+      ],
+      "pd": [
+        0,
+        0
+      ],
+      "newRms": 0.00006486017535160705,
+      "newPeak": 0.0001590697213598169,
+      "oldRms": 0.001188357012999519,
+      "oldPeak": 0.0031117198599408535,
+      "routedRms": 0.00006486017535160705,
+      "routedPeak": 0.0001590697213598169,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-5-0-2",
+      "anchor": "confirm-sphere-5",
+      "mode": "sphere",
+      "inclination": 74.6526549280733,
+      "nominal": 0.005,
+      "td": [
+        0.00010721130776980559,
+        0.00003704885962585447
+      ],
+      "md": [
+        0.000055236519394250764,
+        0
+      ],
+      "pd": [
+        0.00013931797455040933,
+        0.00005204256831156592
+      ],
+      "newRms": 0.00006680391580903197,
+      "newPeak": 0.00014932271734191538,
+      "oldRms": 0.0011981152891767368,
+      "oldPeak": 0.0029806036181985185,
+      "routedRms": 0.00006680391580903197,
+      "routedPeak": 0.00014932271734191538,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-5-0-3",
+      "anchor": "confirm-sphere-5",
+      "mode": "sphere",
+      "inclination": 75.14201976729599,
+      "nominal": 0.036,
+      "td": [
+        0.002663192243461898,
+        0.0009666021407456205
+      ],
+      "md": [
+        0.00269085904398957,
+        0.0009326169187892488
+      ],
+      "pd": [
+        0.0026755817884918528,
+        0.000999470085967883
+      ],
+      "newRms": 0.00006811534823035431,
+      "newPeak": 0.00017175846807993,
+      "oldRms": 0.0011314138646962874,
+      "oldPeak": 0.002908973268434867,
+      "routedRms": 0.00006811534823035431,
+      "routedPeak": 0.00017175846807993,
+      "routedGrazing": true
+    },
+    {
+      "id": "confirm-sphere-5-0-4",
+      "anchor": "confirm-sphere-5",
+      "mode": "sphere",
+      "inclination": 75.69320095110155,
+      "nominal": 0.071,
+      "td": [
+        0.008253715916420656,
+        0.003079285391233033
+      ],
+      "md": [
+        0.007813499284779568,
+        0.0028998257866797435
+      ],
+      "pd": [
+        0.007359640266255479,
+        0.002749211525226173
+      ],
+      "newRms": 0.00009712894311520236,
+      "newPeak": 0.0003208900337750009,
+      "oldRms": 0.0010674389399332395,
+      "oldPeak": 0.0027962543029470543,
+      "routedRms": 0.0008032956416271704,
+      "routedPeak": 0.0021522630924502018,
+      "routedGrazing": true
+    }
+  ]
+}
