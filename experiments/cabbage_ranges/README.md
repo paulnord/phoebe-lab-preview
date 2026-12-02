@@ -71,3 +71,20 @@ was missed entirely, native spherical PHOEBE gave a 3.31% dip; the guide's depth
 differed by 0.11 percentage points. In the grazing Roche challenge the guide's
 error was 0.22 percentage points for a 0.71% dip. These are test cases, not a
 guaranteed accuracy; use native PHOEBE for quantitative depths.
+
+### KIC 9164694-like primary donor
+
+A separate local model covers an unheated, circular **primary-donor** semi-detached trial around the user-entered KIC 9164694 settings. The secondary remains below its lobe (free radius no greater than 96% of the estimated lobe radius). The training box is 81–90° inclination, 0.20–0.32 mass ratio, 0.200–0.244 secondary radius/separation, 0.73–0.94 temperature ratio, 0.90–1.35 day period, 0.75–1.18 solar masses for the primary, and 5450–7200 K primary temperature. Nearest-training-point and atmosphere guards also apply, so these are not independent guarantees at every combination. The new path is fuzzy red and does not fit, export, or reclassify the binary. It omits spots and third light, as does the corresponding native workbench trial.
+
+Native PHOEBE Johnson V supplies the synthetic curves. The reported setting, neighboring one-slider changes, and additional joint parameter points are held out from training and tuning. The dense comparison checks the rendered 129-node preview between sample positions against three independent 513-phase native calculations at 1800 requested triangles. This is preview-versus-native validation, not a comparison with the observed Kepler flux.
+
+```sh
+python experiments/cabbage_ranges/primary_donor.py runs/primary-donor
+python experiments/cabbage_ranges/simulate.py runs/primary-donor --workers 3
+python experiments/cabbage_ranges/primary_donor.py runs/primary-donor --output site/experiment/primary-donor-neighborhood.json
+python experiments/cabbage_ranges/primary_donor_dense.py > runs/primary-donor/dense.json
+node experiments/cabbage_ranges/primary_donor_check.mjs runs/primary-donor/dense.json
+node tests/primary_donor_preview.mjs
+```
+
+All 110 simulations were finite (64 training, 16 tuning, 30 holdouts). The preview admitted all 30 holdouts with worst curve RMS 0.092% of normalized flux and worst sampled error 0.171 percentage points against the 129-phase checks. Against the three dense native curves, worst RMS was 0.364% of normalized flux and maximum eclipse depth discrepancy was 0.447 percentage points. Chromium also verified that an imported session uses fuzzy red during a slider drag and routes the released parameters to the native Colab bridge (a deterministic backend probe, not hosted Colab).

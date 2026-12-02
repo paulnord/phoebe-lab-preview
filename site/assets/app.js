@@ -45,7 +45,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
-let predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
+let predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=modelMode;
@@ -244,7 +244,7 @@ const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curv
 function approximateView() {
   const existing=existingApproximateView();
   if((existing && !existing.omitted?.length && !existing.primaryMassHeld) || !state.dataset) return existing;
-  const curve=predictCatalogRange?.(state.parameters);
+  const curve=predictPrimaryDonor?.(state.parameters) ?? predictCatalogRange?.(state.parameters);
   return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : existing;
 }
 function existingApproximateView() {
@@ -1456,13 +1456,21 @@ Promise.all([
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=eclipse-guide1'),
+  import('../experiment/cabbage-range-predict.mjs?v=primary-donor1'),
   fetch(new URL('../experiment/cabbage-range-model.json.gz?v=catalog1',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
   }),
 ]).then(([module,spec])=>{predictCatalogRange=module.makeCabbageRangePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('Catalog-range preview unavailable',error));
+Promise.all([
+  import('../experiment/cabbage-range-predict.mjs?v=primary-donor1'),
+  fetch(new URL('../experiment/primary-donor-neighborhood.json?v=primary-donor1',import.meta.url)).then(r=>{
+    if(!r.ok)throw Error(r.status);
+    return r.json();
+  }),
+]).then(([module,spec])=>{predictPrimaryDonor=module.makeCabbageRangePredictor(spec);refreshPreview();})
+  .catch(error=>console.warn('Primary-donor neighborhood preview unavailable',error));
 fetch(new URL('../experiment/primary-temperature-model.json?v=teff1',import.meta.url))
   .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
   .then(spec=>{predictPrimaryTemperature=makePrimaryTemperaturePredictor(spec);refreshPreview();})

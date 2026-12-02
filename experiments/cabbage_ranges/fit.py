@@ -11,7 +11,7 @@ def stats(y,pred,mask):
  d=pred[mask]-y[mask];r=rms(d);p=np.max(np.abs(d),axis=1)
  return dict(covered=int(mask.sum()), rms_median=float(np.median(r)),rms_p95=float(np.quantile(r,.95)),
              rms_max=float(max(r)), peak_p95=float(np.quantile(p,.95)),peak_max=float(max(p))) if len(d) else dict(covered=0)
-def fit(items):
+def fit(items,*,bounds=None):
  refs=np.asarray([r['flux'] for r in items]); which=np.array([r['split'] for r in items]); mode=items[0]['mode']
  tr=which=='train';tu=which=='tune';te=which=='test'
  if min(tr.sum(),tu.sum(),te.sum())<8:return None,{'finite_train':int(tr.sum()),'finite_tune':int(tu.sum()),'finite_test':int(te.sum())}
@@ -68,7 +68,7 @@ def fit(items):
                   peak=float(max(abs(pred[j]-refs[j])))) for j,r in enumerate(items) if te[j]]
  check['test_rows']=curve_rows
  if not accepted:return None, check
- bounds=DOMAINS['detached' if mode=='sphere' else mode]
+ bounds=bounds if bounds is not None else DOMAINS['detached' if mode=='sphere' else mode]
  out=dict(kind=kind,variant=variant,centers=centers.tolist(),bounds=bounds,gamma=gamma,maxDistance=cap)
  if w is not None:out['weights_f32le']=base64.b64encode(w.astype('<f4').tobytes()).decode()
  return out,check

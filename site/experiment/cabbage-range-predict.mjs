@@ -7,7 +7,7 @@ export const modeFor=p=>p.contact?'contact':p.semidetached?'semi_'+p.donor:p.dis
 const lobe=q=>{const u=Math.cbrt(q);return .49*u*u/(.6*u*u+Math.log1p(u));};
 export function physicalInput(mode,p){
  const q=p.mass_ratio;
- return {...p,shape:mode==='contact'?p.fillout_factor:mode==='semi_secondary'?p.radius_primary/lobe(1/q):0};
+ return {...p,shape:mode==='contact'?p.fillout_factor:mode==='semi_primary'?p.radius_secondary/lobe(q):mode==='semi_secondary'?p.radius_primary/lobe(1/q):0};
 }
 export const phases=Array.from({length:129},(_,j)=>j/128-.5);
 const normalize=f=>{
@@ -72,7 +72,7 @@ export function makeCabbageRangePredictor(spec) {
   const guide=(mode==='sphere'||mode==='detached')&&m.kind==='residual'
     ? refineBetweenNodes(phases,found.model,p,physicalReferenceFlux('detached',p)) : null;
   return {phases,model:found.model,...guide,surfaceMode:mode==='sphere'?'spherical catalog range':mode==='detached'?'detached tides · catalog range':
-    mode==='contact'?'contact · catalog range':'semi-detached · catalog range',
+    mode==='contact'?'contact · catalog range':mode==='semi_primary'?'semi-detached · primary-donor neighborhood':'semi-detached · catalog range',
     catalogRange:true,previewConfidence:'outside',exploratory:true};
  };
 }
