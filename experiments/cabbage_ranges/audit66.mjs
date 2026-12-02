@@ -41,6 +41,7 @@ const ctx=vm.createContext({state,latestCompleted:null,geometryPhysicalReason,cl
  predictSurface:makeSurfacePredictor(exp('surface'),discModel),predictTemperature:makeTemperaturePredictor(exp('temperature-tides')),
  predictEccentricSweep:makeEccentricLobePredictor(ecc),eccentricSweepSpec:ecc,nearRocheReference:exp('near-roche-reference'),
  predictPrimaryTemperature:null,
+ predictLongContact:process.argv.includes('--long-contact')?makeCabbageRangePredictor(exp('long-contact-blackbody')):null,
  predictBlackbodyRange:process.argv.includes('--blackbody')?makeCabbageRangePredictor(exp('broad-blackbody-preview')):null,
  predictPrimaryDonor:makeCabbageRangePredictor(exp('primary-donor-neighborhood')),
  predictCatalogRange:makeCabbageRangePredictor(JSON.parse(gunzipSync(fs.readFileSync(new URL('../../site/experiment/cabbage-range-model.json.gz',import.meta.url))))),

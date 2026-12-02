@@ -38,7 +38,7 @@ const ctx=vm.createContext({state,latestCompleted:null,geometryPhysicalReason,cl
  predictBroad:makeBroadPredictor(exp('broad-model'),table),predictNear:makeNearPredictor(exp('near-lobe-model'),table),
  predictSurface:makeSurfacePredictor(exp('surface'),discModel),predictTemperature:makeTemperaturePredictor(exp('temperature-tides')),
  predictEccentricSweep:makeEccentricLobePredictor(ecc),eccentricSweepSpec:ecc,nearRocheReference:exp('near-roche-reference'),
- predictPrimaryTemperature:null,predictCatalogRange:null,predictPrimaryDonor:null,predictBlackbodyRange:null,
+ predictPrimaryTemperature:null,predictCatalogRange:null,predictPrimaryDonor:null,predictBlackbodyRange:null,predictLongContact:null,
 });
 vm.runInContext(original,ctx);
 const rows=JSON.parse(fs.readFileSync(0,'utf8'));

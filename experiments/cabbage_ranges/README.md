@@ -162,3 +162,35 @@ python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad run --worker
 python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad/second run --workers 3
 OPENBLAS_NUM_THREADS=1 python experiments/cabbage_ranges/fit_broad_preview.py runs/broad
 ```
+
+### Long-period contact trial guides
+
+The low-inclination branch adds a separate circular, unheated contact guide
+for periods 3–100 days and inclinations 0–40°. It illustrates the synthetic
+Roche trial; it is not evidence that observed long-period systems are contact
+binaries. The app labels this separately, retains the input and geometry
+guards, and preserves all previous guide priorities and native calculations.
+
+The pilot synthesized 160 Johnson V blackbody Roche curves and 12 additional
+inclination probes. Its KIC-disjoint splits used 104 training, 22 tuning, and
+34 test cases. The final guide covered 32/34 test cases. The 95th-percentile
+curve RMS was 0.085% normalized flux and the 95th-percentile worst-phase
+error was 0.173 percentage points, against the blackbody computation only.
+All seven measurable admitted inclination comparisons moved in the correct
+direction; this does not guarantee the amplitude of each slider change.
+
+The full 3,823-trial audit rose from 2,092 to 2,651 admitted previews
+(54.7% to 69.3%). It added 559 long-period contact trials, left all 2,092
+previous flux arrays identical, and admitted no cases blocked by prior input
+or geometry checks.
+
+```sh
+mkdir -p runs/long-contact
+python experiments/cabbage_ranges/prepare_first_pass_trials.py archive.zip runs/long-contact/rows.json
+node experiments/cabbage_ranges/audit66.mjs --blackbody <runs/long-contact/rows.json >runs/long-contact/coverage.json
+python experiments/cabbage_ranges/long_contact_pilot.py runs/long-contact design
+python experiments/cabbage_ranges/long_contact_pilot.py runs/long-contact run --workers 3
+python experiments/cabbage_ranges/long_contact_pilot.py runs/long-contact/sweeps run --workers 1
+OPENBLAS_NUM_THREADS=1 python experiments/cabbage_ranges/long_contact_pilot.py runs/long-contact fit
+python experiments/cabbage_ranges/check_broad_sliders.py runs/long-contact
+```

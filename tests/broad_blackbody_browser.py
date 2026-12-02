@@ -37,7 +37,8 @@ try:
   slider=page.locator('#range-inclination');before=float(slider.input_value())
   slider.dispatch_event('pointerdown')
   slider.evaluate("el=>{el.value=Number(el.value)+0.1;el.dispatchEvent(new Event('input'));}")
-  expect(page.get_by_text('approximate blackbody guide',exact=False).first).to_be_visible()
+  label='blackbody guide for a long-period contact trial' if p['contact'] and p['period']>3 else 'approximate blackbody guide'
+  expect(page.get_by_text(label,exact=False).first).to_be_visible()
   expect(page.locator('#export-button')).to_be_disabled()
   slider.dispatch_event('pointerup')
   ready()
