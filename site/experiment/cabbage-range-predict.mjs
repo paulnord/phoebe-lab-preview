@@ -48,7 +48,8 @@ export function infer(mode,p,spec,{unlimited=false}={}){
  if(!base)return null;
  if(spec.kind==='base')return {model:base,distance};
  const k=d.map(v=>Math.exp(-spec.gamma*v));
- const model=normalize(base.map((v,j)=>(spec.kind==='flat'?1:v)+k.reduce((a,w,i)=>a+w*spec.weights[i][j],0)));
+ const signal=spec.signalScale==='sin2' ? Math.sin(p.inclination*Math.PI/180)**2 : 1;
+ const model=normalize(base.map((v,j)=>(spec.kind==='flat'?1:v)+signal*k.reduce((a,w,i)=>a+w*spec.weights[i][j],0)));
  return model?{model,distance}:null;
 }
 export function makeCabbageRangePredictor(spec) {
@@ -69,13 +70,15 @@ export function makeCabbageRangePredictor(spec) {
   if(!m||(raw.eccentricity!==0&&(raw.contact||raw.semidetached)))return null;
   const p=physicalInput(mode,raw);
   if(Object.entries(m.bounds).some(([k,[a,b]])=>!Number.isFinite(p[k])||p[k]<a||p[k]>b)||
-      !atmosphereSupport(mode,p)||p.primary_teff*p.temperature_ratio>15000)return null;
+      (spec.blackbody ? (p.primary_teff*p.temperature_ratio<1800||p.primary_teff*p.temperature_ratio>16000)
+        : (!atmosphereSupport(mode,p)||p.primary_teff*p.temperature_ratio>15000)))return null;
   const found=infer(mode,p,m);
   if(!found)return null;
   const guide=(mode==='sphere'||mode==='detached')&&m.kind==='residual'
     ? refineBetweenNodes(phases,found.model,p,physicalReferenceFlux('detached',p)) : null;
   return {phases,model:found.model,...guide,surfaceMode:mode==='sphere'?'spherical catalog range':mode==='detached'?'detached tides · catalog range':
     mode==='contact'?'contact · catalog range':mode==='semi_primary'?'semi-detached · primary-donor neighborhood':'semi-detached · catalog range',
+    ...(spec.blackbody?{blackbodyGuide:true}:{}),
     catalogRange:true,previewConfidence:'outside',exploratory:true};
  };
  if(!warmer)return predict;

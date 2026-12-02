@@ -120,3 +120,45 @@ a warmer setting, and a point in the overlap), worst RMS was 0.242% and worst
 eclipse-depth discrepancy was 0.227 percentage points. These errors compare
 the preview to native Johnson V, not to observations. Chromium verified the
 warm and cool session imports, fuzzy red preview, and native-bridge handoff.
+
+### Exploratory blackbody training for wider coverage
+
+This display-only fallback uses Johnson V native Roche curves with blackbody
+intensities and a fixed linear limb-darkening coefficient of 0.5. It is never
+used as an exact fit, atmosphere prediction, or classification. The existing
+preview models take priority; native Compute and Fit are unchanged.
+
+The design samples circular, unheated contact systems with periods 0.22–3 days
+and inclinations 0–40°, and circular secondary-donor semi-detached systems at
+0.6–15 days and 40–72°. Temperature, temperature ratio, mass, mass ratio and
+fill-out or free-star radius also vary. Strict geometry, parameter and nearest
+training point checks are retained. The catalog provides coordinates, not
+training fluxes or reliable absolute masses.
+
+An initial fit was rejected on amplitude accuracy. The revised fit selects
+its regularization, flux basis and optional sin²(inclination) response on the
+tuning partition only. A fresh sample excluded every KIC used before,
+including the initial test and feasibility samples. On the 52 fresh cases,
+the rendered JS guides covered 25/26 contact and 26/26 semi-detached.
+Against native blackbody references, the 95th percentile curve-wide RMS
+was 0.234% and 0.503% of normalized flux, respectively. These are not errors
+relative to Kepler observations or atmosphere-table curves. Measurable
+inclination sweeps on the first, unused-for-fitting test sample moved in the
+correct direction in all 13 compared pairs.
+
+On the 3,823 successful archive trials the release adds 408 contact and 422
+semi-detached guides. Coverage rises from 1,262 to 2,092 (33.0% to 54.7%).
+All 1,262 previous previews retain identical flux arrays. Counts measure
+admission to a preview at the mapped parameters, not the accuracy of the
+catalog fit or guaranteed accuracy at every point in those ranges.
+
+```sh
+mkdir -p runs/broad
+python experiments/cabbage_ranges/prepare_first_pass_trials.py archive.zip runs/broad/rows.json
+node experiments/cabbage_ranges/audit66.mjs <runs/broad/rows.json >runs/broad/coverage.json
+python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad design
+python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad independent
+python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad run --workers 3
+python experiments/cabbage_ranges/broad_preview_pilot.py runs/broad/second run --workers 3
+OPENBLAS_NUM_THREADS=1 python experiments/cabbage_ranges/fit_broad_preview.py runs/broad
+```

@@ -45,7 +45,7 @@ const GROUPS = [
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
-let predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
+let predictBlackbodyRange = null, predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
 const modeOf=modelMode;
@@ -244,7 +244,7 @@ const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curv
 function approximateView() {
   const existing=existingApproximateView();
   if((existing && !existing.omitted?.length && !existing.primaryMassHeld) || !state.dataset) return existing;
-  const curve=predictPrimaryDonor?.(state.parameters) ?? predictCatalogRange?.(state.parameters);
+  const curve=predictPrimaryDonor?.(state.parameters) ?? predictCatalogRange?.(state.parameters) ?? predictBlackbodyRange?.(state.parameters);
   return curve ? {...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]} : existing;
 }
 function existingApproximateView() {
@@ -585,6 +585,8 @@ function previewLabel() {
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
+  if(dragView?.blackbodyGuide)
+    return 'Red · approximate blackbody guide · native atmosphere on release';
   if(dragView?.catalogRange)
     return `Red · approximate ${dragView.surfaceMode}${dragView.narrowEclipseGuide ? ' · narrow eclipse guide' : ''} · native PHOEBE on release`;
   if(dragView?.contactTemperatureSketch)
@@ -843,7 +845,8 @@ function startEngine() {
       setBusy(false);
       if(state.queued) {state.queued=false;requestModel('compute');return;}
       if(outdated)return;
-      if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
+      if(dragView?.blackbodyGuide)labelCurve('Red · blackbody guide only · native atmosphere calculation failed');
+      else if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
       if(secondaryOverflows(state.parameters))labelCurve(nearLimitLabel(state.parameters));
       else if(!dragView && previousExact)labelCurve('Previous PHOEBE curve · current calculation failed');
       if(/out of memory|memory access out of bounds|wasm trap|aborted\(/i.test(data.error)) {
@@ -1456,7 +1459,7 @@ Promise.all([
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=primary-donor2'),
+  import('../experiment/cabbage-range-predict.mjs?v=blackbody1'),
   fetch(new URL('../experiment/cabbage-range-model.json.gz?v=catalog1',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
@@ -1464,7 +1467,7 @@ Promise.all([
 ]).then(([module,spec])=>{predictCatalogRange=module.makeCabbageRangePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('Catalog-range preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=primary-donor2'),
+  import('../experiment/cabbage-range-predict.mjs?v=blackbody1'),
   fetch(new URL('../experiment/primary-donor-neighborhood.json?v=primary-donor2',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return r.json();
@@ -1475,6 +1478,12 @@ fetch(new URL('../experiment/primary-temperature-model.json?v=teff1',import.meta
   .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
   .then(spec=>{predictPrimaryTemperature=makePrimaryTemperaturePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('Primary temperature native grids unavailable',error));
+Promise.all([
+  import('../experiment/cabbage-range-predict.mjs?v=blackbody1'),
+  fetch(new URL('../experiment/broad-blackbody-preview.json?v=blackbody1',import.meta.url))
+    .then(r=>{if(!r.ok)throw Error(r.status);return r.json();}),
+]).then(([module,spec])=>{predictBlackbodyRange=module.makeCabbageRangePredictor(spec);refreshPreview();})
+  .catch(error=>console.warn('Blackbody preview unavailable',error));
 const regionDetails=document.createElement('details');
 regionDetails.className='small';
 const regionTitle=document.createElement('summary');
