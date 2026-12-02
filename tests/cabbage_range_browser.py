@@ -62,6 +62,26 @@ try:
         sent=kernel.requests[-1]
         assert sent['inclination']==86.2 and sent['primary_teff']==5095 and not sent['irradiation']
         assert abs(sent['radius_primary']-p['radius_primary'])<1e-9
+        # A detached secondary eclipse lies between the former phase nodes.
+        # Import the challenge through the same entry point used in Colab.
+        narrow=dict(p,inclination=88.72,radius_primary=.016,radius_secondary=.016,
+                    temperature_ratio=1,mass_ratio=1,eccentricity=.2,omega=88.277895,
+                    period=70,primary_teff=6300,primary_mass=1.2)
+        test_session=dict(session,parameters=narrow,reset_parameters=narrow,
+                          dataset=dict(d,name='Between-node challenge'))
+        page.locator('#import-button').click()
+        page.locator('#data-file').set_input_files(dict(name='between-nodes.json',
+            mimeType='application/json',buffer=json.dumps(test_session).encode()))
+        expect(page.locator('#dataset-name')).to_contain_text('Between-node challenge')
+        ready()
+        slider.dispatch_event('pointerdown')
+        slider.evaluate("el=>{el.value=88.8;el.dispatchEvent(new Event('input'));}")
+        expect(page.locator('.chart-legend')).to_contain_text('narrow eclipse guide')
+        assert page.evaluate('window.red.dash')==[]
+        expect(page.locator('#export-button')).to_be_disabled()
+        slider.dispatch_event('pointerup')
+        ready()
+        assert kernel.requests[-1]['inclination']==88.8
         assert not errors, errors
         browser.close()
         print('PASS: catalog slider drag is fuzzy red, export waits, native compute preserves saved temperature and radius')

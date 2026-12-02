@@ -1,5 +1,6 @@
 /* Synthetic PHOEBE training at catalog-guided coordinates; approximate display only. */
-import {geom,makeReferenceBase} from './observed-range-predict.mjs';
+import {geom,makeReferenceBase,physicalReferenceFlux} from './observed-range-predict.mjs';
+import {refineBetweenNodes} from './narrow-eclipse.mjs';
 import {geometryPhysicalReason} from './preview-confidence.mjs';
 
 export const modeFor=p=>p.contact?'contact':p.semidetached?'semi_'+p.donor:p.distortion?'detached':'sphere';
@@ -68,7 +69,9 @@ export function makeCabbageRangePredictor(spec) {
       !atmosphereSupport(mode,p)||p.primary_teff*p.temperature_ratio>15000)return null;
   const found=infer(mode,p,m);
   if(!found)return null;
-  return {phases,model:found.model,surfaceMode:mode==='sphere'?'spherical catalog range':mode==='detached'?'detached tides · catalog range':
+  const guide=(mode==='sphere'||mode==='detached')&&m.kind==='residual'
+    ? refineBetweenNodes(phases,found.model,p,physicalReferenceFlux('detached',p)) : null;
+  return {phases,model:found.model,...guide,surfaceMode:mode==='sphere'?'spherical catalog range':mode==='detached'?'detached tides · catalog range':
     mode==='contact'?'contact · catalog range':'semi-detached · catalog range',
     catalogRange:true,previewConfidence:'outside',exploratory:true};
  };

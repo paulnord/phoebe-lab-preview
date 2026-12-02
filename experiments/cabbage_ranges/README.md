@@ -52,3 +52,22 @@ python experiments/cabbage_ranges/report.py runs/cabbage
 node tests/cabbage_range_predict.mjs
 python tests/cabbage_range_browser.py
 ```
+
+### Narrow eclipses between phase nodes
+
+For the fuzzy red catalog preview of unheated, compact, detached systems, an
+orbital geometry check now locates short eclipse windows and inserts display
+points near contact and closest projected approach. The original 129 flux
+samples are kept exactly. The added detail comes from the existing spherical
+baseline, with the learned correction interpolated between those samples; it
+does not expand training coverage or change native Compute or Fit. For Roche
+previews the approximation is limited to systems well inside both lobes.
+
+The reproducible check, `python experiments/cabbage_ranges/eclipse_check.py`,
+compares against locally dense, 1,500-triangle native PHOEBE. It keeps the same
+uniform sampling for median normalization, and checks both spherical and Roche
+options across five configurations. In the challenge whose secondary eclipse
+was missed entirely, native spherical PHOEBE gave a 3.31% dip; the guide's depth
+differed by 0.11 percentage points. In the grazing Roche challenge the guide's
+error was 0.22 percentage points for a 0.71% dip. These are test cases, not a
+guaranteed accuracy; use native PHOEBE for quantitative depths.

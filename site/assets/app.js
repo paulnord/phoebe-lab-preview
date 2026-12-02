@@ -586,7 +586,7 @@ function previewLabel() {
   if(dragView?.kicSketch)
     return `Red · rough KIC preview · ${dragView.surfaceMode} · exact on release`;
   if(dragView?.catalogRange)
-    return `Red · approximate ${dragView.surfaceMode} · native PHOEBE on release`;
+    return `Red · approximate ${dragView.surfaceMode}${dragView.narrowEclipseGuide ? ' · narrow eclipse guide' : ''} · native PHOEBE on release`;
   if(dragView?.contactTemperatureSketch)
     return 'Red · rough contact preview · temperature-adjusted · exact on release';
   if(dragView?.primaryTemperatureSketch)
@@ -1456,7 +1456,7 @@ Promise.all([
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=catalog1'),
+  import('../experiment/cabbage-range-predict.mjs?v=eclipse-guide1'),
   fetch(new URL('../experiment/cabbage-range-model.json.gz?v=catalog1',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();

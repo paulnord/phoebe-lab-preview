@@ -56,6 +56,11 @@ export function makeReferenceBase(table) {
   if(base==='discs'){
    try{return disc?.(p)?.model??null;}catch{return null;}
   }
+  return normalized(phases.map(physicalReferenceFlux(mode,p)));
+ };
+}
+
+export function physicalReferenceFlux(mode,p) {
   const [r1,r2]=geom(mode,p);
   const theta=p.inclination*Math.PI/180;
   const cir=mode!=='detached'||!p.eccentricity;
@@ -73,14 +78,13 @@ export function makeReferenceBase(table) {
    for(let i=0;i<radii.length;i++) val+=overlap(d,r*radii[i],s)*(weights[i]-(weights[i+1]??0));
    return val/normal;
   }
-  return normalized(phases.map(t=>{
+  return t=>{
    const a=2*Math.PI*t;
    const {sep,primary}=cir
      ? {sep:Math.hypot(Math.sin(a),Math.cos(a)*Math.cos(theta)),primary:Math.cos(a)>=0}
      : orbit(t);
    return 1-(primary?blocked(sep,r1,r2):surface2*blocked(sep,r2,r1))/light;
-  }));
- };
+  };
 }
 
 const ds=(a,b)=>a.reduce((s,v,i)=>s+(v-b[i])**2,0);
