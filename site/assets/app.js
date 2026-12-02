@@ -1456,7 +1456,7 @@ Promise.all([
 ]).then(([module,spec])=>{predictKicSurface=module.makeKicSurfacePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('KIC tides and heating preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=primary-donor1'),
+  import('../experiment/cabbage-range-predict.mjs?v=primary-donor2'),
   fetch(new URL('../experiment/cabbage-range-model.json.gz?v=catalog1',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
@@ -1464,8 +1464,8 @@ Promise.all([
 ]).then(([module,spec])=>{predictCatalogRange=module.makeCabbageRangePredictor(spec);refreshPreview();})
   .catch(error=>console.warn('Catalog-range preview unavailable',error));
 Promise.all([
-  import('../experiment/cabbage-range-predict.mjs?v=primary-donor1'),
-  fetch(new URL('../experiment/primary-donor-neighborhood.json?v=primary-donor1',import.meta.url)).then(r=>{
+  import('../experiment/cabbage-range-predict.mjs?v=primary-donor2'),
+  fetch(new URL('../experiment/primary-donor-neighborhood.json?v=primary-donor2',import.meta.url)).then(r=>{
     if(!r.ok)throw Error(r.status);
     return r.json();
   }),

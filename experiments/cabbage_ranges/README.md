@@ -88,3 +88,35 @@ node tests/primary_donor_preview.mjs
 ```
 
 All 110 simulations were finite (64 training, 16 tuning, 30 holdouts). The preview admitted all 30 holdouts with worst curve RMS 0.092% of normalized flux and worst sampled error 0.171 percentage points against the 129-phase checks. Against the three dense native curves, worst RMS was 0.364% of normalized flux and maximum eclipse depth discrepancy was 0.447 percentage points. Chromium also verified that an imported session uses fuzzy red during a slider drag and routes the released parameters to the native Colab bridge (a deterministic backend probe, not hosted Colab).
+
+### Warmer primary-donor neighborhood
+
+The 8,570 K trial at 90°, q = 0.22 and R₂/a = 0.241 is outside the original
+temperature envelope. A separate fit adds support near it while retaining
+the cooler coefficients. Where both models pass their checks, the preview
+blends smoothly over 6,950–7,200 K. The new design spans 6,950–9,800 K,
+82–90°, q = 0.205–0.29, R₂/a = 0.214–0.249, T₂/T₁ = 0.70–0.89,
+0.93–1.32 days and 0.74–1.12 solar masses. These are design bounds, not a
+promise of coverage at every combination. Roche, atmosphere, and
+nearest-training-point checks remain active. Heating remains out of scope.
+The exact trial and slider neighbors are withheld from training.
+
+```sh
+python experiments/cabbage_ranges/primary_donor.py runs/warm-donor --warm
+python experiments/cabbage_ranges/simulate.py runs/warm-donor --workers 3
+python experiments/cabbage_ranges/primary_donor.py runs/warm-donor --warm --output runs/warm-donor/warm.json
+python -c 'import json,pathlib; p=pathlib.Path("site/experiment/primary-donor-neighborhood.json"); d=json.loads(p.read_text()); d["warmPrimaryDonor"]=json.loads(pathlib.Path("runs/warm-donor/warm.json").read_text()); p.write_text(json.dumps(d,separators=(",",":"))+"\n")'
+python experiments/cabbage_ranges/primary_donor_dense.py --warm > runs/warm-donor/dense.json
+node experiments/cabbage_ranges/primary_donor_check.mjs runs/warm-donor/dense.json
+node tests/primary_donor_preview.mjs
+python tests/primary_donor_preview_browser.py --warm
+```
+
+All 107 native simulations were finite (63 training, 16 tuning, 28 held out).
+The preview covered 26 of the 28 holdouts; worst curve RMS was 0.126% of
+normalized flux on their 129-phase grids. Against independent 513-phase
+native curves at 1,800 requested triangles (the anchor, a lowered inclination,
+a warmer setting, and a point in the overlap), worst RMS was 0.242% and worst
+eclipse-depth discrepancy was 0.227 percentage points. These errors compare
+the preview to native Johnson V, not to observations. Chromium verified the
+warm and cool session imports, fuzzy red preview, and native-bridge handoff.

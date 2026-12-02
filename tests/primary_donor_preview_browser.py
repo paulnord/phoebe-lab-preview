@@ -1,5 +1,5 @@
 """Exercise KIC 9164694-like primary-donor settings through the Colab UI."""
-import json,math,os,time
+import json,math,os,sys,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from colab_ui_bridge_browser import launcher,ProbeKernel
@@ -19,6 +19,8 @@ p=dict(contact=False,semidetached=True,donor='primary',inclination=89.8,
        mass_ratio=.24,eccentricity=0,omega=90,period=1.1113642,
        epoch=54954.1862,distortion=False,irradiation=False,fillout_factor=.61,
        primary_teff=6213,primary_mass=.93)
+if '--warm' in sys.argv:
+    p.update(inclination=90,radius_secondary=.241,temperature_ratio=.775,mass_ratio=.22,primary_mass=.88,primary_teff=8570)
 x=[i/100-.5 for i in range(101)]
 d=dict(name='KIC 9164694 primary-donor check',x_kind='phase',y_kind='flux',
        x=x,y=[1-.14*math.exp(-(t/.031)**2) for t in x])
@@ -60,10 +62,10 @@ try:
         slider.dispatch_event('pointerup')
         ready()
         sent=kernel.requests[-1]
-        assert sent['inclination']==87.8 and sent['primary_teff']==6213 and not sent['irradiation']
+        assert sent['inclination']==87.8 and sent['primary_teff']==p['primary_teff'] and not sent['irradiation']
         assert abs(sent['radius_secondary']-p['radius_secondary'])<1e-9
         assert sent['semidetached'] and sent['donor']=='primary'
-        assert sent['mass_ratio']==.24 and sent['primary_mass']==.93
+        assert sent['mass_ratio']==p['mass_ratio'] and sent['primary_mass']==p['primary_mass']
         assert not errors, errors
         browser.close()
         print('PASS: primary-donor slider preview is fuzzy red and release uses the native Colab bridge')

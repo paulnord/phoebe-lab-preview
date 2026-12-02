@@ -53,6 +53,9 @@ export function infer(mode,p,spec,{unlimited=false}={}){
 }
 export function makeCabbageRangePredictor(spec) {
  if(spec.schema!==1||spec.passband!=='Johnson:V')throw Error('Unexpected catalog preview model');
+ // Keep the original cool neighborhood first; blend corrections where the
+ // two independently validated neighborhoods overlap.
+ const warmer=spec.warmPrimaryDonor ? makeCabbageRangePredictor(spec.warmPrimaryDonor) : null;
  const modes=Object.fromEntries(Object.entries(spec.modes).map(([mode,m])=>{
   if(m.kind==='base')return [mode,m];
   const raw=Uint8Array.from(atob(m.weights_f32le),x=>x.charCodeAt(0));
@@ -60,7 +63,7 @@ export function makeCabbageRangePredictor(spec) {
   const view=new DataView(raw.buffer);
   return [mode,{...m,weights:m.centers.map((_,i)=>Float32Array.from(phases,(_,j)=>view.getFloat32(4*(i*129+j),true)))}];
  }));
- return raw=>{
+ const predict=raw=>{
   if(raw.irradiation!==false||geometryPhysicalReason(raw))return null;
   const mode=modeFor(raw),m=modes[mode];
   if(!m||(raw.eccentricity!==0&&(raw.contact||raw.semidetached)))return null;
@@ -74,5 +77,15 @@ export function makeCabbageRangePredictor(spec) {
   return {phases,model:found.model,...guide,surfaceMode:mode==='sphere'?'spherical catalog range':mode==='detached'?'detached tides · catalog range':
     mode==='contact'?'contact · catalog range':mode==='semi_primary'?'semi-detached · primary-donor neighborhood':'semi-detached · catalog range',
     catalogRange:true,previewConfidence:'outside',exploratory:true};
+ };
+ if(!warmer)return predict;
+ return raw=>{
+  const cool=predict(raw),warm=warmer(raw);
+  if(!cool || !warm)return cool ?? warm;
+  const lo=spec.warmPrimaryDonor.modes.semi_primary.bounds.primary_teff[0];
+  const hi=spec.modes.semi_primary.bounds.primary_teff[1];
+  const t=Math.max(0,Math.min(1,(raw.primary_teff-lo)/(hi-lo)));
+  const w=t*t*(3-2*t);
+  return {...cool,model:normalize(cool.model.map((x,i)=>x*(1-w)+warm.model[i]*w))};
  };
 }

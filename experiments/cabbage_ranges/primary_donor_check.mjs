@@ -18,6 +18,6 @@ for(const {p,flux} of validation){
  const peak=Math.max(...residual.map(Math.abs));
  const depth=(y,half)=>1-Math.min(...y.filter((_,i)=>half?i<70||i>442:Math.abs(i-256)<70));
  const depthErrors=[false,true].map(half=>Math.abs(depth(pred,half)-depth(native,half)));
- console.log(JSON.stringify({inclination:p.inclination,radius_secondary:p.radius_secondary,rms,peak,depthErrors}));
+ console.log(JSON.stringify({primary_teff:p.primary_teff,inclination:p.inclination,radius_secondary:p.radius_secondary,rms,peak,depthErrors}));
  assert.ok(rms<.02 && peak<.055 && depthErrors.every(e=>e<.035));
 }
