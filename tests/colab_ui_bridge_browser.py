@@ -83,6 +83,9 @@ def main():
             page.add_init_script("window.Worker=class {constructor(){throw Error('browser Worker fallback forbidden by probe')}};")
             errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
             page.goto(url)
+            startup = page.locator("#plot-placeholder").text_content()
+            assert "Preparing a real PHOEBE model" in startup
+            assert "this computer" not in startup.casefold()
             page.locator("#engine-pill").get_by_text("Colab native engine ready").wait_for(timeout=15000)
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             assert any(operation=="compute" for _,operation,*_extra in kernel.calls if operation!="cancel")
