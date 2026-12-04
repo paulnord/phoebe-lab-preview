@@ -1,5 +1,7 @@
 # PHOEBE Lab
 
+**[Open PHOEBE Lab v0.1.0 in Google Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/33c8c6aad3a237d5c99fc6ce271d741ba235425b/notebooks/PHOEBE-Lab-Fit-and-Timing.ipynb)** · [Release notes and version history](https://github.com/paulnord/phoebe-lab-preview/blob/release/colab-v0.1.0/COLAB.md)
+
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
 An original, browser-based eclipsing-binary light-curve explorer. The browser
