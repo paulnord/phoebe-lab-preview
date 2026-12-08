@@ -46,6 +46,7 @@ const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefau
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
 let predictGrazing = null;
+let ordinaryPredictor = null, ordinaryLoad = null, atmosphereRefusalRevision = -1;
 let predictLongContact = null, predictBlackbodyRange = null, predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
@@ -204,7 +205,8 @@ function labelCurve(text) {
   key.hidden=!(plotSettings.preview && dragView && partial);
   if (!key.hidden) {
     key.title=previewLabel();
-    key.lastChild.textContent=dragView.savedPreview ? 'Saved PHOEBE preview' : dragView.omitted?.length ? key.title : dragView.flatSphere ? 'Spherical preview' :
+    key.lastChild.textContent=dragView.ordinaryPreview || dragView.ordinaryPartial || dragView.ordinaryAtmosphereRefused ? key.title :
+      dragView.savedPreview ? 'Saved PHOEBE preview' : dragView.omitted?.length ? key.title : dragView.flatSphere ? 'Spherical preview' :
       dragView.surfaceMode ? 'Preview · '+dragView.surfaceMode : 'Preview';
     const previewSwatch=key.querySelector('i');
     previewSwatch.style.backgroundColor=previewColor(dragView);
@@ -240,9 +242,32 @@ function nearLimitLabel(p) {
 }
 const unphysicalReason=(p=state.parameters)=>geometryPhysicalReason(p);
 const previewTier=curve=>curve?.previewConfidence || (curve?.exploratory?'caution':'good');
-const previewColor=curve=>({good:'#248a5a',caution:'#b56a08',outside:'#c43d3d'})[previewTier(curve)]||'#b56a08';
+const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})[previewTier(curve)]||'#c39b0b';
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 function approximateView() {
+  let shipped;
+  try {
+    shipped=shippedApproximateView();
+  } catch (error) {
+    // The released disc interpolation can decline a temperature or gravity. Native compute still runs.
+    if (error.message!=='Outside the atmosphere table') throw error;
+    shipped=null;
+  }
+  if (!$('ordinary-preview').checked || !state.dataset) return shipped;
+  const p=state.parameters;
+  if (unphysicalReason(p)) return null;
+  const learned=ordinaryPredictor && inSliderRanges(p) ? ordinaryPredictor(p,shipped) : null;
+  let curve=learned ? {...learned,...compareDisplayCurve(learned,normalizedData())} : shipped;
+  if (!curve) return null;
+  if (curve.omitted?.length || curve.primaryMassHeld) {
+    curve={...curve,ordinaryPartial:true,previewConfidence:'outside'};
+  }
+  if (atmosphereRefusalRevision===state.revision) {
+    curve={...curve,ordinaryAtmosphereRefused:true,previewConfidence:'outside'};
+  }
+  return curve;
+}
+function shippedApproximateView() {
   const p=state.parameters;
   const grazing=state.dataset && inSliderRanges(p) && predictGrazing?.(p);
   const existing=existingApproximateView();
@@ -612,7 +637,14 @@ function updateControlValues() {
 
 function previewLabel() {
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
-  const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Amber · caution preview':'Red dashed · unvalidated preview';
+  if(dragView?.ordinaryAtmosphereRefused)return 'Red · unvalidated preview · native atmosphere refused these settings';
+  if(dragView?.ordinaryPreview)return 'Red · unvalidated ordinary-binary preview';
+  if(dragView?.ordinaryPartial) {
+    const limits=[...(dragView.omitted||[]).map(effect=>effect+' omitted')];
+    if(dragView.primaryMassHeld)limits.push('primary mass held at '+dragView.primaryMassHeld+' M☉');
+    return 'Red · shipped preview · '+limits.join(', ');
+  }
+  const confidence=previewTier(dragView),prefix=confidence==='good'?'Green · tested preview':confidence==='caution'?'Yellow · caution preview':'Red · unvalidated preview';
   if(dragView?.primaryMassHeld!=null)return `${prefix} · light curve holds mass at ${dragView.primaryMassHeld} M☉ · exact on release`;
   if(dragView?.grazingGuide)return 'Red · grazing-eclipse guide · native PHOEBE on release';
   if(dragView?.kicSketch)
@@ -628,7 +660,7 @@ function previewLabel() {
   if(dragView?.primaryTemperatureSketch)
     return 'Red · rough temperature preview from the last exact curve · exact on release';
   if(dragView?.primaryTemperatureTrack)
-    return 'Amber · '+dragView.surfaceMode+' · exact on release';
+    return 'Yellow · '+dragView.surfaceMode+' · exact on release';
   if(dragView?.surfaceRegion==='KIC 4544587 neighborhood')
     return `${prefix} · KIC 4544587 · tides and heating · exact on release`;
   if(dragView?.observedRange)return `${prefix} · ${dragView.surfaceMode} · exact on release`;
@@ -657,6 +689,44 @@ function refreshPreview() {
   labelCurve(previewLabel());
   $('plot-placeholder').hidden=true;
   drawPlots();
+}
+
+function redrawPreviewChoice() {
+  if(!state.dataset || state.fitting || currentExact())return;
+  if(timingRevision===state.revision) {
+    liveTiming=timingDisplay();
+    dragView=liveTiming?.omitted ? liveTiming : null;
+  } else dragView=approximateView();
+  const partial=exactPartial?.revision===state.revision ? exactPartial : null;
+  if(partial)labelCurve('PHOEBE model · '+partial.phases.length+' points');
+  else if(dragView)labelCurve(previewLabel());
+  else if(liveTiming && timingRevision===state.revision)labelCurve(liveTiming.label);
+  else labelCurve(unphysicalReason() || (atmosphereRefusalRevision===state.revision ? 'Native atmosphere refused these settings' : unavailableReason()));
+  if(dragView)$('plot-placeholder').hidden=true;
+  drawPlots();
+}
+
+async function toggleOrdinaryPreview() {
+  const input=$('ordinary-preview'),note=$('ordinary-preview-note');
+  note.textContent='';
+  if(input.checked && !ordinaryPredictor) {
+    note.textContent='Loading ordinary-binary previews…';
+    ordinaryLoad ??= import('../experiment/ordinary/preview.mjs').then(module=>module.loadOrdinaryPreview());
+    try {
+      ordinaryPredictor=await ordinaryLoad;
+    } catch(error) {
+      ordinaryLoad=null;
+      if(!input.checked)return;
+      input.checked=false;
+      note.textContent='Ordinary-binary previews could not load. The shipped preview is active. Check again to retry.';
+      console.warn('Ordinary-binary preview unavailable',error);
+      redrawPreviewChoice();
+      return;
+    }
+    if(!input.checked)return;
+    note.textContent='';
+  }
+  redrawPreviewChoice();
 }
 
 function unavailableReason() {
@@ -857,6 +927,7 @@ function startEngine() {
       setBusy(false);
       if(matches) {
         const preview=dragView;
+        atmosphereRefusalRevision=-1;
         clearDisplay();exactPartial=null;state.result=data.result;
         showAgreement(preview,state.result,true);state.result.revision=state.revision;
         rememberExact(state.result);
@@ -875,11 +946,19 @@ function startEngine() {
     }
     if(data.type==='error') {
       const outdated=state.current.revision!==state.revision;
+      const atmosphereRefused=state.current.type==='compute' && /atmosphere (?:table|extrapolation)|extrapolation_max_frac/i.test(data.error);
       state.current=null;
       setBusy(false);
       if(state.queued) {state.queued=false;requestModel('compute');return;}
       if(outdated)return;
-      if(dragView?.blackbodyGuide)labelCurve(dragView.longContact ? previewLabel()+' · native atmosphere failed' : 'Red · blackbody guide only · native atmosphere calculation failed');
+      if(atmosphereRefused)atmosphereRefusalRevision=state.revision;
+      if(atmosphereRefused && $('ordinary-preview').checked) {
+        if(previousExact && previousExact===exactPartial)previousExact=latestCompleted;
+        exactPartial=null;
+        $('preview-agreement').hidden=true;
+        redrawPreviewChoice();
+      }
+      else if(dragView?.blackbodyGuide)labelCurve(dragView.longContact ? previewLabel()+' · native atmosphere failed' : 'Red · blackbody guide only · native atmosphere calculation failed');
       else if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
       if(secondaryOverflows(state.parameters))labelCurve(nearLimitLabel(state.parameters));
       else if(!dragView && previousExact)labelCurve('Previous PHOEBE curve · current calculation failed');
@@ -1079,7 +1158,7 @@ function drawChart(canvas,residual) {
   else{ctx.save();ctx.translate(12,T+ih/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#8c8796';ctx.textAlign='center';ctx.fillText('Normalized flux',0,0);ctx.restore();}
   ctx.save();ctx.beginPath();ctx.rect(L,T,iw,ih);ctx.clip();ctx.setLineDash([]);
   if(residual && previewPoints) {
-    const color=previewTier(faintPreview)==='good'?'36,138,90':previewTier(faintPreview)==='outside'?'196,61,61':'181,106,8';
+    const color=previewTier(faintPreview)==='good'?'36,138,90':previewTier(faintPreview)==='outside'?'196,61,61':'195,155,11';
     // A translucent outer disc distinguishes the preview under incoming PHOEBE points.
     for(const [radius,alpha] of [[4.2,.12],[1.8,.43]]) {
       ctx.fillStyle='rgba('+color+','+alpha+')';
@@ -1104,7 +1183,6 @@ function drawChart(canvas,residual) {
       if (!curve) continue;
       const faint=curve===faintPreview;
       const dashed=curve===reference || curve.prior;
-      const outside=faint&&previewTier(curve)==='outside';
       ctx.save();
       ctx.strokeStyle=dashed ? '#27716e' : faint ? previewColor(curve) : '#6a59da';
       ctx.lineWidth=faint ? 12 : dashed ? 1.8 : 2.2;
@@ -1114,8 +1192,8 @@ function drawChart(canvas,residual) {
         ctx.lineCap='round';
         if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
-      // Wide teaching previews keep a continuous soft stroke.
-      ctx.setLineDash(dashed||(outside&&!curve.kicSketch&&!curve.primaryTemperatureSketch&&!curve.contactTemperatureSketch&&!curve.catalogRange) ? [6,4] : []);ctx.beginPath();
+      // Confidence changes the preview color. Only the prior model uses a dash.
+      ctx.setLineDash(dashed ? [6,4] : []);ctx.beginPath();
       curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
       ctx.stroke();ctx.restore();
     }
@@ -1227,6 +1305,9 @@ async function loadExample(notify=true) {
   }catch(e){if(id===exampleRequest)toast(cleanError(e));}
 }
 function bindEvents() {
+  $('ordinary-preview').checked=false;
+  $('ordinary-preview').onchange=toggleOrdinaryPreview;
+  $('ordinary-preview').disabled=false;
   $('fullscreen-button').onclick=toggleFullscreen;
   $('window-button').onclick=openFullWindow;
   document.addEventListener('fullscreenchange',syncFullscreenButton);
@@ -1575,9 +1656,9 @@ predictDisplay=p=>joint(p) ?? paired(p) ??
     ? exploratory(p) : null);
 const coverage=document.createElement('p');
 coverage.className='muted small';
-coverage.textContent='Preview confidence is separate from native fitting: green is inside tested coverage, amber is near a tested edge or sparse region, and fuzzy or dashed red is a rough teaching estimate outside tested coverage. No curve is drawn for an unphysical geometry or when no defensible estimate exists. Native PHOEBE alone supplies fit statistics and export.';
+coverage.textContent='Green previews are within tested coverage, yellow marks a tested edge or sparse region, and red marks an unvalidated estimate. No curve is drawn for an unphysical geometry or when no defensible estimate exists. Native PHOEBE alone supplies fit statistics and export.';
 $('parameter-controls').before(coverage);
-document.querySelector('#curve-title + span').textContent='Drag preview · green tested / amber caution / red unvalidated';
+document.querySelector('#curve-title + span').textContent='Drag preview · green tested / yellow caution / red unvalidated';
 const nativeFiles=bindNativeFiles(()=>{
   if(!state.dataset || state.result?.revision!==state.revision || state.busy)
     throw Error('Wait for the current exact lab result before creating a native bundle.');

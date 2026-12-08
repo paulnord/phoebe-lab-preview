@@ -78,6 +78,7 @@
 #plot-settings > div { position: absolute; right: 0; width: min(235px, 80vw); padding: 12px; background: #fff; border: 1px solid #dfdce7; border-radius: 8px; box-shadow: 0 4px 12px #27233818; }
 #plot-settings label { display: flex; align-items: center; gap: 7px; padding: 5px 0; cursor: pointer; }
 #plot-settings small { display: block; padding: 4px 0; line-height: 1.4; color: var(--muted); }
+#ordinary-preview-note:empty { display: none; }
 #previous-curve-key i { display: inline-block; width: 17px; border-top: 2px dashed #27716e; }
 
 .rv-observations {margin: .4rem 1rem 1rem}
