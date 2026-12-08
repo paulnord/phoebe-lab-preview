@@ -453,6 +453,10 @@ const zoomOptions={
   period:{spans:[...timeSpans,'full'],digits:7,unit:' d',fullStep:.01},
   epoch:{spans:timeSpans,digits:7,unit:' d'},
   eccentricity:{spans:['0.01','full'],digits:4,unit:'',fullStep:.001},
+  mass_ratio:{spans:['0.01','0.05','0.2','full'],digits:3,unit:'',fullStep:.01},
+  primary_mass:{spans:['0.01','0.05','0.2','full'],digits:3,unit:' M☉',fullStep:.01},
+  primary_teff:{spans:['500','2000','10000','full'],digits:0,unit:' K',fullStep:10},
+  temperature_ratio:{spans:['0.001','0.005','0.02','full'],digits:4,unit:'',fullStep:.005},
 };
 const zoomCenters={...DEFAULTS};
 function centerSlider(key) {
@@ -558,7 +562,7 @@ function updateControlValues() {
     number.value=zoom && Number(value.toFixed(digits))!==value ? String(value) : value.toFixed(digits);
     if(zoom){
       number.step=10**-zoom.digits;
-      if(zoom.unit)number.classList.add('time-value');
+      if(key==='period'||key==='epoch')number.classList.add('time-value');
       range.setAttribute('aria-valuetext',number.value+zoom.unit);
       if(key==='epoch'){
         range.hidden=state.dataset?.x_kind!=='time';
