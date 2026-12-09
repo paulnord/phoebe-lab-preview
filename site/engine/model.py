@@ -32,6 +32,9 @@ LIMITS = {
     "fillout_factor": (0.05, 0.67),
     "primary_mass": (0.4, 12.0), "primary_teff": (3500.0, 25000.0),
 }
+HOT_LIMITS = {"primary_teff": (40000., 140000.), "primary_mass": (.10, 12.), "radius_secondary": (.015, .33),
+              "temperature_ratio": (.02, 1.40), "mass_ratio": (.03, 1.50)}
+_hot_bundles = {}
 _bundle = None
 _contact_bundle = None
 _semi_bundles = {}
@@ -174,7 +177,11 @@ def _stage(message):
 
 def parameters(values):
     result = dict(DEFAULTS)
-    for key, limits in LIMITS.items():
+    atm = values.get("hot_atmosphere", "standard")
+    if atm not in ("standard", "blackbody", "tmap_sdO"):
+        raise ValueError("Choose a supported native hot-primary atmosphere.")
+    hot = atm != "standard"
+    for key, limits in (dict(LIMITS, **HOT_LIMITS) if hot else LIMITS).items():
         value = float(values.get(key, result[key]))
         if not math.isfinite(value) or not limits[0] <= value <= limits[1]:
             raise ValueError(f"{key.replace('_', ' ')} must be between {limits[0]} and {limits[1]}.")
@@ -192,6 +199,14 @@ def parameters(values):
         raise ValueError("Choose detached, semi-detached, or contact geometry.")
     if (result["contact"] or result["semidetached"]) and result["eccentricity"] != 0:
         raise ValueError("Contact and semi-detached modes currently support circular orbits only.")
+    if hot:
+        if result["contact"] or result["semidetached"]:
+            raise ValueError("Hot-primary mode currently requires detached geometry.")
+        efficiency = float(values.get("hot_efficiency", 1.0))
+        helium = float(values.get("hot_loghefrac", -.97))
+        if not 0 <= efficiency <= 1 or not -1.55 <= helium <= -.42:
+            raise ValueError("Check irradiation efficiency and the TMAP sdO helium-grid bounds.")
+        result.update(hot_atmosphere=atm, hot_efficiency=efficiency, hot_loghefrac=helium)
     return result
 
 
@@ -245,6 +260,8 @@ def _reset_curve_bundle(p):
 def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=True):
     global _bundle, _contact_bundle, _semi_bundles, _last_invalid_diagnostic
     _last_invalid_diagnostic = None
+    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO"):
+        return _hot_primary_flux(p, quality, phases=phases, ntriangles=ntriangles)
     if p["contact"] and _contact_bundle is None:
         _stage("Building the native contact-envelope system…")
         _contact_bundle = phoebe.default_contact_binary()
@@ -331,6 +348,52 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
             f"PHOEBE could not produce a finite, positive {mode} light curve after rebuilding the cached model. "
             f"Reset the parameters to a supported configuration and retry. Runtime diagnostic: {detail}"
         )
+    return phases, flux
+
+
+def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
+    # Separate bundle, so the usual CK2004 model and its cached state are untouched.
+    atm = p["hot_atmosphere"]
+    if atm not in _hot_bundles:
+        b = phoebe.default_binary()
+        b.flip_constraint("mass@primary", solve_for="sma@binary")
+        b.add_dataset("lc", compute_phases=[0.], dataset="observed_lc", passband="Johnson:V")
+        b.set_value("atm", component="primary", context="compute", value=atm)
+        b.set_value("atm", component="secondary", context="compute", value="ck2004")
+        b.set_value("gravb_bol", component="primary", value=1.)
+        b.set_value("irrad_frac_refl_bol", component="primary", value=1.)
+        if atm == "blackbody":
+            b.set_value("ld_mode", component="primary", dataset="observed_lc", value="manual")
+            b.set_value("ld_func", component="primary", dataset="observed_lc", value="linear")
+            b.set_value("ld_coeffs", component="primary", dataset="observed_lc", value=[.03])
+        _hot_bundles[atm] = b
+    b = _hot_bundles[atm]
+    b.set_value("period", component="binary", value=p["period"])
+    b.set_value("mass", component="primary", value=p["primary_mass"])
+    b.set_value("q", component="binary", value=p["mass_ratio"])
+    b.set_value("incl", component="binary", value=p["inclination"])
+    b.set_value("ecc", component="binary", value=p["eccentricity"])
+    b.set_value("per0", component="binary", value=p["omega"])
+    sma = b.get_value("sma", component="binary", context="component")
+    for component, factor in (("primary", 1.), ("secondary", p["temperature_ratio"])):
+        b.set_value("teff", component=component, value=p["primary_teff"]*factor)
+        b.set_value("requiv", component=component, value=p[f"radius_{component}"]*sma)
+    if atm == "tmap_sdO":
+        b.set_value("loghefrac", component="primary", value=p["hot_loghefrac"])
+    b.set_value("irrad_frac_refl_bol", component="secondary", value=p["hot_efficiency"])
+    b.set_value("irrad_method", context="compute", value="horvat" if p["irradiation"] else "none")
+    b.set_value_all("distortion_method", value="roche" if p["distortion"] else "sphere")
+    phases = np.array(phases if phases is not None else np.linspace(-.5,.5,129))
+    b.set_value("compute_phases", dataset="observed_lc", context="dataset", value=phases)
+    b.set_value_all("ntriangles", value=ntriangles or (1500 if quality=="refined" else 600))
+    _stage("Calculating the hot primary with native PHOEBE…")
+    try:
+        b.run_compute(model="ui_model", overwrite=True, progressbar=False)
+    except Exception as err:
+        raise ValueError(f"Native {atm} calculation failed. Check the atmosphere temperature, surface gravity and composition, or Roche geometry. {err}") from err
+    flux = np.asarray(b.get_value("fluxes", dataset="observed_lc", model="ui_model"))
+    if flux.shape != phases.shape or not np.isfinite(flux).all() or np.any(flux <= 0):
+        raise ValueError(f"Native {atm} calculation returned invalid fluxes; no preview substituted.")
     return phases, flux
 
 
@@ -462,9 +525,17 @@ def _geometry(p, quality):
     return _cached_geometry(tuple(sorted((k, v) for k, v in p.items() if k != "epoch")), quality)
 
 
+def _check_native_passband(dataset, p):
+    if dataset.get("model_disabled") or dataset.get("native_preview_blocked"):
+        raise ValueError("This atlas entry has observations only. A matched native passband or detached geometry is required.")
+    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO") and (dataset.get("atlas_id") == "hen2155" or dataset.get("native_passband") != "Johnson:V"):
+        raise ValueError("Hot-star forward models require an explicitly matched Johnson V passband and supported detached geometry.")
+
+
 def compute(payload):
     started = time.perf_counter()
     p = parameters(payload.get("parameters", {}))
+    _check_native_passband(payload["dataset"], p)
     quality = "refined" if payload.get("quality") == "refined" else "preview"
     phases, flux = _geometry(p, quality)
     return _curve_result(p, quality, phases, flux, payload["dataset"], started)
@@ -524,12 +595,19 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
     global _last_complete
     started = time.perf_counter()
     p = parameters(payload.get("parameters", {}))
+    _check_native_passband(payload["dataset"], p)
     quality = "refined" if payload.get("quality") == "refined" else "preview"
     values = tuple(sorted((k, v) for k, v in p.items() if k != "epoch"))
     surface = p["contact"] or p["semidetached"] or p["distortion"] or p["irradiation"]
     plot_count = payload.get("plot_phases", 513)
     if type(plot_count) is not int or plot_count not in (129, 513):
         raise ValueError("Choose 129 or 513 plot phases.")
+    if p.get("hot_atmosphere"):
+        phases, flux = _raw_model(p, quality, phases=np.linspace(-.5,.5,plot_count))
+        result = _curve_result(p, quality, phases, flux, payload["dataset"], started, fitted_count)
+        result["hot_atmosphere"] = p["hot_atmosphere"]
+        yield {"type": "result", "result": result}
+        return
     stride = 512 // (plot_count - 1)
     if surface and not p["contact"] and not p["semidetached"] and quality == "preview" and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300:
         for saved in _surface_references():
@@ -728,6 +806,9 @@ def _fit_parameters(payload):
 
 
 def progressive_fit(payload):
+    _check_native_passband(payload["dataset"], payload.get("parameters", {}))
+    if payload.get("parameters", {}).get("hot_atmosphere", "standard") != "standard":
+        raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     started = time.perf_counter()
     best, info, seed = _fit_parameters(payload)
     yield {"type": "fit_parameters", "parameters": best}
@@ -744,6 +825,8 @@ def progressive_fit(payload):
 
 
 def fit(payload):
+    if payload.get("parameters", {}).get("hot_atmosphere", "standard") != "standard":
+        raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     for update in progressive_fit(dict(payload, workers=1)):
         if update["type"] == "result":
             return update["result"]

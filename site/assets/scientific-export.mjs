@@ -18,6 +18,11 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
             {name:'passband',value:'Johnson:V',unit:null,role:'fixed by PHOEBE Lab'});
+  if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
+    rows.push({name:'primary_atmosphere',value:parameters.hot_atmosphere,unit:null,role:'native hot-primary atmosphere'},
+      {name:'companion_heating_efficiency',value:parameters.hot_efficiency,unit:null,role:'forward-model value'});
+    if(parameters.hot_atmosphere==='tmap_sdO')rows.push({name:'primary_log_He_H',value:parameters.hot_loghefrac,unit:null,role:'trial abundance, not a measurement'});
+  }
   const comparison=result?.comparison;
   return {
     schema:'phoebe-lab-parameters-v1',

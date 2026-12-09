@@ -15,6 +15,33 @@ import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mj
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
+import {hotPreview} from './hot-local-preview.mjs';
+import {loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
+const isHot=p=>['blackbody','tmap_sdO'].includes(p?.hot_atmosphere);
+const hotLimits={primary_teff:[40000,140000],primary_mass:[.10,12],temperature_ratio:[.02,1.40],mass_ratio:[.03,1.50]};
+const hotSettingKeys=[...Object.keys(hotLimits),'radius_secondary','hot_efficiency','hot_loghefrac'];
+const captureHotSettings=p=>Object.fromEntries(hotSettingKeys.map(key=>[key,p[key]]));
+let hotSettingsSnapshot=null, standardStellarSettings=null;
+function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
+  const p={...parameters};
+  if(value==='standard'){
+    if(isHot(p))snapshot=captureHotSettings(p);
+    if(standardStellarSettings)Object.assign(p,standardStellarSettings);
+    for(const [key,{min,max}] of controls)if(hotLimits[key]&&(p[key]<min||p[key]>max))p[key]=DEFAULTS[key];
+    if(p.radius_secondary>.29)p.radius_secondary=DEFAULTS.radius_secondary;
+    delete p.hot_atmosphere;delete p.hot_efficiency;delete p.hot_loghefrac;
+  }else{
+    if(!isHot(p)){
+      standardStellarSettings=Object.fromEntries([...Object.keys(hotLimits),'radius_secondary'].map(key=>[key,p[key]]));
+      if(snapshot)Object.assign(p,snapshot);
+    }
+    p.hot_atmosphere=value;
+    p.primary_teff=Math.max(40000,Math.min(140000,p.primary_teff));
+    p.hot_efficiency??=1;p.hot_loghefrac??=-.97;
+  }
+  return {parameters:p,snapshot};
+}
+const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,key==='radius_secondary' ? .33 : max] : [min,max];
 applyColabRuntimeUI(document,colabNativeMode);
 const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
 const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
@@ -47,6 +74,12 @@ let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
 let predictGrazing = null;
 let ordinaryPredictor = null, ordinaryLoad = null, atmosphereRefusalRevision = -1;
+let hotPreviewSpecs=[];
+let hotWidePreview=null, hotWideLoad=null;
+const hotNativeHistory=new Map();
+let g2837PreviewPreset=null;
+const examplesOnly=()=>!!state.dataset && (state.dataset.model_disabled || state.dataset.native_preview_blocked ||
+  (isHot(state.parameters) && (state.dataset.atlas_id==='hen2155' || state.dataset.native_passband!=='Johnson:V')));
 let predictLongContact = null, predictBlackbodyRange = null, predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
 let predictEccentricSweep = null, eccentricSweepSpec = null;
 let predictNear = null, nearRocheReference = null, predictBroad = null, predictTemperature = null, predictSurface = null, predictRegional = null, predictDisplay = null, predictContact = null, predictContactRange = null, predictSemi = null, predictLiteratureLocal = null, dragView = null, pointerHeld = false;
@@ -68,7 +101,7 @@ function updateHistoryButtons() {
 
 function recordModel() {
   const previous=modelHistory[historyIndex];
-  if(!previous || Object.keys(DEFAULTS).some(key=>previous[key]!==state.parameters[key])) {
+  if(!previous || [...Object.keys(DEFAULTS),'hot_atmosphere','hot_efficiency','hot_loghefrac'].some(key=>previous[key]!==state.parameters[key])) {
     modelHistory.splice(historyIndex+1);
     modelHistory.push({...state.parameters});
     if(modelHistory.length>101) modelHistory.shift();
@@ -83,6 +116,7 @@ function stepModel(direction) {
   const before=state.parameters;
   historyIndex=target;
   state.parameters={...modelHistory[target]};
+  if(isHot(before)&&!isHot(state.parameters))hotSettingsSnapshot=captureHotSettings(before);
   const changed=Object.keys(DEFAULTS).filter(key=>before[key]!==state.parameters[key]);
   Object.keys(zoomOptions).forEach(centerSlider);
   updateControlValues();
@@ -97,8 +131,8 @@ try {
   for(const key of Object.keys(plotSettings)) if(typeof saved?.[key]==='boolean')plotSettings[key]=saved[key];
 } catch { /* Use default visibility when browser storage is unavailable. */ }
 
-const plotPhases=()=>state.parameters.distortion || state.parameters.contact || state.parameters.semidetached ? Number($('tidal-phases').value) : 513;
-const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
+const plotPhases=()=>isHot(state.parameters) || state.parameters.distortion || state.parameters.contact || state.parameters.semidetached ? Number($('tidal-phases').value) : 513;
+const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),state.parameters.hot_atmosphere,state.parameters.hot_efficiency,state.parameters.hot_loghefrac,...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
 
 function rememberExact(result) {
   latestCompleted=result;
@@ -131,8 +165,8 @@ function updateExportButtons(){
   const exact=!!currentExact();
   $('export-button').disabled=!exact;
   $('figure-export-button').disabled=!exact;
-  $('parameter-export-button').disabled=!state.dataset;
-  $('parameter-summary-button').disabled=!state.dataset;
+  $('parameter-export-button').disabled=!state.dataset||examplesOnly();
+  $('parameter-summary-button').disabled=!state.dataset||examplesOnly();
 }
 
 function parameterRecord(){
@@ -205,7 +239,7 @@ function labelCurve(text) {
   key.hidden=!(plotSettings.preview && dragView && partial);
   if (!key.hidden) {
     key.title=previewLabel();
-    key.lastChild.textContent=dragView.ordinaryPreview || dragView.ordinaryPartial || dragView.ordinaryAtmosphereRefused ? key.title :
+    key.lastChild.textContent=dragView.hotWide || dragView.ordinaryPreview || dragView.ordinaryPartial || dragView.ordinaryAtmosphereRefused ? key.title :
       dragView.savedPreview ? 'Saved PHOEBE preview' : dragView.omitted?.length ? key.title : dragView.flatSphere ? 'Spherical preview' :
       dragView.surfaceMode ? 'Preview · '+dragView.surfaceMode : 'Preview';
     const previewSwatch=key.querySelector('i');
@@ -245,6 +279,7 @@ const previewTier=curve=>curve?.previewConfidence || (curve?.exploratory?'cautio
 const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})[previewTier(curve)]||'#c39b0b';
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 function approximateView() {
+  if(examplesOnly() || isHot(state.parameters))return shippedApproximateView();
   let shipped;
   try {
     shipped=shippedApproximateView();
@@ -269,6 +304,19 @@ function approximateView() {
 }
 function shippedApproximateView() {
   const p=state.parameters;
+  if(examplesOnly())return null;
+  if(isHot(p)){
+    if(unphysicalReason(p))return null;
+    const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
+    const key=supportKey(state.dataset,p);
+    const native=hotNativeHistory.get(key);
+    const wide=$('hot-wide-preview').checked ? hotWidePreview : null;
+    if(atmosphereRefusalRevision===state.revision || native===false ||
+       (wide?.matchesTables(hashes) && wide.refused(key)))return null;
+    const approximate=hotPreview(hotPreviewSpecs,state.dataset,p,hashes) ??
+      wide?.predict(state.dataset,p,hashes,key,native);
+    return approximate ? {...approximate,...compareDisplayCurve(approximate,normalizedData()),omitted:[]} : null;
+  }
   const grazing=state.dataset && inSliderRanges(p) && predictGrazing?.(p);
   const existing=existingApproximateView();
   const wellFormed=c=>c && !c.omitted?.length && !c.primaryMassHeld;
@@ -413,7 +461,9 @@ function showAgreement(preview, exact, complete) {
 }
 
 function timingDisplay() {
+  if(examplesOnly() || (isHot(state.parameters) && hotNativeHistory.get(supportKey(state.dataset,state.parameters))===false))return null;
   const sameGeometry=(curve,ignorePeriod)=>curve?.parameters && curve.quality===state.quality && curve.phases.length>=plotPhases() &&
+    ['hot_atmosphere','hot_efficiency','hot_loghefrac'].every(key=>curve.parameters[key]===state.parameters[key]) &&
     Object.keys(DEFAULTS).every(k=>k==='epoch'||(ignorePeriod && k==='period')||curve.parameters[k]===state.parameters[k]);
   const candidates=[state.result,previousExact,...Array.from(exactHistory.values()).reverse()];
   const exact=candidates.find(c=>sameGeometry(c,false));
@@ -422,6 +472,7 @@ function timingDisplay() {
   }
   const approximate=approximateView();
   if(approximate)return {...approximate,label:approximate.omitted.length?'Preview · spherical approximation':'Preview · approximate curve'};
+  if(isHot(state.parameters))return null;
   const prior=candidates.find(c=>sameGeometry(c,true));
   if(prior)return {...compareDisplayCurve(prior,normalizedData()),prior:true,source:prior,label:'Preview · PHOEBE curve at previous period'};
   return null;
@@ -472,29 +523,35 @@ function cleanError(error) { return String(error).trim().split('\n').filter(Bool
 function median(values) { const x=[...values].sort((a,b)=>a-b);const i=Math.floor(x.length/2);return x.length%2?x[i]:(x[i-1]+x[i])/2; }
 function wrapPhase(value) { return ((value+.5)%1+1)%1-.5; }
 
-// Fine sliders use integer ticks so sub-second changes survive range-input rounding.
+// Fine sliders use integer ticks so small changes survive range-input rounding.
 const timeSpans=['0.00001','0.001','0.01','0.1','1'];
 const zoomOptions={
   period:{spans:[...timeSpans,'full'],digits:7,unit:' d',fullStep:.01},
   epoch:{spans:timeSpans,digits:7,unit:' d'},
   eccentricity:{spans:['0.01','full'],digits:4,unit:'',fullStep:.001},
-  mass_ratio:{spans:['0.01','0.05','0.2','full'],digits:3,unit:'',fullStep:.01},
+  mass_ratio:{spans:['0.01','0.05','0.2','full'],digits:3,unit:'',fullStep:.01,hotStep:.001},
   primary_mass:{spans:['0.01','0.05','0.2','full'],digits:3,unit:' M☉',fullStep:.01},
-  primary_teff:{spans:['500','2000','10000','full'],digits:0,unit:' K',fullStep:10},
-  temperature_ratio:{spans:['0.001','0.005','0.02','full'],digits:4,unit:'',fullStep:.005},
+  primary_teff:{spans:['500','2000','10000','full'],digits:0,hotTick:100,unit:' K',fullStep:10,hotStep:500},
+  temperature_ratio:{spans:['0.001','0.005','0.02','full'],digits:4,unit:'',fullStep:.005,hotStep:.0001},
 };
 const zoomCenters={...DEFAULTS};
+function zoomTick(options) { return (isHot(state.parameters) ? options.hotTick : null) ?? options.tick ?? 10**-options.digits; }
 function centerSlider(key) {
-  const {range,min,max}=parameterInputs.get(key);
+  zoomCenters[key]=state.parameters[key];
+  const control=parameterInputs.get(key);
+  configureZoom(key,control);
+}
+function configureZoom(key,{range,min,max}) {
   const span=$(key+'-span').value, options=zoomOptions[key];
-  const center=state.parameters[key];
-  zoomCenters[key]=center;
+  const [lo,hi]=limitsFor(key,min,max,state.parameters);
   if(span==='full'){
-    Object.assign(range,{min,max,step:options.fullStep});
+    const step=isHot(state.parameters) ? options.hotStep??options.fullStep : options.fullStep;
+    Object.assign(range,{min:lo,max:hi,step});
   }else{
-    const scale=10**options.digits, ticks=Math.round(Number(span)*scale);
-    Object.assign(range,{min:Math.max(-ticks,Math.round((min-center)*scale)),
-                         max:Math.min(ticks,Math.round((max-center)*scale)),step:1});
+    const tick=zoomTick(options), ticks=Math.round(Number(span)/tick);
+    const center=zoomCenters[key];
+    Object.assign(range,{min:Math.max(-ticks,Math.ceil((lo-center)/tick-1e-7)),
+                         max:Math.min(ticks,Math.floor((hi-center)/tick+1e-7)),step:1});
   }
 }
 function addZoom(row,key,title) {
@@ -511,6 +568,16 @@ function addZoom(row,key,title) {
   label.append(select);row.append(label);
 }
 
+function editParameterValue(p,key,value,keepCompanionTemperature) {
+  if(key==='primary_teff' && isHot(p) && keepCompanionTemperature){
+    const ratio=p.primary_teff*p.temperature_ratio/value;
+    const [lo,hi]=hotLimits.temperature_ratio;
+    if(!Number.isFinite(ratio)||ratio<lo||ratio>hi)return false;
+    p.temperature_ratio=ratio;
+  }
+  p[key]=value;
+  return true;
+}
 function renderControls() {
   for (const group of GROUPS) {
     const section=document.createElement('section');section.className='parameter-group';
@@ -528,18 +595,33 @@ function renderControls() {
       range.setAttribute('aria-label',`${label} slider`);row.append(range);
       const zoom=zoomOptions[key];
       if(zoom)addZoom(row,key,label);
+      if(key==='primary_teff'){
+        const wrap=document.createElement('div');wrap.id='hot-hold-companion-row';wrap.hidden=true;
+        const hold=document.createElement('label');hold.className='slider-zoom';
+        const box=document.createElement('input');Object.assign(box,{type:'checkbox',id:'hot-hold-companion',checked:true});
+        box.onchange=updateControlValues;
+        hold.append(box,' Keep companion temperature fixed');
+        wrap.append(hold);row.append(wrap);
+      }
       const hint=document.createElement('small');hint.className='parameter-help';hint.textContent=help;row.append(hint);section.append(row);
       parameterInputs.set(key,{number,range,digits,min,max,title,hint});
       const update=(source)=>{
         const inTicks=zoom && source===range && $(key+'-span').value!=='full';
         const entered=source.valueAsNumber;
-        const value=inTicks ? Number((zoomCenters[key]+entered/10**zoom.digits).toFixed(zoom.digits)) : entered;
-        if(!Number.isFinite(value)||value<min||value>max) {
+        const value=inTicks ? Number((zoomCenters[key]+entered*zoomTick(zoom)).toFixed(zoom.digits)) : entered;
+        const [lo,hi]=limitsFor(key,min,max,state.parameters);
+        if(!Number.isFinite(value)||value<lo||value>hi) {
           updateControlValues();
-          toast(`${label} must be between ${min} and ${max}. Using ${number.value}${unit}.`);
+          toast(`${label} must be between ${lo} and ${hi}. Using ${number.value}${unit}.`);
           return;
         }
-        state.parameters[key]=value;
+        const holdCompanion=key==='primary_teff' && isHot(state.parameters) && $('hot-hold-companion').checked;
+        if(!editParameterValue(state.parameters,key,value,holdCompanion)){
+          updateControlValues();
+          toast('This temperature would move T₂ / T₁ out of range. Turn off the companion temperature lock to keep the ratio instead.');
+          return;
+        }
+        if(holdCompanion)centerSlider('temperature_ratio');
         if(zoom && source===number)centerSlider(key);
         updateControlValues();parametersChanged(source===range,false,key);
       };
@@ -550,12 +632,33 @@ function renderControls() {
   }
   for(const key of ['distortion','irradiation']) $(key).addEventListener('change',()=>{state.parameters[key]=$(key).checked;drawStarGuide(state.parameters);parametersChanged(false,true);});
   for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.addEventListener('change',()=>{if(radio.checked)setGeometryMode(radio.value);});
-  $('donor').addEventListener('change',()=>{state.parameters.donor=$('donor').value;updateControlValues();parametersChanged(false,true,'donor');});
+  $('hot-settings').hidden=!colabNativeMode;
+  $('hot-example-group').hidden=!colabNativeMode;
+  $('hot-example-group').disabled=!colabNativeMode;
+  $('hot-atmosphere').onchange=()=>{
+    const value=$('hot-atmosphere').value;
+    if(!colabNativeMode || modeOf(state.parameters)!=='detached')return updateControlValues();
+    const next=switchPrimaryAtmosphere(state.parameters,value,hotSettingsSnapshot,parameterInputs);
+    state.parameters=next.parameters;
+    hotSettingsSnapshot=next.snapshot;
+    if(value==='standard' && hotSettingsSnapshot)toast('Standard atmosphere uses standard-range values. Your hot-primary settings are saved for switching back.');
+    Object.keys(hotLimits).forEach(centerSlider);
+    updateControlValues();parametersChanged(false,true,'hot_atmosphere');
+  };
+  for(const [id,key,lo,hi] of [['hot-efficiency','hot_efficiency',0,1],['hot-helium','hot_loghefrac',-1.55,-.42]]){
+    $(id).onchange=()=>{
+      const value=$(id).valueAsNumber;
+      if(!isHot(state.parameters)||!Number.isFinite(value)||value<lo||value>hi)return updateControlValues();
+      state.parameters[key]=value;parametersChanged(false,true,key);
+    };
+  }
+  $('donor').addEventListener('change' ,()=>{state.parameters.donor=$('donor').value;updateControlValues();parametersChanged(false,true,'donor');});
   updateControlValues();
 }
 
 function setGeometryMode(mode) {
   const prior=modeOf(state.parameters);if(mode===prior)return;
+  if(isHot(state.parameters)){updateControlValues();toast("Select Standard atmosphere before changing geometry.");return;}
   state.parameters=switchModelGeometry(state.parameters,mode,modeSnapshots,DEFAULTS);
   Object.keys(zoomOptions).forEach(centerSlider);
   updateControlValues();
@@ -581,23 +684,53 @@ drawOrbitViewer=bindOrbitViewer(()=>{
   orbitDetail=resolved;scheduleOrbitSurface(0,true);
 });
 function updateControlValues() {
+  const hot=isHot(state.parameters);
+  $('hot-atmosphere').value=state.parameters.hot_atmosphere??'standard';
+  $('hot-extras').hidden=!hot;
+  $('hot-hold-companion-row').hidden=!hot;
+  $('hot-efficiency').value=state.parameters.hot_efficiency??1;
+  $('hot-helium').value=state.parameters.hot_loghefrac??-.97;
+  $('hot-helium').disabled=state.parameters.hot_atmosphere!=='tmap_sdO';
+  const hotSpec=hotPreviewSpecs.find(m=>m.atlas_id===state.dataset?.atlas_id&&m.mode===state.parameters.hot_atmosphere&&m.accepted);
+  const targets={mass_ratio:'q',primary_mass:'M₁ (M☉)',primary_teff:'T₁ (K)',secondary_teff:'T₂ (K)',hot_efficiency:'heating'};
+  $('hot-preview-note').textContent=hotWidePreview && $('hot-wide-preview').checked && state.dataset?.native_passband==='Johnson:V' && !examplesOnly() ?
+    'Wide Johnson V preview enabled. Red is an unvalidated guide. Release a slider to compute the native curve.' : hotSpec ?
+    'Instant preview coverage at its tested geometry: '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · ')+'. Other settings use native PHOEBE only.' :
+    'No trained preview for this target and atmosphere.';
+
+  $('hot-atmosphere').disabled=modeOf(state.parameters)!=='detached'||state.fitting;
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
     const zoom=zoomOptions[key];
     const value=state.parameters[key];
-    number.value=zoom && Number(value.toFixed(digits))!==value ? String(value) : value.toFixed(digits);
+    if(key==='radius_secondary'){
+      const [lo,hi]=limitsFor(key,min,max,state.parameters);
+      number.min=range.min=lo;number.max=range.max=hi;
+    }
+    if(hotLimits[key]){
+      const [lo,hi]=limitsFor(key,min,max,state.parameters);
+      number.min=lo; number.max=hi;
+    }
+    const span=zoom ? $(key+'-span').value : 'full';
+    const displayDigits=hotLimits[key] && (hot || span!=='full') ? zoom.digits : digits;
+    number.value=zoom && Number(value.toFixed(displayDigits))!==value ? String(value) : value.toFixed(displayDigits);
     if(zoom){
-      number.step=10**-zoom.digits;
-      if(key==='period'||key==='epoch')number.classList.add('time-value');
+      configureZoom(key,{range,min,max});
+      number.step=zoomTick(zoom);
+      if(key==='epoch'||key==='period')number.classList.add('time-value');
       range.setAttribute('aria-valuetext',number.value+zoom.unit);
       if(key==='epoch'){
         range.hidden=state.dataset?.x_kind!=='time';
         $('epoch-span').parentElement.hidden=range.hidden;
       }
     }
-    range.value=zoom && $(key+'-span').value!=='full'
-      ? Math.round((value-zoomCenters[key])*10**zoom.digits) : value;
+    range.value=zoom && span!=='full'
+      ? Math.round((value-zoomCenters[key])/zoomTick(zoom)) : value;
     range.style.setProperty('--fill',100*(Number(range.value)-Number(range.min))/(Number(range.max)-Number(range.min))+'%');
   }
+  const primary=state.parameters.primary_teff, ratio=state.parameters.temperature_ratio;
+  parameterInputs.get('temperature_ratio').hint.textContent=hot
+    ? `Unheated companion temperature: ${Math.round(primary*ratio).toLocaleString()} K. ${$('hot-hold-companion').checked ? 'Editing the primary adjusts this ratio to keep the companion temperature fixed.' : 'Editing the primary at fixed ratio also changes the companion temperature.'}`
+    : 'Watch the relative depths of the two eclipses.';
   const mode=modeOf(state.parameters),contact=mode==='contact',semi=mode==='semi';
   $('geometry-'+mode).checked=true;$('donor').value=state.parameters.donor;$('donor-row').hidden=!semi;
   $('geometry-explanation').textContent=contact
@@ -636,6 +769,11 @@ function updateControlValues() {
 }
 
 function previewLabel() {
+  if(dragView?.hotLocal)return 'Amber · local hot-star preview · exact on release';
+  if(dragView?.hotWide){
+    const labels={good:'Green · tested',caution:'Yellow · caution',outside:'Red · unvalidated'};
+    return labels[previewTier(dragView)]+' · wide hot-star Johnson V preview';
+  }
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   if(dragView?.ordinaryAtmosphereRefused)return 'Red · unvalidated preview · native atmosphere refused these settings';
   if(dragView?.ordinaryPreview)return 'Red · unvalidated ordinary-binary preview';
@@ -729,7 +867,34 @@ async function toggleOrdinaryPreview() {
   redrawPreviewChoice();
 }
 
+async function toggleHotWidePreview() {
+  const input=$('hot-wide-preview'),note=$('hot-wide-note');
+  note.textContent='';
+  if(input.checked && !hotWidePreview){
+    note.textContent='Loading the hot-star models…';
+    hotWideLoad ??= loadHotWidePreview();
+    try {
+      hotWidePreview=await hotWideLoad;
+      if(!hotWidePreview.matchesTables(globalThis.PHOEBE_COLAB_NATIVE?.table_sha256)){
+        throw Error('This runtime uses different atmosphere tables.');
+      }
+    } catch(error) {
+      hotWideLoad=null;hotWidePreview=null;
+      if(!input.checked)return;
+      input.checked=false;
+      note.textContent='Wide models unavailable. '+error.message;
+      updateControlValues();redrawPreviewChoice();
+      return;
+    }
+    if(!input.checked)return;
+    note.textContent='';
+  }
+  updateControlValues();redrawPreviewChoice();
+}
+
 function unavailableReason() {
+  if(examplesOnly())return 'Published observations only · no matched native passband for this example';
+  if(isHot(state.parameters))return 'No validated instant preview for these settings · release for native PHOEBE';
   const invalid=unphysicalReason();if(invalid)return invalid;
   if(state.parameters.primary_mass!==1.2 || state.parameters.primary_teff!==6300)
     return 'No validated preview at this stellar mass or temperature · release for exact PHOEBE';
@@ -746,6 +911,7 @@ function unavailableReason() {
   return 'Drag preview unavailable · waiting for PHOEBE';
 }
 function parametersChanged(slider=false,physics=false,key=null) {
+  if(examplesOnly()){labelCurve(unavailableReason());drawPlots();return;}
   if(!pointerHeld)recordModel();
   previousReference=latestFit||latestCompleted;
   $('preview-agreement').hidden=true;
@@ -793,6 +959,7 @@ function scheduleCompute(delay=450) {clearTimeout(computeTimer);computeTimer=set
 
 function scheduleOrbitSurface(delay=350,retry=false) {
   clearTimeout(surfaceTimer);
+  if(examplesOnly()){orbitSurface={key:null,geometryKey:null,detail:orbitDetail,displayDetail:null,status:'idle',mesh:null,error:null,id:null};return;}
   if(unphysicalReason()){orbitSurface={key:null,geometryKey:null,detail:orbitDetail,displayDetail:null,status:'idle',mesh:null,error:null,id:null};drawOrbitViewer();return;}
   const geometryKey=surfaceGeometryKey(state.parameters),key=geometryKey?`${geometryKey}/${orbitDetail}`:null;
   if(!key){orbitSurface={key:null,geometryKey:null,detail:orbitDetail,displayDetail:null,status:'idle',mesh:null,error:null,id:null};drawOrbitViewer();return;}
@@ -815,7 +982,8 @@ function requestOrbitSurface() {
 }
 function setBusy(busy,fitting=false) {
   state.busy=busy;state.fitting=fitting;updateHistoryButtons();
-  $('fit-button').disabled=!state.ready||busy||state.result?.revision!==state.revision;
+  $('fit-button').disabled=examplesOnly()||isHot(state.parameters)||!state.ready||busy||state.result?.revision!==state.revision;
+  $('fit-inclination-only').disabled=examplesOnly()||isHot(state.parameters)||busy;
   $('stop-button').hidden=!busy;
   document.querySelectorAll('.quality').forEach(button=>{button.disabled=fitting;});
   $('tidal-phases').disabled=fitting;
@@ -929,10 +1097,16 @@ function startEngine() {
         const preview=dragView;
         atmosphereRefusalRevision=-1;
         clearDisplay();exactPartial=null;state.result=data.result;
+        const key=supportKey(state.dataset,state.parameters);
+        if(key && data.result.native_python && data.result.hot_atmosphere===state.parameters.hot_atmosphere &&
+           data.result.quality==='refined' && data.result.phases.length===513 && hotNativeHistory.get(key)!==false){
+          hotNativeHistory.set(key,true);
+        }
         showAgreement(preview,state.result,true);state.result.revision=state.revision;
         rememberExact(state.result);
-        $('plot-placeholder').hidden=true;$('fit-button').disabled=false;updateExportButtons();
+        $('plot-placeholder').hidden=true;$('fit-button').disabled=isHot(state.parameters);updateExportButtons();
         let text=`${data.result.quality==='refined'?'Refined':'Preview'} model · ${data.result.phases.length} phases · ${data.result.seconds.toFixed(1)} s`;
+        if(data.result.hot_atmosphere)text=`Exact PHOEBE · ${data.result.hot_atmosphere} · ${data.result.phases.length} phases`;
         if(data.result.surface_workers>1)text+= ' · '+data.result.surface_workers+' workers';
         if(data.result.source==='reused_geometry')text=`Exact PHOEBE · ${data.result.phases.length} phases · updated observation comparison`;
         if(data.result.source==='stored_exact')text=`Exact PHOEBE · ${data.result.phases.length} phases · saved reference for these settings`;
@@ -952,7 +1126,15 @@ function startEngine() {
       if(state.queued) {state.queued=false;requestModel('compute');return;}
       if(outdated)return;
       if(atmosphereRefused)atmosphereRefusalRevision=state.revision;
-      if(atmosphereRefused && $('ordinary-preview').checked) {
+      if(atmosphereRefused && isHot(state.parameters)){
+        const key=supportKey(state.dataset,state.parameters);
+        if(key)hotNativeHistory.set(key,false);
+        exactPartial=null;dragView=null;liveTiming=null;timingRevision=-1;
+        if(state.result?.revision===state.revision)state.result=null;
+        clearDisplay();labelCurve('Native atmosphere refused these settings');
+        updateExportButtons();updateStats();drawPlots();
+      }
+      else if(atmosphereRefused && $('ordinary-preview').checked) {
         if(previousExact && previousExact===exactPartial)previousExact=latestCompleted;
         exactPartial=null;
         $('preview-agreement').hidden=true;
@@ -961,7 +1143,7 @@ function startEngine() {
       else if(dragView?.blackbodyGuide)labelCurve(dragView.longContact ? previewLabel()+' · native atmosphere failed' : 'Red · blackbody guide only · native atmosphere calculation failed');
       else if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
       if(secondaryOverflows(state.parameters))labelCurve(nearLimitLabel(state.parameters));
-      else if(!dragView && previousExact)labelCurve('Previous PHOEBE curve · current calculation failed');
+      else if(!dragView && previousExact && !(isHot(state.parameters)&&atmosphereRefused))labelCurve('Previous PHOEBE curve · current calculation failed');
       if(/out of memory|memory access out of bounds|wasm trap|aborted\(/i.test(data.error)) {
         engineFailed=true;state.ready=false;$('engine-banner').hidden=false;$('engine-retry').hidden=false;
         $('engine-title').textContent='The numerical engine needs to restart';$('engine-detail').textContent=cleanError(data.error);
@@ -977,6 +1159,8 @@ function startEngine() {
 
 function requestModel(type='compute',fit=[]) {
   clearTimeout(computeTimer);
+  if(examplesOnly()){labelCurve(unavailableReason());status('Published observations only.','ready');return;}
+  if(isHot(state.parameters) && type!=='compute'){toast('Hot-primary mode uses manual forward models.');return;}
   const invalid=unphysicalReason();
   if(invalid){state.current=null;state.queued=false;setBusy(false);clearDisplay();$('plot-placeholder').hidden=true;labelCurve(invalid);status(invalid,'error');drawPlots();updateStats();return;}
   if(type==='compute'&&pointerHeld){state.queued=true;return;}
@@ -1216,6 +1400,7 @@ function installDataset(dataset,parameters=null,session=null) {
   const baselinePreset=session?.restore ? session.baseline : parameters;
   state.fileDefaults=Object.freeze(fileDefaults(DEFAULTS,dataset,mode,donor,baselinePreset));
   state.parameters=session?.restore ? {...state.fileDefaults,...parameters} : {...state.fileDefaults};
+  hotSettingsSnapshot=null;standardStellarSettings=null;
   for(const key of Object.keys(modeSnapshots))modeSnapshots[key]=null;
   modeSnapshots[modeOf(state.parameters)]={...state.parameters};
   $('time-panel').hidden=dataset.x_kind!=='time';
@@ -1227,6 +1412,7 @@ function installDataset(dataset,parameters=null,session=null) {
   modelHistory.length=0;historyIndex=-1;recordModel();
   $('period-span').value=dataset.x_kind==='time'?'0.001':'full';
   $('epoch-span').value='0.001';$('eccentricity-span').value='full';
+  for(const key of Object.keys(hotLimits))$(key+'-span').value='full';
   Object.keys(zoomOptions).forEach(centerSlider);
   state.result=null;state.revision++;updateControlValues();updateStats();drawPlots();
   $('dataset-name').textContent=dataset.name||'Uploaded observations';$('dataset-description').textContent=`${dataset.synthetic?'Synthetic observations':'Your observations'} · ${dataset.x.length} points · ${dataset.y_kind==='magnitude'?'magnitudes converted to flux':'normalized flux'}`;
@@ -1234,7 +1420,9 @@ function installDataset(dataset,parameters=null,session=null) {
     const origin=dataset.synthetic?'Synthetic PHOEBE':dataset.provenance.catalog==='Kepler Eclipsing Binary Catalog, third revision'?'Kepler observations':'Observations';
     $('dataset-description').textContent=origin+' · '+dataset.x.length+' points · '+dataset.description;
   }
-  $('fit-button').disabled=true;updateExportButtons();refreshPreview();requestModel('compute');
+  $('fit-button').disabled=true;updateExportButtons();refreshPreview();
+  if(examplesOnly()){$('plot-placeholder').hidden=true;labelCurve(unavailableReason());drawPlots();}
+  requestModel('compute');
 }
 
 function validateDataset(d) {
@@ -1292,13 +1480,25 @@ async function loadExample(notify=true) {
   const id=++exampleRequest,choice=$('example-choice').value;
   try{
     const observed=OBSERVATION_EXAMPLES[choice];
-    const tuned=choice==='kepler-tuned';
-    const path=tuned?'examples/kepler-4544587-time.json':observed?.path||choice;
+    const tuned=choice==='kepler-tuned', previewPreset=choice==='hot-g2837-preview';
+    const path=tuned?'examples/kepler-4544587-time.json':previewPreset?'examples/observed-g2837.json':observed?.path||choice;
     const response=await fetch(new URL('../'+path,import.meta.url));
     if(!response.ok)throw Error('The example could not be loaded.');
     const data=observed?observationDataset(observed,parseText(await response.text())):await response.json();
     if(id!==exampleRequest || choice!==$('example-choice').value || state.fitting)return;
-    const parameters=observed?observed.parameters:choice==='example.json'?DEFAULTS:(data.truth||data.starting_parameters);
+    let parameters=observed?observed.parameters:choice==='example.json'?DEFAULTS:(data.truth||data.starting_parameters);
+    if(previewPreset && g2837PreviewPreset){
+      const m=g2837PreviewPreset;
+      parameters={...parameters,...m.fixed,hot_atmosphere:m.mode,hot_efficiency:m.mode==='tmap_sdO'?.52:.94};
+      const vals=m.keys.map((k,i)=>{
+        const v=k==='secondary_teff'?3600:parameters[k];
+        return Number.isFinite(v)&&v>=m.lo[i]&&v<=m.hi[i]?v:(m.lo[i]+m.hi[i])/2;
+      });
+      for(let i=0;i<m.keys.length;i++)if(m.keys[i]!=='secondary_teff')parameters[m.keys[i]]=vals[i];
+      const t2=m.keys.indexOf('secondary_teff');
+      if(t2>=0)parameters.temperature_ratio=vals[t2]/parameters.primary_teff;
+      data.description='Published V photometry and RVs · separate local '+m.mode+' preview starting parameters';
+    }
     installDataset(tuned?{...data,name:'Kepler · KIC 4544587 (tuned, unfolded)'}:data,
       tuned?{...parameters,...KIC_TUNED}:parameters);
     if(notify)toast('Loaded '+(tuned?'the tuned KIC 4544587 example':data.name)+'.');
@@ -1306,6 +1506,9 @@ async function loadExample(notify=true) {
 }
 function bindEvents() {
   $('ordinary-preview').checked=false;
+  $('hot-wide-row').hidden=!colabNativeMode;
+  $('hot-wide-preview').checked=false;
+  $('hot-wide-preview').onchange=toggleHotWidePreview;
   $('ordinary-preview').onchange=toggleOrdinaryPreview;
   $('ordinary-preview').disabled=false;
   $('fullscreen-button').onclick=toggleFullscreen;
@@ -1362,6 +1565,7 @@ function bindEvents() {
   $('engine-retry').onclick=startEngine;
   $('reset-button').onclick=()=>{
     state.parameters={...(state.fileDefaults??DEFAULTS)};
+    hotSettingsSnapshot=null;
     for(const key of Object.keys(modeSnapshots))modeSnapshots[key]=null;
     modeSnapshots[modeOf(state.parameters)]={...state.parameters};
     Object.keys(zoomOptions).forEach(centerSlider);
@@ -1424,8 +1628,12 @@ function bindEvents() {
         for(const model of [project.parameters,project.reset_parameters].filter(Boolean)){
           for(const [key,spec] of parameterInputs){
             const value=Number(model[key]??DEFAULTS[key]);
-            if(!Number.isFinite(value)||value<spec.min||value>spec.max)throw Error(`The saved ${key} value is outside this app’s supported range.`);
+            if(isHot(model)&&!colabNativeMode)throw Error('Open this hot-primary session in the native Colab notebook.');
+            const [lo,hi]=limitsFor(key,spec.min,spec.max,model);
+            if(!Number.isFinite(value)||value<lo||value>hi)throw Error(`The saved ${key} value is outside this app’s supported range.`);
           }
+          if(model.hot_atmosphere!=null&&!['standard','blackbody','tmap_sdO'].includes(model.hot_atmosphere))throw Error('Unsupported hot atmosphere.');
+          if(isHot(model)&&modeOf(model)!=='detached')throw Error('Hot-primary mode requires a detached model.');
           for(const key of ['contact','semidetached','distortion','irradiation'])if(model[key]!=null&&typeof model[key]!=='boolean')throw Error(`The saved ${key} setting is invalid.`);
           if(model.donor!=null&&!['primary','secondary'].includes(model.donor))throw Error('The saved donor setting is invalid.');
         }
@@ -1665,6 +1873,29 @@ const nativeFiles=bindNativeFiles(()=>{
   return {parameters:{...state.parameters},dataset:state.dataset,quality:state.result.quality,phases:state.result.phases};
 });
 renderControls();bindEvents();drawPlots();
+if(colabNativeMode){
+  const staged=globalThis.PHOEBE_COLAB_NATIVE?.passbands?.['Bolometric:900-40000'];
+  if(staged){
+    const info=document.createElement('p');
+    info.className='muted small';
+    info.textContent='Official bolometric table staged for this runtime · '+staged.timestamp+' · SHA-256 '+staged.sha256.slice(0,12);
+    $('hot-extras').append(info);
+  }
+  try{
+    const [atlas,surrogates]=await Promise.all(['../examples/hot-atlas.json','../examples/hot-preview-models.json'].map(async path=>{
+      const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error(path+' returned '+r.status);
+      return r.json();
+    }).map((promise,i)=>i===1?promise.catch(()=>({models:[]})):promise));
+    hotPreviewSpecs=surrogates.models??[];
+    const group=$('hot-example-group');
+    const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
+    const valid=hotPreviewSpecs.filter(m=>m.atlas_id==='g2837' && m.accepted &&
+      ['Bolometric:900-40000','Johnson:V'].every(b=>hashes?.[b] && hashes[b]===m.table_sha256?.[b]));
+    g2837PreviewPreset=valid.find(m=>m.mode==='tmap_sdO')??valid[0]??null;
+    if(g2837PreviewPreset)group.append(new Option('PN G283.7−05.1 · V-band local preview settings','hot-g2837-preview'));
+    for(const item of atlas.examples??[])group.append(new Option(item.label,item.path));
+  }catch(error){console.warn('Hot-star atlas extras unavailable',error);}
+}
 const exampleSlug=new URLSearchParams(location.search).get('example');
 const picker=$('example-choice');
 const linked=Array.from(picker.options).find(option=>option.value==='examples/'+exampleSlug+'.json' || (exampleSlug==='kepler-tuned' && option.value==='kepler-tuned'));
