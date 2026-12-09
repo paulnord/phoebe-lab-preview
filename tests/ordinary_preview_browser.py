@@ -1,4 +1,4 @@
-"""Dev selector UI, confidence styling, native handoff and failure recovery."""
+"""Automatic ordinary-binary previews, confidence styling, native handoff and recovery."""
 import json
 import os
 from pathlib import Path
@@ -58,6 +58,7 @@ def main():
             page.on('request', lambda req: requests.append(req.url))
             page.on('pageerror', lambda exc: errors.append(str(exc)))
             page.add_init_script("""
+              localStorage.setItem('phoebe.plot.settings', JSON.stringify({preview:false}));
               window.Worker=class {constructor(){throw Error('Unexpected browser PHOEBE worker')}};
               const stroke=CanvasRenderingContext2D.prototype.stroke;
               CanvasRenderingContext2D.prototype.stroke=function(...args){
@@ -68,24 +69,16 @@ def main():
             """)
             page.goto(f'http://127.0.0.1:{server.server_port}/')
             expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
-            box = page.locator('#ordinary-preview')
             legend = page.locator('.chart-legend span:last-child')
             slider = page.locator('#range-inclination')
-            expect(box).not_to_be_checked()
-            assert not any('/experiment/ordinary/' in url for url in requests)
+            expect(page.locator('#show-preview, #ordinary-preview, #hot-wide-preview')).to_have_count(0)
             load_input(page, 'Gap example', GAP)
-            drag(slider,66.9)
-            expect(legend).not_to_contain_text('ordinary-binary')
-            expect(page.locator('#export-button')).to_be_disabled()
             before = len(kernel.calls)
-            # An input.click() changes just the choice while the simulated slider remains held.
-            box.evaluate('el=>el.click()')
+            drag(slider,66.9)
             expect(legend).to_contain_text('Red · unvalidated ordinary-binary')
+            expect(page.locator('#export-button')).to_be_disabled()
             assert page.evaluate('window.previewStroke') == ['#c43d3d', []]
-            box.evaluate('el=>el.click()')
-            expect(legend).not_to_contain_text('ordinary-binary')
-            box.evaluate('el=>el.click()')
-            expect(legend).to_contain_text('ordinary-binary')
+            assert not any('/hot-wide/candidate' in url for url in requests)
             assert len(kernel.calls)==before
             slider.dispatch_event('pointerup')
             expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
@@ -109,35 +102,36 @@ def main():
             expect(page.locator('#export-button')).to_be_disabled()
             expect(page.locator('#fit-button')).to_be_disabled()
             expect(page.locator('#rms-stat')).to_have_text('—')
-            box.evaluate('el=>el.click()')
-            assert legend.locator('i').evaluate('el=>el.style.backgroundColor') == 'rgb(195, 155, 11)'
-            assert page.evaluate('window.previewStroke') == ['#c39b0b', []]
-            box.evaluate('el=>el.click()')
-            expect(legend).to_contain_text('native atmosphere refused')
+            assert page.evaluate('window.previewStroke') == ['#c43d3d', []]
             drag(slider,79.6)
             expect(legend).not_to_contain_text('native atmosphere refused')
             kernel.refuse = False
             slider.dispatch_event('pointerup')
             expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
 
-            page.reload()
-            expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
-            expect(box).not_to_be_checked()
             unavailable = '**/experiment/ordinary/candidate-pilot.json.gz'
             page.route(unavailable,lambda route:route.fulfill(status=503, body='Unavailable'))
-            box.evaluate('el=>el.click()')
-            expect(page.locator('#ordinary-preview-note')).to_contain_text('could not load')
-            expect(box).not_to_be_checked()
+            load_failed = lambda msg: 'ordinary-binary preview unavailable' in msg.text
+            with page.expect_event('console', predicate=load_failed):
+                page.reload()
+            expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
+            load_input(page, 'Retry example', GAP)
+            with page.expect_event('console', predicate=load_failed):
+                drag(slider, 66.9)
+            expect(legend).not_to_contain_text('ordinary-binary')
+            slider.dispatch_event('pointerup')
+            expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
             page.unroute(unavailable)
-            box.evaluate('el=>el.click()')
-            expect(page.locator('#ordinary-preview-note')).to_have_text('')
-            expect(box).to_be_checked()
+            drag(slider, 67.0)
+            expect(legend).to_contain_text('Red · unvalidated ordinary-binary')
+            slider.dispatch_event('pointerup')
+            expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
             assert not errors, errors
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
-    print('Ordinary opt-in, continuous red curves, toggle, native refusal/recovery and model load retry passed.')
+    print('Automatic ordinary previews, legacy plot preferences, native handoff, refusal and download retry passed.')
 
 
 if __name__ == '__main__':

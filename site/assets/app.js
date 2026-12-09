@@ -73,9 +73,10 @@ const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefau
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
 let predictGrazing = null;
-let ordinaryPredictor = null, ordinaryLoad = null, atmosphereRefusalRevision = -1;
+let ordinaryPredictor = null, atmosphereRefusalRevision = -1;
 let hotPreviewSpecs=[];
-let hotWidePreview=null, hotWideLoad=null;
+let hotWidePreview=null;
+const pendingPreviewLoads=new Set();
 const hotNativeHistory=new Map();
 let g2837PreviewPreset=null;
 const examplesOnly=()=>!!state.dataset && (state.dataset.model_disabled || state.dataset.native_preview_blocked ||
@@ -125,7 +126,7 @@ function stepModel(direction) {
 
 let latestCompleted=null, latestFit=null, previousReference=null;
 let currentCurveLabel='PHOEBE model';
-const plotSettings={preview:true,previous:true,signedLog:false};
+const plotSettings={previous:true,signedLog:false};
 try {
   const saved=JSON.parse(localStorage.getItem('phoebe.plot.settings')||'{}');
   for(const key of Object.keys(plotSettings)) if(typeof saved?.[key]==='boolean')plotSettings[key]=saved[key];
@@ -234,9 +235,9 @@ function labelCurve(text) {
   const swatch=legend.querySelector('i');
   const partial=exactPartial?.revision===state.revision;
   const faint=!!dragView && !partial;
-  legend.hidden=text==='Previous-period PHOEBE curve' || (faint && !plotSettings.preview) || (!dragView && !partial && text.startsWith('Previous PHOEBE curve'));
+  legend.hidden=text==='Previous-period PHOEBE curve' || (!dragView && !partial && text.startsWith('Previous PHOEBE curve'));
   const key=$('preview-overlay-key');
-  key.hidden=!(plotSettings.preview && dragView && partial);
+  key.hidden=!(dragView && partial);
   if (!key.hidden) {
     key.title=previewLabel();
     key.lastChild.textContent=dragView.hotWide || dragView.ordinaryPreview || dragView.ordinaryPartial || dragView.ordinaryAtmosphereRefused ? key.title :
@@ -288,7 +289,7 @@ function approximateView() {
     if (error.message!=='Outside the atmosphere table') throw error;
     shipped=null;
   }
-  if (!$('ordinary-preview').checked || !state.dataset) return shipped;
+  if (!state.dataset) return shipped;
   const p=state.parameters;
   if (unphysicalReason(p)) return null;
   const learned=ordinaryPredictor && inSliderRanges(p) ? ordinaryPredictor(p,shipped) : null;
@@ -310,11 +311,10 @@ function shippedApproximateView() {
     const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
     const key=supportKey(state.dataset,p);
     const native=hotNativeHistory.get(key);
-    const wide=$('hot-wide-preview').checked ? hotWidePreview : null;
     if(atmosphereRefusalRevision===state.revision || native===false ||
-       (wide?.matchesTables(hashes) && wide.refused(key)))return null;
+       (hotWidePreview?.matchesTables(hashes) && hotWidePreview.refused(key)))return null;
     const approximate=hotPreview(hotPreviewSpecs,state.dataset,p,hashes) ??
-      wide?.predict(state.dataset,p,hashes,key,native);
+      hotWidePreview?.predict(state.dataset,p,hashes,key,native);
     return approximate ? {...approximate,...compareDisplayCurve(approximate,normalizedData()),omitted:[]} : null;
   }
   const grazing=state.dataset && inSliderRanges(p) && predictGrazing?.(p);
@@ -626,7 +626,12 @@ function renderControls() {
         updateControlValues();parametersChanged(source===range,false,key);
       };
       number.addEventListener('change',()=>update(number));
-      if(range) {range.addEventListener('pointerdown',()=>{pointerHeld=true;updateHistoryButtons();clearTimeout(computeTimer);});range.addEventListener('input',()=>update(range));range.addEventListener('change',()=>scheduleCompute(80));}
+      range.addEventListener('pointerdown',()=>{
+        pointerHeld=true;updateHistoryButtons();clearTimeout(computeTimer);
+        loadActivePreview();
+      });
+      range.addEventListener('input',()=>update(range));
+      range.addEventListener('change',()=>scheduleCompute(80));
     }
     $('parameter-controls').append(section);
   }
@@ -693,10 +698,8 @@ function updateControlValues() {
   $('hot-helium').disabled=state.parameters.hot_atmosphere!=='tmap_sdO';
   const hotSpec=hotPreviewSpecs.find(m=>m.atlas_id===state.dataset?.atlas_id&&m.mode===state.parameters.hot_atmosphere&&m.accepted);
   const targets={mass_ratio:'q',primary_mass:'M₁ (M☉)',primary_teff:'T₁ (K)',secondary_teff:'T₂ (K)',hot_efficiency:'heating'};
-  $('hot-preview-note').textContent=hotWidePreview && $('hot-wide-preview').checked && state.dataset?.native_passband==='Johnson:V' && !examplesOnly() ?
-    'Wide Johnson V preview enabled. Red is an unvalidated guide. Release a slider to compute the native curve.' : hotSpec ?
-    'Instant preview coverage at its tested geometry: '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · ')+'. Other settings use native PHOEBE only.' :
-    'No trained preview for this target and atmosphere.';
+  $('hot-preview-note').textContent=hotSpec && !examplesOnly() ?
+    'Local preview ranges at the tested geometry · '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · '):'';
 
   $('hot-atmosphere').disabled=modeOf(state.parameters)!=='detached'||state.fitting;
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
@@ -829,7 +832,7 @@ function refreshPreview() {
   drawPlots();
 }
 
-function redrawPreviewChoice() {
+function redrawPreview() {
   if(!state.dataset || state.fitting || currentExact())return;
   if(timingRevision===state.revision) {
     liveTiming=timingDisplay();
@@ -844,52 +847,29 @@ function redrawPreviewChoice() {
   drawPlots();
 }
 
-async function toggleOrdinaryPreview() {
-  const input=$('ordinary-preview'),note=$('ordinary-preview-note');
-  note.textContent='';
-  if(input.checked && !ordinaryPredictor) {
-    note.textContent='Loading ordinary-binary previews…';
-    ordinaryLoad ??= import('../experiment/ordinary/preview.mjs').then(module=>module.loadOrdinaryPreview());
-    try {
-      ordinaryPredictor=await ordinaryLoad;
-    } catch(error) {
-      ordinaryLoad=null;
-      if(!input.checked)return;
-      input.checked=false;
-      note.textContent='Ordinary-binary previews could not load. The shipped preview is active. Check again to retry.';
-      console.warn('Ordinary-binary preview unavailable',error);
-      redrawPreviewChoice();
-      return;
-    }
-    if(!input.checked)return;
-    note.textContent='';
-  }
-  redrawPreviewChoice();
-}
+async function loadActivePreview() {
+  if (!state.dataset || examplesOnly()) return;
+  const hot=isHot(state.parameters);
+  const kind=hot ? 'hot-star' : 'ordinary-binary';
+  if ((hot ? hotWidePreview : ordinaryPredictor) || pendingPreviewLoads.has(kind)) return;
+  const tables=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
+  if (hot && (!colabNativeMode || !tables?.['Johnson:V'] || !tables['Bolometric:900-40000'])) return;
 
-async function toggleHotWidePreview() {
-  const input=$('hot-wide-preview'),note=$('hot-wide-note');
-  note.textContent='';
-  if(input.checked && !hotWidePreview){
-    note.textContent='Loading the hot-star models…';
-    hotWideLoad ??= loadHotWidePreview();
-    try {
-      hotWidePreview=await hotWideLoad;
-      if(!hotWidePreview.matchesTables(globalThis.PHOEBE_COLAB_NATIVE?.table_sha256)){
-        throw Error('This runtime uses different atmosphere tables.');
-      }
-    } catch(error) {
-      hotWideLoad=null;hotWidePreview=null;
-      if(!input.checked)return;
-      input.checked=false;
-      note.textContent='Wide models unavailable. '+error.message;
-      updateControlValues();redrawPreviewChoice();
-      return;
+  pendingPreviewLoads.add(kind);
+  try {
+    if (hot) {
+      hotWidePreview=await loadHotWidePreview();
+    } else {
+      const {loadOrdinaryPreview}=await import('../experiment/ordinary/preview.mjs');
+      ordinaryPredictor=await loadOrdinaryPreview();
     }
-    if(!input.checked)return;
-    note.textContent='';
+  } catch (error) {
+    console.warn(kind+' preview unavailable',error);
+    return;
+  } finally {
+    pendingPreviewLoads.delete(kind);
   }
-  updateControlValues();redrawPreviewChoice();
+  if (isHot(state.parameters)===hot) redrawPreview();
 }
 
 function unavailableReason() {
@@ -912,7 +892,10 @@ function unavailableReason() {
 }
 function parametersChanged(slider=false,physics=false,key=null) {
   if(examplesOnly()){labelCurve(unavailableReason());drawPlots();return;}
-  if(!pointerHeld)recordModel();
+  if(!pointerHeld) {
+    recordModel();
+    loadActivePreview();
+  }
   previousReference=latestFit||latestCompleted;
   $('preview-agreement').hidden=true;
   const interrupt=physics && state.current?.type==='compute' &&
@@ -1134,11 +1117,11 @@ function startEngine() {
         clearDisplay();labelCurve('Native atmosphere refused these settings');
         updateExportButtons();updateStats();drawPlots();
       }
-      else if(atmosphereRefused && $('ordinary-preview').checked) {
+      else if(atmosphereRefused) {
         if(previousExact && previousExact===exactPartial)previousExact=latestCompleted;
         exactPartial=null;
         $('preview-agreement').hidden=true;
-        redrawPreviewChoice();
+        redrawPreview();
       }
       else if(dragView?.blackbodyGuide)labelCurve(dragView.longContact ? previewLabel()+' · native atmosphere failed' : 'Red · blackbody guide only · native atmosphere calculation failed');
       else if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
@@ -1294,7 +1277,7 @@ function drawChart(canvas,residual) {
   const live=!current && showTiming ? liveTiming : null;
   const partial=exactPartial?.revision===state.revision ? exactPartial : null;
   const visible=partial || (dragView ? null : current||live);
-  const faintPreview=plotSettings.preview ? dragView : null;
+  const faintPreview=dragView;
   const comparison=visible?.comparison||faintPreview?.comparison||normalizedData();
   const previewPoints=faintPreview?.comparison;
   if(residual) {
@@ -1420,6 +1403,7 @@ function installDataset(dataset,parameters=null,session=null) {
     const origin=dataset.synthetic?'Synthetic PHOEBE':dataset.provenance.catalog==='Kepler Eclipsing Binary Catalog, third revision'?'Kepler observations':'Observations';
     $('dataset-description').textContent=origin+' · '+dataset.x.length+' points · '+dataset.description;
   }
+  loadActivePreview();
   $('fit-button').disabled=true;updateExportButtons();refreshPreview();
   if(examplesOnly()){$('plot-placeholder').hidden=true;labelCurve(unavailableReason());drawPlots();}
   requestModel('compute');
@@ -1505,12 +1489,6 @@ async function loadExample(notify=true) {
   }catch(e){if(id===exampleRequest)toast(cleanError(e));}
 }
 function bindEvents() {
-  $('ordinary-preview').checked=false;
-  $('hot-wide-row').hidden=!colabNativeMode;
-  $('hot-wide-preview').checked=false;
-  $('hot-wide-preview').onchange=toggleHotWidePreview;
-  $('ordinary-preview').onchange=toggleOrdinaryPreview;
-  $('ordinary-preview').disabled=false;
   $('fullscreen-button').onclick=toggleFullscreen;
   $('window-button').onclick=openFullWindow;
   document.addEventListener('fullscreenchange',syncFullscreenButton);
