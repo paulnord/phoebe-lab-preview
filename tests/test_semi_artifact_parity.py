@@ -12,7 +12,14 @@ def predict(spec,donor,row):
 def test_coefficients_reproduce_for_both_donors():
     spec=json.loads(MODEL.read_text());data=np.load(DATA,allow_pickle=False);matrix=basis(data["phases"])
     for donor in ("primary","secondary"):
-        m=spec["donors"][donor];coeff=np.linalg.lstsq(matrix,data[f"{donor}_train_flux"].T,rcond=None)[0].T;centers=np.asarray(m["centers"]);kernel=np.exp(-m["gamma"]*np.sum((centers[:,None,:]-centers[None,:,:])**2,axis=2));weights=np.linalg.solve(kernel+m["ridge"]*np.eye(len(centers)),coeff);np.testing.assert_allclose(weights,m["weights"],rtol=2e-12,atol=2e-12)
+        m=spec["donors"][donor]
+        coeff=np.linalg.lstsq(matrix,data[f"{donor}_train_flux"].T,rcond=None)[0].T
+        centers=np.asarray(m["centers"])
+        kernel=np.exp(-m["gamma"]*np.sum((centers[:,None,:]-centers[None,:,:])**2,axis=2))
+        ridge_system=kernel+m["ridge"]*np.eye(len(centers))
+        # The condition numbers approach 1e6. Verify the saved weights solve
+        # the training equations at full flux precision across BLAS builds.
+        np.testing.assert_allclose(ridge_system@np.asarray(m["weights"]),coeff,rtol=2e-12,atol=2e-12)
 def test_javascript_python_and_validation_notebook_parity():
     spec=json.loads(MODEL.read_text());row=np.array([83.25,.73,.55,.91]);q=row[1]
     for donor in ("primary","secondary"):

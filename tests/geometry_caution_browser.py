@@ -1,5 +1,6 @@
 """Verify physical rejection and recovery through the Colab workbench transport."""
 import os
+import json
 from pathlib import Path
 
 
@@ -57,7 +58,57 @@ try:
         change("eccentricity", ".268")
         expect(notice).to_be_hidden()
         expect(export).to_be_enabled(timeout=15000)
+
+        page.goto(f"http://127.0.0.1:{server.server_port}/?example=sz-her")
+        expect(page.locator("#dataset-name")).to_contain_text("SZ Herculis")
+        expect(export).to_be_enabled(timeout=15000)
+        slider=page.locator("#range-radius_primary")
+        expect(slider).to_have_attribute("max","0.5")
+        slider.dispatch_event("pointerdown")
+        slider.evaluate("(el)=>{el.value=.40;el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        expect(chart_legend).to_contain_text("tested Johnson V radius preview")
+        expect(export).to_be_disabled()
+        slider.dispatch_event("pointerup")
+        expect(export).to_be_enabled(timeout=15000)
+        with page.expect_download() as download:
+            page.locator("#save-button").click()
+        session=json.loads(Path(download.value.path()).read_text())
+        assert "radius_preview" not in session
+        spec=json.loads((Path(__file__).resolve().parents[1]/"site/experiment/semi-radius.json").read_text())
+        session["radius_preview"]=dict(spec,tracks=[spec["tracks"][0]])
+        page.locator("#import-button").click()
+        page.locator("#data-file").set_input_files(dict(name="session.json",mimeType="application/json",
+                                                        buffer=json.dumps(session).encode()))
+        expect(page.locator("#import-dialog")).not_to_be_visible()
+        slider.dispatch_event("pointerdown")
+        slider.evaluate("(el)=>{el.value=.405;el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        expect(chart_legend).to_contain_text("session Johnson V radius preview")
+        slider.dispatch_event("pointerup")
+        expect(export).to_be_enabled(timeout=15000)
+        with page.expect_download() as download:
+            page.locator("#save-button").click()
+        assert json.loads(Path(download.value.path()).read_text())["radius_preview"]==session["radius_preview"]
+        change("mass_ratio", ".49")
+        change("radius_primary", ".50")
+        expect(notice).to_contain_text("R/a = 0.4438")
+        expect(export).to_be_disabled()
+        expect(page.locator("#fit-button")).to_be_disabled()
+        computes=sum(call[1]=="compute" for call in kernel.calls)
+        change("mass_ratio", ".20")
+        expect(notice).to_be_hidden()
+        expect(export).to_be_enabled(timeout=15000)
+        assert sum(call[1]=="compute" for call in kernel.calls)>computes
+        expect(page.locator("#number-radius_primary")).to_have_value("0.500")
+        page.locator("#donor").select_option("primary")
+        expect(page.locator("#range-radius_secondary")).to_have_attribute("max","0.5")
+        change("mass_ratio","1.5")
+        change("radius_secondary",".39")
+        expect(notice).to_be_hidden()
+        expect(export).to_be_enabled(timeout=15000)
+        change("radius_secondary",".50")
+        expect(notice).to_contain_text("secondary")
+        expect(export).to_be_disabled()
         browser.close()
-        print("Colab workbench geometry note: Roche and overlap explanations, mobile layout, no invalid computation, and valid recovery passed.")
+        print("Geometry notes, mobile layout, both donor limits, radius interpolation and native recovery passed.")
 finally:
     server.shutdown()

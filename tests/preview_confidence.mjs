@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {prepareCoordinates,classifyCoordinates,geometryPhysicalReason,geometryPhysicalIssue} from '../site/experiment/preview-confidence.mjs';
+import {prepareCoordinates,classifyCoordinates,geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../site/experiment/preview-confidence.mjs';
 
 const bounds={a:[0,10],b:[-1,1]},keys=['a','b'];
 let prepared=prepareCoordinates({a:5,b:0},keys,bounds);
@@ -23,8 +23,13 @@ assert.equal(geometryPhysicalIssue(base),null);
 assert.match(geometryPhysicalIssue({...base,mass_ratio:0}).action,/positive/);
 assert.match(geometryPhysicalIssue({...base,contact:true,fillout_factor:1}).detail,/Current fill-out: 100.0%/);
 const semi=geometryPhysicalIssue({...base,semidetached:true,radius_secondary:.5});
-assert.match(semi.detail,/secondary is about 141\.1%/);
+assert.match(semi.detail,/secondary is about 140\.9%.*R\/a = 0\.3548/);
 assert.match(semi.action,/Reduce Secondary radius.+try Contact/);
+const sz={...base,semidetached:true,donor:'secondary',mass_ratio:.49};
+assert.ok(Math.abs(freeLobeRadius(sz.mass_ratio,sz.donor)-.44380706496461597)<1e-9);
+assert.equal(geometryPhysicalReason({...sz,radius_primary:.44380}),null);
+assert.match(geometryPhysicalIssue({...sz,radius_primary:.44382}).detail,/R\/a = 0\.4438/);
+assert.equal(geometryPhysicalReason({...sz,mass_ratio:.25,radius_primary:.50}),null);
 const overlap=geometryPhysicalIssue({...base,eccentricity:.5,radius_primary:.32,radius_secondary:.25});
 assert.match(overlap.detail,/114\.0%/);
 assert.match(overlap.action,/lower Eccentricity/);

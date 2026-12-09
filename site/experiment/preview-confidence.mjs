@@ -21,6 +21,16 @@ export function classifyCoordinates(prepared,nearest,validatedLimit){
 }
 
 const rocheFraction=q=>{const u=Math.cbrt(q);return .49*u*u/(.6*u*u+Math.log1p(u));};
+// Circular synchronous PHOEBE volume radius. Polynomial fit to libphoebe's
+// critical_volume over -2 <= ln(companion/free mass) <= 2 (both Lab donors).
+// Max absolute deviation from native on a 1001-point check is 5.3e-10 in R/a.
+const criticalCoefficients=[.379863241054871,-.0881935095316269,.0030949971652855,
+  .00140994023522535,-.000145973175137992,-.0000270469540548518,.00000545238349943478,
+  4.83220462342754e-7,-1.80580506850514e-7,-6.27279083424796e-9,4.32952018239976e-9,1.37514549687395e-11];
+export function freeLobeRadius(q,donor){
+  const x=Math.log(donor==='secondary'?q:1/q);
+  return criticalCoefficients.reduceRight((sum,c)=>sum*x+c,0);
+}
 const percent=x=>(100*x).toFixed(1)+'%';
 const named=component=>component==='primary'?'Primary':'Secondary';
 export function geometryPhysicalIssue(p){
@@ -40,19 +50,20 @@ export function geometryPhysicalIssue(p){
       action:'Set Fill-out factor strictly between 0 and 1.'
     };
   }
-  const pLobe=rocheFraction(1/p.mass_ratio);
-  const sLobe=rocheFraction(p.mass_ratio);
   if(p.semidetached){
     const free=p.donor==='primary'?'secondary':'primary';
-    const fill=p['radius_'+free]/(free==='primary'?pLobe:sLobe);
-    if(!(p['radius_'+free]>=.995*(free==='primary'?pLobe:sLobe)))return null;
+    const critical=freeLobeRadius(p.mass_ratio,p.donor);
+    const fill=p['radius_'+free]/critical;
+    if(p['radius_'+free]<=critical-1e-9)return null;
     return {
       reason:'No model · the free '+free+' also fills its Roche lobe',
       title:'The second star is also at its Roche limit',
-      detail:'The '+free+' is about '+percent(fill)+' of its estimated Roche-lobe radius. A semi-detached model allows only the donor to fill its lobe.',
+      detail:'The '+free+' is about '+percent(fill)+' of its Roche-lobe radius (R/a = '+critical.toFixed(4)+'). A semi-detached model allows only the donor to fill its lobe.',
       action:'Reduce '+named(free)+' radius. If the system actually has a shared envelope, try Contact instead.'
     };
   }
+  const pLobe=rocheFraction(1/p.mass_ratio);
+  const sLobe=rocheFraction(p.mass_ratio);
   const separation=1-p.eccentricity;
   const sum=p.radius_primary+p.radius_secondary;
   if(sum>=separation)return {

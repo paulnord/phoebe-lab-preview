@@ -19,6 +19,9 @@ PARTIAL = dict(GAP, inclination=79.35, radius_primary=.165975, radius_secondary=
 TESTED = dict(GAP, inclination=59.2, radius_primary=.177001, radius_secondary=.21167,
               temperature_ratio=.858247, mass_ratio=.344818, period=2.08837,
               primary_mass=1.2, primary_teff=6300)
+WIDE_SEMI = dict(GAP, semidetached=True, donor='secondary', inclination=82.35,
+                 radius_primary=.428, radius_secondary=.17, temperature_ratio=.817,
+                 mass_ratio=.408, period=2.127, primary_mass=1.50, primary_teff=5982)
 
 
 class NativeProbe(ProbeKernel):
@@ -125,6 +128,13 @@ def main():
             drag(slider, 67.0)
             expect(legend).to_contain_text('Red · unvalidated ordinary-binary')
             slider.dispatch_event('pointerup')
+            expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
+            load_input(page, 'Wide semi-detached system', WIDE_SEMI)
+            radius=page.locator('#range-radius_primary')
+            drag(radius,.430)
+            expect(legend).to_contain_text('Red · unvalidated ordinary-binary')
+            expect(page.locator('#export-button')).to_be_disabled()
+            radius.dispatch_event('pointerup')
             expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
             assert not errors, errors
             browser.close()

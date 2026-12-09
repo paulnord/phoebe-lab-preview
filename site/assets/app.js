@@ -1,5 +1,6 @@
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
+import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
 import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
@@ -10,7 +11,7 @@ import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
 import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-capacity1';
-import {geometryPhysicalReason,geometryPhysicalIssue} from '../experiment/preview-confidence.mjs?v=geometry-caution1';
+import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
 const $ = (id) => document.getElementById(id);
@@ -41,7 +42,9 @@ function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
   }
   return {parameters:p,snapshot};
 }
-const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,key==='radius_secondary' ? .33 : max] : [min,max];
+const isRadius=key=>key==='radius_primary'||key==='radius_secondary';
+const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,key==='radius_secondary' ? .33 : max]
+  : [min,p.semidetached&&isRadius(key) ? .50 : max];
 applyColabRuntimeUI(document,colabNativeMode);
 const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
 const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
@@ -73,7 +76,8 @@ const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefau
 let computeTimer,engineRestartTimer,toastTimer,parsedFile,exampleRequest=0;
 const parameterInputs = new Map();
 let predictGrazing = null;
-let ordinaryPredictor = null, atmosphereRefusalRevision = -1;
+let ordinaryPredictor = null, predictSemiRadius = null, atmosphereRefusalRevision = -1;
+let sessionRadiusSpec=null, predictSessionRadius=null;
 let hotPreviewSpecs=[];
 let hotWidePreview=null;
 const pendingPreviewLoads=new Set();
@@ -292,7 +296,8 @@ function approximateView() {
   if (!state.dataset) return shipped;
   const p=state.parameters;
   if (unphysicalReason(p)) return null;
-  const learned=ordinaryPredictor && inSliderRanges(p) ? ordinaryPredictor(p,shipped) : null;
+  const ordinaryDomain=inSliderRanges(p) || (wideOrdinaryRadius(p) && (state.dataset.native_passband??'Johnson:V')==='Johnson:V');
+  const learned=!shipped?.semiRadius && ordinaryPredictor && ordinaryDomain ? ordinaryPredictor(p,shipped) : null;
   let curve=learned ? {...learned,...compareDisplayCurve(learned,normalizedData())} : shipped;
   if (!curve) return null;
   if (curve.omitted?.length || curve.primaryMassHeld) {
@@ -352,6 +357,10 @@ function existingApproximateView() {
   if(unphysicalReason(p))return null;
   const isKic=state.dataset?.provenance?.paper==='https://doi.org/10.1093/mnras/stt886';
   const finish=curve=>({...curve,...compareDisplayCurve(curve,normalizedData()),omitted:[]});
+  const sessionRadius=state.dataset && predictSessionRadius?.(p,state.dataset.native_passband);
+  if(sessionRadius)return finish({...sessionRadius,sessionRadius:true});
+  const radius=state.dataset && predictSemiRadius?.(p,state.dataset.native_passband);
+  if(radius)return finish(radius);
   const temperature=p.primary_teff!==state.fileDefaults?.primary_teff;
   const localKic=state.dataset && predictKicSurface?.(p);
   if(localKic)return finish(localKic);
@@ -705,9 +714,11 @@ function updateControlValues() {
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
     const zoom=zoomOptions[key];
     const value=state.parameters[key];
-    if(key==='radius_secondary'){
+    if(isRadius(key)){
       const [lo,hi]=limitsFor(key,min,max,state.parameters);
       number.min=range.min=lo;number.max=range.max=hi;
+      range.step=state.parameters.semidetached ? .001 : .002;
+      number.step=state.parameters.semidetached ? 'any' : .002;
     }
     if(hotLimits[key]){
       const [lo,hi]=limitsFor(key,min,max,state.parameters);
@@ -715,7 +726,7 @@ function updateControlValues() {
     }
     const span=zoom ? $(key+'-span').value : 'full';
     const displayDigits=hotLimits[key] && (hot || span!=='full') ? zoom.digits : digits;
-    number.value=zoom && Number(value.toFixed(displayDigits))!==value ? String(value) : value.toFixed(displayDigits);
+    number.value=(zoom || (isRadius(key)&&state.parameters.semidetached)) && Number(value.toFixed(displayDigits))!==value ? String(value) : value.toFixed(displayDigits);
     if(zoom){
       configureZoom(key,{range,min,max});
       number.step=zoomTick(zoom);
@@ -745,7 +756,7 @@ function updateControlValues() {
     const item=parameterInputs.get(key),free=semi && key===(state.parameters.donor==='primary'?'radius_secondary':'radius_primary');
     const name=free ? `Free ${key==='radius_primary'?'primary':'secondary'} radius / separation` : ordinary;
     item.title.textContent=name;item.number.setAttribute('aria-label',name);item.range.setAttribute('aria-label',name+' slider');
-    item.hint.textContent=free ? 'The donor is fixed at its Roche lobe; this is the other star’s independent radius.' : key==='radius_primary' ? 'Larger stars generally make broader eclipses.' : 'Compare the eclipse widths and depths.';
+    item.hint.textContent=free ? `At this mass ratio the free star reaches its Roche lobe at R/a = ${freeLobeRadius(state.parameters.mass_ratio,state.parameters.donor).toFixed(4)}.` : key==='radius_primary' ? 'Larger stars generally make broader eclipses.' : 'Compare the eclipse widths and depths.';
   }
   $('distortion').checked=state.parameters.distortion;$('irradiation').checked=state.parameters.irradiation;
   $('distortion').disabled=mode!=='detached' || state.fitting;
@@ -779,6 +790,8 @@ function previewLabel() {
   }
   if(dragView?.prior)return 'Previous-period PHOEBE curve · current period awaiting native calculation';
   if(dragView?.ordinaryAtmosphereRefused)return 'Red · unvalidated preview · native atmosphere refused these settings';
+  if(dragView?.sessionRadius)return 'Yellow · session Johnson V radius preview · exact on release';
+  if(dragView?.semiRadius)return 'Yellow · tested Johnson V radius preview · exact on release';
   if(dragView?.ordinaryPreview)return 'Red · unvalidated ordinary-binary preview';
   if(dragView?.ordinaryPartial) {
     const limits=[...(dragView.omitted||[]).map(effect=>effect+' omitted')];
@@ -847,8 +860,22 @@ function redrawPreview() {
   drawPlots();
 }
 
+async function loadRadiusPreview(){
+  const kind='semi-detached radius';
+  if(predictSemiRadius || pendingPreviewLoads.has(kind))return;
+  pendingPreviewLoads.add(kind);
+  try{
+    const response=await fetch(new URL('../experiment/semi-radius.json',import.meta.url));
+    if(!response.ok)throw Error(response.status);
+    predictSemiRadius=makeSemiRadiusPredictor(await response.json());
+    if(state.parameters.semidetached)redrawPreview();
+  }catch(error){console.warn(kind+' preview unavailable',error);}
+  finally{pendingPreviewLoads.delete(kind);}
+}
+
 async function loadActivePreview() {
   if (!state.dataset || examplesOnly()) return;
+  if(state.parameters.semidetached)loadRadiusPreview();
   const hot=isHot(state.parameters);
   const kind=hot ? 'hot-star' : 'ordinary-binary';
   if ((hot ? hotWidePreview : ordinaryPredictor) || pendingPreviewLoads.has(kind)) return;
@@ -1377,6 +1404,8 @@ function updateStats() {
 
 function installDataset(dataset,parameters=null,session=null) {
   validateDataset(dataset);
+  sessionRadiusSpec=sessionRadiusCalibration(session?.radiusPreview);
+  predictSessionRadius=sessionRadiusSpec && makeSemiRadiusPredictor(sessionRadiusSpec);
   $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
@@ -1551,7 +1580,7 @@ function bindEvents() {
   };
   $('example-button').onclick=()=>loadExample();
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
-  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value)},null,2));};
+  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
   $('export-button').onclick=()=>{
     if(!currentExact())return;
     const runtime=state.result.runtime || (colabNativeMode?'Colab native Python':'Browser WebAssembly');
@@ -1618,7 +1647,7 @@ function bindEvents() {
         $('tidal-phases').value=project.tidal_phases===129?'129':'513'; // Older sessions used 513.
         state.quality=project.quality==='refined'?'refined':'preview';
         document.querySelectorAll('.quality').forEach(b=>{const active=b.dataset.quality===state.quality;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-        installDataset(project.dataset,project.parameters,{restore:true,baseline:project.reset_parameters});$('import-dialog').close();toast('Restored the saved session.');return;
+        installDataset(project.dataset,project.parameters,{restore:true,baseline:project.reset_parameters,radiusPreview:project.radius_preview});$('import-dialog').close();toast('Restored the saved session.');return;
       }
       prepareImport(parseText(text),file.name);
     }catch(error){$('import-error').textContent=cleanError(error);$('load-file-button').disabled=true;}
@@ -1836,6 +1865,7 @@ Promise.all([
   $('parameter-controls').before(regionDetails);
 }).catch(error=>console.warn('Regional surface preview unavailable',error));
 const ranges=GROUPS.flatMap(group=>group.items);
+// Original training domain of the general display models, independent of the editable radius.
 const inSliderRanges=p=>ranges.every(([k,label,lo,hi])=>Number.isFinite(p[k]) && lo<=p[k] && p[k]<=hi);
 predictDisplay=p=>joint(p) ?? paired(p) ??
   (!p.distortion && !p.irradiation && inSliderRanges(p)

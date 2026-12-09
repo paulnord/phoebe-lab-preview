@@ -263,6 +263,19 @@ viewer animates detached shapes directly and, for semi-detached/contact modes,
 animates a cached native PHOEBE mesh after the browser engine has built it.
 Open Advanced PHOEBE to work with a native bundle, including contact or semi-detached binaries, spots, third light and radial velocities.
 
+In semi-detached mode the free star's volume radius can be entered from 0.015
+to 0.500 times the separation. Its control shows the Roche-lobe radius at the
+current mass ratio. The free star must stay inside that lobe through manual
+edits and fitting. At q = 0.49 the primary's limit is 0.4438.
+At q = 0.20 it is 0.52333, so a primary radius of 0.500 is available.
+Dragging the radius automatically uses a tested Johnson V interpolation for
+the SZ Her example. A saved session can also carry radius grids for its own
+fitted parameters in its optional `radius_preview` field. Other sampled geometries can
+show the red ordinary-binary preview. Releasing the slider requests a native
+PHOEBE curve. The radius grids and the independent wider-geometry checks can
+be reproduced with [the grid generator](tools/train_semi_radius.py) and
+[the native benchmark](benchmarks/semi-radius/validate.py).
+
 The optional fit uses SciPy bounded least squares and calls real PHOEBE for
 each evaluation. Select at most two of inclination, radii and temperature ratio.
 It starts from the current sliders, uses preview resolution, and has a short

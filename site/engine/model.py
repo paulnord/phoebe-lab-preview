@@ -34,6 +34,9 @@ LIMITS = {
 }
 HOT_LIMITS = {"primary_teff": (40000., 140000.), "primary_mass": (.10, 12.), "radius_secondary": (.015, .33),
               "temperature_ratio": (.02, 1.40), "mass_ratio": (.03, 1.50)}
+SEMI_LIMITS = dict(LIMITS, radius_primary=(.015, .50), radius_secondary=(.015, .50))
+# A numerical tolerance for comparison at the critical surface, in units of a.
+ROCHE_TOL = 1e-9
 _hot_bundles = {}
 _bundle = None
 _contact_bundle = None
@@ -175,13 +178,23 @@ def _stage(message):
         pass
 
 
+@lru_cache(maxsize=256)
+def free_lobe_radius(q, donor):
+    """Circular synchronous volume-equivalent Roche radius in units of separation."""
+    import libphoebe
+    companion_to_free_mass = q if donor == "secondary" else 1. / q
+    volume = libphoebe.roche_misaligned_critical_volume(companion_to_free_mass, 1., 1., 0.)
+    return (3. * volume / (4. * math.pi)) ** (1. / 3.)
+
+
 def parameters(values):
     result = dict(DEFAULTS)
     atm = values.get("hot_atmosphere", "standard")
     if atm not in ("standard", "blackbody", "tmap_sdO"):
         raise ValueError("Choose a supported native hot-primary atmosphere.")
     hot = atm != "standard"
-    for key, limits in (dict(LIMITS, **HOT_LIMITS) if hot else LIMITS).items():
+    bounds = dict(LIMITS, **HOT_LIMITS) if hot else SEMI_LIMITS if values.get("semidetached") else LIMITS
+    for key, limits in bounds.items():
         value = float(values.get(key, result[key]))
         if not math.isfinite(value) or not limits[0] <= value <= limits[1]:
             raise ValueError(f"{key.replace('_', ' ')} must be between {limits[0]} and {limits[1]}.")
@@ -199,6 +212,11 @@ def parameters(values):
         raise ValueError("Choose detached, semi-detached, or contact geometry.")
     if (result["contact"] or result["semidetached"]) and result["eccentricity"] != 0:
         raise ValueError("Contact and semi-detached modes currently support circular orbits only.")
+    if result["semidetached"]:
+        free = "primary" if donor == "secondary" else "secondary"
+        lobe = free_lobe_radius(result["mass_ratio"], donor)
+        if result["radius_" + free] > lobe - ROCHE_TOL:
+            raise ValueError(f"The free {free} must stay inside its Roche lobe (R/a = {lobe:.4f} at this mass ratio).")
     if hot:
         if result["contact"] or result["semidetached"]:
             raise ValueError("Hot-primary mode currently requires detached geometry.")
@@ -676,7 +694,7 @@ def worker_flux(payload):
 
 
 def _fit_parameters(payload):
-    from scipy.optimize import least_squares
+    from scipy.optimize import brentq, least_squares
     initial = parameters(payload.get("parameters", {}))
     keys = payload.get("fit", [])
     count = payload.get("fit_phases", 129)
@@ -706,8 +724,36 @@ def _fit_parameters(payload):
         # Limit the phase drift of a derivative probe to a tenth of a grid interval.
         steps["period"] = min(steps["period"], initial["period"]**2 / (10 * (count - 1) * baseline))
     quality = "refined" if payload.get("quality") == "refined" else "preview"
-    lower = np.array([LIMITS[key][0] for key in keys])
-    upper = np.array([LIMITS[key][1] for key in keys])
+    bounds = SEMI_LIMITS if initial["semidetached"] else LIMITS
+    lower = np.array([bounds[key][0] for key in keys])
+    upper = np.array([bounds[key][1] for key in keys])
+    start = np.array([initial[key] for key in keys])
+    scaled_radius = initial["semidetached"] and free_radius in keys and "mass_ratio" in keys
+    if initial["semidetached"]:
+        def radius_ceiling(q):
+            return min(bounds[free_radius][1], free_lobe_radius(q, initial["donor"]) - ROCHE_TOL)
+
+        if scaled_radius:
+            # Search in fractional coordinates so simultaneous q and R trials stay physical.
+            i = keys.index(free_radius)
+            radius_min = lower[i]
+            span = radius_ceiling(initial["mass_ratio"]) - radius_min
+            start[i] = (initial[free_radius] - radius_min) / span
+            lower[i], upper[i] = 0., 1.
+            steps[free_radius] /= span
+        elif free_radius in keys:
+            upper[keys.index(free_radius)] = radius_ceiling(initial["mass_ratio"])
+        elif "mass_ratio" in keys:
+            # With a fixed radius the lobe can cut off one end of the mass-ratio interval.
+            i = keys.index("mass_ratio")
+            def clearance(q):
+                return free_lobe_radius(q, initial["donor"]) - ROCHE_TOL - initial[free_radius]
+            if clearance(lower[i]) < 0:
+                lower[i] = brentq(clearance, lower[i], initial["mass_ratio"])
+            if clearance(upper[i]) < 0:
+                upper[i] = brentq(clearance, initial["mass_ratio"], upper[i])
+            if upper[i] <= lower[i]:
+                raise ValueError("The fixed stellar radius leaves no range to fit the mass ratio.")
     if "omega" in keys:
         # Search continuously through the 0/360 seam, then report the slider angle.
         i = keys.index("omega")
@@ -720,6 +766,9 @@ def _fit_parameters(payload):
         nonlocal evaluations
         evaluations += 1
         p = dict(initial, **dict(zip(keys, values)))
+        if scaled_radius:
+            p[free_radius] = (initial[free_radius] if np.array_equal(values, start) else
+                              radius_min + p[free_radius] * (radius_ceiling(p["mass_ratio"]) - radius_min))
         if "omega" in keys:
             p["omega"] %= 360.
         geometry_key = (quality, tuple(sorted((k,v) for k,v in p.items() if k != "epoch")))
@@ -754,11 +803,11 @@ def _fit_parameters(payload):
         for i, key in enumerate(keys):
             probe = x.copy()
             step = max(steps[key], 4 * np.spacing(max(1., abs(x[i]))))
-            probe[i] += step if x[i] + step <= upper[i] else -step
+            forward, backward = min(step, upper[i] - x[i]), min(step, x[i] - lower[i])
+            probe[i] += forward if forward >= backward else -backward
             columns.append((residual(probe) - base) / (probe[i] - x[i]))
         return np.column_stack(columns)
 
-    start = [initial[key] for key in keys]
     residual(start)  # Include the exact starting model, even when a bound is active.
     inclination_only = list(keys) == ["inclination"]
     if inclination_only:
@@ -806,7 +855,7 @@ def _fit_parameters(payload):
 
 
 def progressive_fit(payload):
-    _check_native_passband(payload["dataset"], payload.get("parameters", {}))
+    _check_native_passband(payload.get("dataset", {}), payload.get("parameters", {}))
     if payload.get("parameters", {}).get("hot_atmosphere", "standard") != "standard":
         raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     started = time.perf_counter()
