@@ -5,7 +5,13 @@ from playwright.sync_api import expect, sync_playwright
 from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
 from examples_picker_helpers import load_example
 
-BASE = {
+GEOMETRY_DEMOS = {
+    "examples/demo-semi-primary.json": ("semi", "primary", .75),
+    "examples/demo-semi-secondary.json": ("semi", "secondary", .75),
+    "examples/demo-contact.json": ("contact", "primary", .75),
+    "examples/demo-contact-unequal.json": ("contact", "primary", .50),
+}
+BASE = set(GEOMETRY_DEMOS) | {
     "example.json", "examples/near-roche.json", "examples/grazing.json",
     "examples/deep-primary.json", "examples/eccentric.json", "examples/non-eclipsing.json",
     "examples/kepler-4544587.json", "examples/kepler-4544587-time.json", "kepler-tuned",
@@ -59,6 +65,17 @@ def main():
             page.keyboard.press("Escape")
             expect(launch).to_be_focused()
             expect(dialog).to_be_hidden()
+            for key, (geometry, donor, q) in GEOMETRY_DEMOS.items():
+                load_example(page, key)
+                expect(page.locator("#geometry-" + geometry)).to_be_checked()
+                expect(export).to_be_enabled(timeout=15000)
+                case = kernel.inputs[-1]
+                assert case["dataset"]["synthetic"]
+                assert case["dataset"]["native_passband"] == "Johnson:V"
+                assert case["parameters"]["donor"] == donor
+                assert case["parameters"]["mass_ratio"] == q
+                assert case["dataset"]["provenance"]["truth"]["inclination"] != case["parameters"]["inclination"]
+                expect(page.locator("#fit-button")).to_be_enabled()
             load_example(page, "kepler-tuned")
             expect(page.locator("#dataset-name")).to_contain_text("tuned, unfolded")
             expect(export).to_be_enabled(timeout=15000)
@@ -116,7 +133,7 @@ def main():
             os.environ.pop("PHOEBE_HOT_PASSBAND_METADATA", None)
         else:
             os.environ["PHOEBE_HOT_PASSBAND_METADATA"] = old_manifest
-    print("Visible native catalog, 13 standalone choices, observed examples and legacy fixture link passed.")
+    print("Visible native catalog, 17 standalone choices, observed examples and legacy fixture link passed.")
 
 
 if __name__ == "__main__":

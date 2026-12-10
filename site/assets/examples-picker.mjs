@@ -13,14 +13,23 @@ const hotNames={
   abell63:'Abell 63 / UU Sge',ou5:'Ou 5',hen211:'Hen 2-11',hen2155:'Hen 2-155',
 };
 const hotOrder=Object.keys(hotNames);
-const sections=['Start here','Geometry demos','Observed binaries','Hot compact binaries'];
+const sections=['Geometry demos','Observed binaries','Hot compact binaries'];
+const geometryDemos={
+  'examples/demo-semi-primary.json':['Semi-detached','Primary fills its Roche lobe'],
+  'examples/demo-semi-secondary.json':['Semi-detached','Secondary fills its Roche lobe'],
+  'examples/demo-contact.json':['Contact','Shared envelope'],
+  'examples/demo-contact-unequal.json':['Contact','Unequal masses (q = 0.50)'],
+};
 
 export function exampleEntry(option) {
   const key=option.value,label=option.textContent;
-  if(key==='example.json')return {section:sections[0],key,label,detail:'Synthetic Johnson V · detached'};
+  if(geometryDemos[key]){
+    const [group,title]=geometryDemos[key];
+    return {section:sections[0],group,key,label:title,detail:'Simulated Johnson V'};
+  }
   if(observed[key]){
     const [group,title,detail]=observed[key];
-    return {section:sections[2],group,key,label:title,detail};
+    return {section:sections[1],group,key,label:title,detail};
   }
   if(option.parentElement?.id==='hot-example-group'){
     // Keep these regression fixtures in the loader for existing links, not in the menu.
@@ -38,9 +47,9 @@ export function exampleEntry(option) {
       detail='Ground-based V observations · Johnson V model proxy';
       title='JKT V';
     }
-    return {section:sections[3],group,key,label:title,detail};
+    return {section:sections[2],group,key,label:title,detail};
   }
-  return {section:sections[1],group:'Detached',key,label,detail:'Synthetic Johnson V'};
+  return {section:sections[0],group:'Detached',key,label,detail:'Simulated Johnson V'};
 }
 
 export function bindExamplesPicker(loadExample) {
@@ -74,13 +83,13 @@ export function bindExamplesPicker(loadExample) {
       const collection=disclosure(groups,section);collection.className='examples-section';
       const body=element('div',null,collection);
       const names=[...new Set(members.map(entry=>entry.group))];
-      if(section===sections[3])names.sort((a,b)=>{
+      if(section===sections[2])names.sort((a,b)=>{
         const order=name=>{const i=hotOrder.findIndex(key=>hotNames[key]===name);return i<0?100:i;};
         return order(a)-order(b);
       });
       for(const name of names){
         const subgroup=members.filter(entry=>entry.group===name);
-        const nest=name&&(section!==sections[3]||subgroup.length>1);
+        const nest=name&&(section!==sections[2]||subgroup.length>1);
         const list=element('div',null,nest?disclosure(body,name):body);list.className='examples-choices';
         for(const entry of subgroup){
           const label=element('label',null,list);label.className='example-card';
