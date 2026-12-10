@@ -1,4 +1,4 @@
-import {phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
+import {phasePlotPadding,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
 
 // IAU nominal solar mass parameter (m³/s²); presets without a mass use 1.2 solar masses.
@@ -70,45 +70,49 @@ export function velocityPhase(x,observations,dataset,params) {
 }
 
 export function bindVelocityPlot(panel) {
-  const canvas=panel.querySelector('canvas'), primary=panel.querySelector('#rv-primary');
+  const liveCanvas=panel.querySelector('canvas'), primary=panel.querySelector('#rv-primary');
   const secondary=panel.querySelector('#rv-secondary');
   let previousKey='', previousDataset, previousMeasurements, limit=0;
-  return function draw(params,dataset,rescale=false,start=-.5) {
-    const {width,height}=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  return function draw(params,dataset,rescale=false,start=-.5,render=null) {
+    const canvas=render?.canvas??liveCanvas;
+    const {width,height}=render??canvas.getBoundingClientRect(), dpr=render?.dpr??(window.devicePixelRatio||1);
     if(!width || !height || !dataset)return;
     const observations=dataset.radial_velocity;
     const gamma=observations?.gamma ?? 0;
-    const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr,start].join('/');
-    if(previousDataset!==dataset || previousMeasurements!==observations || rescale)limit=0;
-    else if(key===previousKey)return;
-    previousKey=key;previousDataset=dataset;previousMeasurements=observations;
-    const count=observations?.rows.reduce((n,row)=>n+Number(row[1]!=null)+Number(row[2]!=null),0) ?? 0;
-    panel.querySelector('#rv-summary').textContent=count
-      ? count+' measured velocities · '+(observations.source || 'Imported observations')
-      : 'Model curves only';
-    panel.querySelector('#rv-source').hidden=observations?.doi!=='10.1093/mnras/stt886';
-    panel.querySelector('#rv-gamma-control').hidden=!observations;
-    panel.querySelector('#rv-gamma').value=gamma;
-    panel.querySelector('#rv-clock').textContent=dataset.time_system || (Number.isFinite(dataset.provenance?.epoch_bjd_minus_2400000)?'BJD − 2400000':'the photometry time system');
-    const scaleNote=panel.querySelector('#rv-mass-scale');
-    if(scaleNote)scaleNote.textContent='model primary mass '+Number(params.primary_mass??1.2).toPrecision(4).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' M☉';
     const rv=radialVelocities(params);
-    primary.textContent=`Primary ${count ? "● " : ""}K₁ = ${rv.k1.toFixed(1)} km/s`;
-    secondary.textContent=`Secondary ${count ? "▲ " : ""}K₂ = ${rv.k2.toFixed(1)} km/s`;
+    if(!render){
+      const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr,start].join('/');
+      if(previousDataset!==dataset || previousMeasurements!==observations || rescale)limit=0;
+      else if(key===previousKey)return;
+      previousKey=key;previousDataset=dataset;previousMeasurements=observations;
+      const count=observations?.rows.reduce((n,row)=>n+Number(row[1]!=null)+Number(row[2]!=null),0) ?? 0;
+      panel.querySelector('#rv-summary').textContent=count
+        ? count+' measured velocities · '+(observations.source || 'Imported observations')
+        : 'Model curves only';
+      panel.querySelector('#rv-source').hidden=observations?.doi!=='10.1093/mnras/stt886';
+      panel.querySelector('#rv-gamma-control').hidden=!observations;
+      panel.querySelector('#rv-gamma').value=gamma;
+      panel.querySelector('#rv-clock').textContent=dataset.time_system || (Number.isFinite(dataset.provenance?.epoch_bjd_minus_2400000)?'BJD − 2400000':'the photometry time system');
+      const scaleNote=panel.querySelector('#rv-mass-scale');
+      if(scaleNote)scaleNote.textContent='model primary mass '+Number(params.primary_mass??1.2).toPrecision(4).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' M☉';
+      primary.textContent=`Primary ${count ? "● " : ""}K₁ = ${rv.k1.toFixed(1)} km/s`;
+      secondary.textContent=`Secondary ${count ? "▲ " : ""}K₂ = ${rv.k2.toFixed(1)} km/s`;
+    }
     const peak=Math.max(rv.k1,rv.k2)*(1+Math.abs(params.eccentricity*Math.cos(params.omega*Math.PI/180)));
     // Retain the vertical scale as velocities shrink so a period swipe is visible.
     let extent=Math.abs(gamma)+peak;
     for(const row of observations?.rows || []){
       for(const k of [1,2])if(row[k]!=null)extent=Math.max(extent,Math.abs(row[k])+(row[k+2]??0));
     }
-    limit=Math.max(10,limit,Math.ceil(extent/10)*10);
-    const left=49, right=width-18, top=12, bottom=height-24;
-    const px=x=>left+(x-start)*(right-left), py=y=>top+(limit-y)/(2*limit)*(bottom-top);
+    const maxVelocity=Math.max(10,limit,Math.ceil(extent/10)*10);
+    if(!render)limit=maxVelocity;
+    const left=phasePlotPadding.left, right=width-phasePlotPadding.right, top=12, bottom=height-24;
+    const px=x=>left+(x-start)*(right-left), py=y=>top+(maxVelocity-y)/(2*maxVelocity)*(bottom-top);
     canvas.width=width*dpr;canvas.height=height*dpr;
     const ctx=canvas.getContext('2d');
     ctx.scale(dpr,dpr);ctx.font='10px system-ui, sans-serif';ctx.fillStyle='#625d70';
     ctx.textAlign='right';
-    for(const y of [-limit,-limit/2,0,limit/2,limit]){
+    for(const y of [-maxVelocity,-maxVelocity/2,0,maxVelocity/2,maxVelocity]){
       ctx.strokeStyle=y===0?'#787286':'#afacb6';ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();
       ctx.fillText(String(y),left-8,py(y)+3);
     }

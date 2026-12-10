@@ -1,4 +1,4 @@
-import {phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
+import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
@@ -7,7 +7,7 @@ import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v
 import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-summary1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
-import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=phase-display1';
+import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=print-axis1';
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
@@ -15,7 +15,7 @@ import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNa
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
-import {bindPrintReport} from './print-report.mjs?v=3';
+import {bindPrintReport} from './print-report.mjs?v=4';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
@@ -1249,6 +1249,20 @@ function drawTimeSeries() {
 
 const paintVelocityPlot=bindVelocityPlot($('rv-panel'));
 const drawVelocityPlot=(params,data,rescale=false)=>paintVelocityPlot(params,data,rescale,phaseStart(plotSettings.shiftedPhase));
+function reportPhasePlots(){
+  // Same virtual width and axis insets for all three snapshots. Print styles
+  // give each image the same physical width and only expand the light curve.
+  const images={};
+  for(const [id,height] of [['light-curve',396],['residual-curve',116],['rv-curve',212]]){
+    const canvas=document.createElement('canvas'), dimensions={width:760,height,dpr:2};
+    if(id==='rv-curve')paintVelocityPlot(state.parameters,state.dataset,false,
+      phaseStart(plotSettings.shiftedPhase),{canvas,...dimensions});
+    else drawChart(canvas,id==='residual-curve',dimensions);
+    images[id]=canvas.toDataURL('image/png');
+  }
+  return images;
+}
+
 function updateGeometryCaution() {
   const issue=state.dataset && geometryPhysicalIssue(state.parameters);
   const panel=$('geometry-caution');
@@ -1309,19 +1323,19 @@ function signedResidualTicks(limit,height){
   }
   return ticks;
 }
-function drawChart(canvas,residual) {
+function drawChart(canvas,residual,dimensions=null) {
   const signedLog=residual && plotSettings.signedLog;
-  if(residual){
+  if(residual&&!dimensions){
     canvas.classList.toggle('signed-log',signedLog);
     $('residual-scale').textContent=signedLog?'· (observed − model) / model · signed log':'· observed − model';
     canvas.setAttribute('aria-label',signedLog
       ? 'Fractional observed minus model residuals versus orbital phase on a signed-log scale, labeled as percentages'
       : 'Observed minus modeled flux versus orbital phase, with halos on preview residuals');
   }
-  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+  const rect=dimensions??canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  const dpr=dimensions?.dpr??Math.min(window.devicePixelRatio||1,2);canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
   const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
-  const w=rect.width,h=rect.height,L=49,R=18,T=residual?8:20,B=residual?23:26,iw=w-L-R,ih=h-T-B;
+  const w=rect.width,h=rect.height,L=phasePlotPadding.left,R=phasePlotPadding.right,T=residual?8:20,B=residual?23:26,iw=w-L-R,ih=h-T-B;
   const current=state.result?.revision===state.revision ? state.result : null;
   const showPrior=plotSettings.previous && (!previousReference || previousReference===liveTiming?.source);
   const showTiming=timingRevision===state.revision && (!liveTiming?.prior || showPrior);
@@ -1337,10 +1351,10 @@ function drawChart(canvas,residual) {
     if(partial) sources.push('PHOEBE · '+partial.phases.length+' phases');
     else if(current) sources.push('PHOEBE');
     else if(visible?.label) sources.push(visible.label);
-    $('residual-summary').textContent=sources.length ? sources.join(' + ')+' · '+comparison.phase.length+' observations' : '—';
+    if(!dimensions)$('residual-summary').textContent=sources.length ? sources.join(' + ')+' · '+comparison.phase.length+' observations' : '—';
   }
   const reference=!unphysicalReason() && !current && plotSettings.previous && previousReference && previousReference!==visible?.source && previousReference.model!==visible?.model ? previousReference : null;
-  if (!residual) {
+  if (!residual&&!dimensions) {
     const key=$('previous-curve-key');
     const prior=reference || visible?.source;
     key.hidden=!prior;
@@ -1628,7 +1642,7 @@ function bindEvents() {
     if(examplesOnly()){band.value='Not modeled';band.role='Observations only';}
     const mesh=currentOrbitMesh();
     const views=unphysicalReason()?[]:snapshotOrbitViews(state.parameters,mesh);
-    return {exact,record,rows,notes,views,orbit:currentOrbitSummary(),phaseWindow:plotSettings.shiftedPhase?'−0.25 to +0.75':'−0.50 to +0.50',
+    return {exact,record,rows,notes,views,phasePlots:reportPhasePlots(),orbit:currentOrbitSummary(),phaseWindow:plotSettings.shiftedPhase?'−0.25 to +0.75':'−0.50 to +0.50',
       atmosphere:$('hot-atmosphere').selectedOptions[0]?.textContent||'Standard (CK2004)',
       runtime:colabNativeMode?'Colab native Python':'Browser WebAssembly'};
   }});

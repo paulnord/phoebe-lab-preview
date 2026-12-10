@@ -40,13 +40,14 @@ const reportCSS = `
  .phoebe-report .report-page--details{break-before:page;border:0;margin:0;padding:0}
  .phoebe-report .report-details-grid{gap:4mm}
  .phoebe-report .report-plot img{width:100%;object-fit:contain;object-position:center}
- .phoebe-report .report-light-curve img{max-height:73mm}
- .phoebe-report .report-residual-curve img{max-height:29mm}
- .phoebe-report .report-rv-curve img{max-height:53mm}
+ .phoebe-report .report-page--charts .report-plot img{object-fit:fill}
+ .phoebe-report .report-light-curve img{height:99mm}
+ .phoebe-report .report-residual-curve img{height:29mm}
+ .phoebe-report .report-rv-curve img{height:53mm}
  .phoebe-report .report-time-curve img{max-height:32mm}
  .phoebe-report .report-perspectives{gap:4mm}
  .phoebe-report .report-perspectives h3{font-size:9pt;margin:1mm 0}
- .phoebe-report .report-perspectives img{width:100%;height:46mm;object-fit:contain}
+ .phoebe-report .report-perspectives img{width:100%;height:41mm;object-fit:contain}
 
 }
 `;
@@ -80,10 +81,10 @@ export function bindPrintReport({snapshot,download,toast}) {
       item.append(key.title||text(key));
     }
   }
-  function plot(parent,id,title,caption,keys) {
+  function plot(parent,id,title,caption,keys,frozenImage) {
     const canvas=$(id);
     if(!visible(canvas)||!canvas.width||!canvas.height)return;
-    const data=canvas.toDataURL('image/png');
+    const data=frozenImage??canvas.toDataURL('image/png');
     if(data==='data:,')return;
     const fig=element('figure',null,parent);fig.className='report-plot report-'+id;
     element('h2',title,fig);
@@ -97,23 +98,35 @@ export function bindPrintReport({snapshot,download,toast}) {
     const meta=s.record.observations, model=s.record.model, compute=s.record.computation;
     element('p','PHOEBE Lab · workbench snapshot',report).className='report-kicker';
     element('h1',meta.name||label('dataset-name'),report);
-    const details=[label('dataset-description'),meta.count+' photometry points',meta.time_system].filter(Boolean);
+    const details=[meta.count+' photometry points',meta.time_system].filter(Boolean);
     element('p',details.join(' · '),report);
     element('p',new Date().toISOString()+' · '+s.runtime,report);
+    const charts=element('section',null,report);charts.className='report-page--charts';
+    if(!s.exact)element('p','Snapshot only; no current exact fit. See model details on page 2.',charts).className='report-warning';
+    plot(charts,'light-curve','Light curve','Orbital phase '+s.phaseWindow+' · normalized flux',document.querySelectorAll('.chart-legend > span'),s.phasePlots['light-curve']);
+    plot(charts,'residual-curve','Residuals',[label('residual-scale').replace(/^·\s*/,''),label('residual-summary')].filter(x=>x&&x!=='—').join(' · '),null,s.phasePlots['residual-curve']);
+    plot(charts,'rv-curve','Radial velocities',[text(document.querySelector('#rv-panel .chart-toolbar .muted')),label('rv-summary').split(' · ')[0],visible($('rv-gamma-control'))?'Systemic velocity: '+$('rv-gamma').value+' km/s':''].filter(Boolean).join(' · '),document.querySelectorAll('.rv-legend > span'),s.phasePlots['rv-curve']);
+    const detailsPage=element('section',null,report);detailsPage.className='report-page--details';
+    element('p',(meta.name||label('dataset-name'))+' · orbit and model details',detailsPage).className='report-kicker';
+    element('p',label('dataset-description'),detailsPage);
+    const sourceLinks=[];
     if(meta.provenance?.paper){
       try{
         const url=new URL(meta.provenance.paper);
-        if(/^https?:$/.test(url.protocol))element('a','Photometry source',element('p',null,report)).href=url.href;
+        if(/^https?:$/.test(url.protocol))sourceLinks.push(['Photometry source',url.href]);
       }catch{ /* An imported provenance string need not be a URL. */ }
     }
-    const charts=element('section',null,report);charts.className='report-page--charts';
-    if(!s.exact)element('p','Snapshot only; no current exact fit. See model details on page 2.',charts).className='report-warning';
-    plot(charts,'light-curve','Light curve','Orbital phase '+s.phaseWindow+' · normalized flux',document.querySelectorAll('.chart-legend > span'));
-    plot(charts,'residual-curve','Residuals',[label('residual-scale').replace(/^·\s*/,''),label('residual-summary')].filter(x=>x&&x!=='—').join(' · '));
-    plot(charts,'rv-curve','Radial velocities',[text(document.querySelector('#rv-panel .chart-toolbar .muted')),label('rv-summary'),visible($('rv-gamma-control'))?'Systemic velocity: '+$('rv-gamma').value+' km/s':''].filter(Boolean).join(' · '),document.querySelectorAll('.rv-legend > span'));
-    const src=$('rv-source');if(visible(src)&&/^https?:$/.test(src.protocol))element('a','Radial-velocity source',element('p',null,charts)).href=src.href;
-    const detailsPage=element('section',null,report);detailsPage.className='report-page--details';
-    element('p',(meta.name||label('dataset-name'))+' · orbit and model details',detailsPage).className='report-kicker';
+    const src=$('rv-source');
+    if(visible(src)&&/^https?:$/.test(src.protocol))sourceLinks.push(['Radial-velocity source',src.href]);
+    const rvIdentity=label('rv-summary').split(' · ').slice(1).join(' · ');
+    if(sourceLinks.length||rvIdentity){
+      const line=element('p',null,detailsPage);
+      sourceLinks.forEach(([name,href],i)=>{
+        if(i)line.append(' · ');
+        element('a',name,line).href=href;
+      });
+      if(rvIdentity)line.append((sourceLinks.length?' · ':'')+'RV data: '+rvIdentity);
+    }
     const availability=element('p',s.record.authority.statement,detailsPage);
     if(!s.exact)availability.className='report-warning';
     for(const note of s.notes)element('p',note,detailsPage).className='report-warning';

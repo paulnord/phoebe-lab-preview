@@ -87,6 +87,27 @@ def main():
             expect(report).to_contain_text("Current model settings")
             expect(report).to_contain_text("Orbit & stars")
             expect(report).to_contain_text("Orbital phase −0.25 to +0.75")
+            chart_images=report.locator(".report-page--charts .report-plot img")
+            assert chart_images.evaluate_all("imgs => imgs.map(i => [i.naturalWidth,i.naturalHeight])")==[
+                [1520,792],[1520,232],[1520,424]]
+            axis_pixels=chart_images.evaluate_all("""imgs => imgs.map(img => {
+                const c=document.createElement('canvas');
+                c.width=img.naturalWidth;c.height=img.naturalHeight;
+                const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+                const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+                return [98,445,791,1138,1484].map(x=>{
+                    let count=0;
+                    for(let y=42;y<c.height-53;y++){
+                        let v=(y*c.width+x)*4;
+                        if(rgba[v+3]>90 && Math.abs(rgba[v]-175)<5 &&
+                           Math.abs(rgba[v+1]-172)<5 && Math.abs(rgba[v+2]-182)<5)count++;
+                    }
+                    return count;
+                });
+            })""")
+            assert all(min(ticks)>10 for ticks in axis_pixels), axis_pixels
+            assert plot_images()==moved, "printing mutated the live graphs"
+
             derived = report.locator("table").first.locator("tbody tr td:nth-child(2)")
             assert derived.all_text_contents() == live_values
             expect(report).to_contain_text("Standard (CK2004)")
@@ -116,6 +137,12 @@ def main():
             page.emulate_media(media="print")
             expect(page.locator("#phoebe-print-copy")).to_be_visible()
             expect(page.locator(".workspace")).not_to_be_visible()
+            print_images=page.locator("#phoebe-print-copy .report-page--charts .report-plot img")
+            rects=print_images.evaluate_all("imgs => imgs.map(i => [i.getBoundingClientRect().x,i.getBoundingClientRect().width,i.getBoundingClientRect().height])")
+            assert len({(x,w) for x,w,h in rects})==1, rects
+            for rect, mm in zip(rects,(99,29,53)):
+                assert abs(rect[2]*25.4/96-mm)<.03, rects
+
             with tempfile.TemporaryDirectory() as td:
                 for paper in ("Letter","A4"):
                     if paper!="Letter":
@@ -155,13 +182,13 @@ def main():
             with tempfile.TemporaryDirectory() as td:
                 pdf=Path(td)/"unfolded.pdf"
                 page.pdf(path=str(pdf),format="Letter")
+                target=os.environ.get("PHOEBE_TEST_PDF_DIR")
+                if target:
+                    (Path(target)/pdf.name).write_bytes(pdf.read_bytes())
                 pages=subprocess.check_output(["pdftotext","-layout",str(pdf),"-"],text=True).split("\f")
                 assert len(pages)==3 and not pages[-1].strip()
                 assert all(title in pages[0] for title in ("Light curve","Residuals","Radial velocities"))
                 assert "Unfolded observations" in pages[1] and "Orbit perspectives" in pages[1]
-                target=os.environ.get("PHOEBE_TEST_PDF_DIR")
-                if target:
-                    (Path(target)/pdf.name).write_bytes(pdf.read_bytes())
             page.emulate_media(media="screen")
             page.get_by_role("button", name="Close print report").click()
             kernel.hold.clear()

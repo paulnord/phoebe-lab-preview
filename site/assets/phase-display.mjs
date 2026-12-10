@@ -1,4 +1,5 @@
 // Presentation only: native computations and fitted phase zero are unchanged.
+export const phasePlotPadding = Object.freeze({left:49,right:18});
 export const phaseStart = shifted => shifted ? -.25 : -.5;
 export const phaseTicks = start => Array.from({length:5},(_,i)=>start+i/4);
 export const phaseLabel = phase => phase.toFixed(2).replace('-', '−');
