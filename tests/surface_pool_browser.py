@@ -18,6 +18,7 @@ with sync_playwright() as pw:
         return saved.value.path().read_bytes()
     spherical = csv()
     page.locator('#effects summary').click()
+    page.locator('#compute-settings summary').click()
     page.locator('#surface-workers').select_option('2')
     tides = page.locator('#distortion')
     for stop in (False, True):

@@ -15,3 +15,7 @@ it from another tab.
 
 Tests: `python tests/workbench_panes_browser.py` (Chromium, Playwright, and the
 Colab HTTP probe), plus the existing Colab bridge, M 3-1, and print tests.
+
+Surface physics stays under the model controls. Compute settings next to Fit
+hold the final curve phase count and worker count; the trial phase count
+remains in the Fit dialog.

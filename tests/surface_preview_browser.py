@@ -44,6 +44,7 @@ with sync_playwright() as pw:
         expect(status).to_contain_text(f'{expected} phases')
         assert len(csv().splitlines()) == expected + 1
         if label == 'tides':
+            page.locator('#compute-settings summary').click()
             count = page.locator('#tidal-phases')
             count.select_option('513')
             expect(status).to_contain_text('513 phases', timeout=20000)

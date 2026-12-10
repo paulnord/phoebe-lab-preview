@@ -482,3 +482,12 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 @media(max-width:365px){
   .plot-action-bar button{font-size:10px;padding-inline:5px}
 }
+
+/* Numerical choices sit below Fit, separate from model physics. */
+.fit-actions .compute-settings{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:5px 0;border-bottom:1px solid var(--line)}
+.compute-settings summary{min-height:24px;align-items:center}
+.compute-settings[open] summary{margin-bottom:5px}
+.compute-settings .switch-row{align-items:start;margin:7px 0;gap:6px}
+.compute-settings .switch-row > span:first-child{min-width:0}
+.compute-settings .switch-row select{flex:none;font:inherit;padding:.2rem;border:1px solid #d7d4df;border-radius:4px;background:white;color:var(--ink)}
+.compute-settings #surface-workers-value{width:min-content}
