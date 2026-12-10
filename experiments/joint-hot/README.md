@@ -1,6 +1,6 @@
 # Joint hot-primary Johnson V training
 
-The development candidate uses one model per atmosphere across the hot-star examples. The model takes physical parameters as input. At matching settings and with the same passband and atmosphere eligibility, both the predicted flux and its confidence are identical across examples. The candidate defaults to off.
+The development candidate uses one model per atmosphere across the hot-star examples. The model takes physical parameters as input. At matching settings and with the same passband and atmosphere eligibility, both the predicted flux and its confidence are identical across examples. The hot-primary development Colab notebook now enables this candidate by default. The other launches and public release are unchanged.
 
 The combined training file contains 2,400 curves from the original hot-wide fit and 1,200 M 3-1 bridge training curves from native PHOEBE 2.5.4. All 2,024 blackbody curves and all 1,576 TMAP sdO curves contribute to the continuum and phase correction. Eclipse-bearing training curves also determine the occultation shape. Each compressed JSON line carries the source ID, training group, physical parameters, phases and relative flux. [Training corpus](data/training-curves.jsonl.gz) · [Corpus and passband fingerprints](data/provenance.json) · [Joint predictor and fitted weights](../../site/experiment/hot-wide/joint)
 
@@ -25,7 +25,7 @@ The table gives 95th-percentile absolute errors against native PHOEBE on histori
 
 On the 320 independent atmosphere requests, dev showed 59 red guides and 261 blanks. The joint option showed 195 green, one yellow, 84 red and 40 blanks. All 196 green or yellow curves passed the native eclipse and flux checks. Three red curves introduced a shallow eclipse. Of 29 native refusals, dev showed nine red guides and the joint option showed one. Both showed blanks for the rest and neither showed green or yellow on a refusal. In a live slider test the workbench cleared the guide on receipt of a native refusal.
 
-In addition to the eight red historical regressions, one previously passing red Abell 63 TMAP guide became blank on the independent panel. At one previously passing red point on the PN G283.7 grazing sweep, the joint option introduced a shallow eclipse. The joint option stays off by default. To review it for one Colab session, run the dev notebook, leave the initial Example binary selected and set `globalThis.PHOEBE_COLAB_NATIVE.jointHot = true` in the browser console for the workbench frame before opening a hot example.
+In addition to the eight red historical regressions, one previously passing red Abell 63 TMAP guide became blank on the independent panel. At one previously passing red point on the PN G283.7 grazing sweep, the joint option introduced a shallow eclipse. These results are why this remains a development option, not a public release default. To compare against the previous preview, clear `joint_hot_preview` in step 3 of the dev Colab notebook and rerun that cell.
 
 ## Fourier terms and fine-tuning
 

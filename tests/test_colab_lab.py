@@ -95,7 +95,10 @@ def test_generated_notebook_exposes_full_lab_and_native_runtime():
 def test_colab_launch_uses_supported_kernel_port_iframe(monkeypatch):
     calls=[]
     server=types.SimpleNamespace(server_address=("127.0.0.1",43210))
-    monkeypatch.setattr(launcher,"start_lab",lambda site=None: server)
+    def start(site=None, *, joint_hot=False):
+        calls.append(("joint hot",joint_hot))
+        return server
+    monkeypatch.setattr(launcher,"start_lab",start)
     output=types.SimpleNamespace(
         serve_kernel_port_as_iframe=lambda port, *, height: calls.append((port,height)))
     google=types.ModuleType("google")
@@ -105,7 +108,17 @@ def test_colab_launch_uses_supported_kernel_port_iframe(monkeypatch):
     monkeypatch.setitem(sys.modules,"google.colab",colab)
 
     assert launcher.show_lab(height=777,site=ROOT/"site") is server
-    assert calls==[(43210,777)]
+    assert calls==[("joint hot",False),(43210,777)]
+    assert launcher.show_lab(height=888,site=ROOT/"site",joint_hot=True) is server
+    assert calls[-2:]==[("joint hot",True),(43210,888)]
+
+
+def test_hot_primary_dev_notebook_enables_joint_preview_with_an_opt_out():
+    path = ROOT / "notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    launch = notebook.cells[-1].source
+    assert 'joint_hot_preview = True #@param {type:"boolean"}' in launch
+    assert 'joint_hot=joint_hot_preview' in launch
 
 
 def test_colab_reports_affinity_quota_and_bounded_process_workers(monkeypatch):
@@ -189,6 +202,7 @@ def test_colab_overlay_injects_native_transport_and_routes_requests():
         base=f"http://127.0.0.1:{server.server_address[1]}"
         index=urllib.request.urlopen(base+"/",timeout=5).read().decode()
         assert "PHOEBE_COLAB_NATIVE" in index and "PHOEBE_COLAB_NATIVE_REQUIRED" in index
+        assert "jointHot:false" in index
         assert 'content="colab-native-required"' in index and "_phoebe_native/" in index
         status=json.load(urllib.request.urlopen(base+"/_phoebe_native/status",timeout=5))
         assert status["backend"]=="native-python" and status["version"]=="2.5.4"

@@ -357,6 +357,7 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
     """Serve the branch UI and native bridge, proxying only omitted static assets."""
     published_base = PUBLISHED_BASE
     native_kernel = None
+    joint_hot = False
 
     def log_message(self, format, *args):
         pass
@@ -412,7 +413,8 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
         text=(Path(self.directory)/"index.html").read_text()
         passbands=json.loads(os.environ.get("PHOEBE_HOT_PASSBAND_METADATA","{}"))
         manifest=json.dumps(passbands,ensure_ascii=True).replace("<","\\u003c")
-        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,passbands:'+manifest+',table_sha256:Object.fromEntries(Object.entries('+manifest+').map(([name,pb])=>[name,pb.sha256]))};</script>'
+        joint_hot=json.dumps(bool(self.joint_hot))
+        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,passbands:'+manifest+',table_sha256:Object.fromEntries(Object.entries('+manifest+').map(([name,pb])=>[name,pb.sha256])),jointHot:'+joint_hot+'};</script>'
         data=text.replace("</head>",config+"\n</head>").encode()
         self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8")
         self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store")
@@ -453,7 +455,7 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
         return self._proxy(True)
 
 
-def start_lab(site=None, kernel=None):
+def start_lab(site=None, kernel=None, *, joint_hot=False):
     """Start or restart the loopback server and return it."""
     global _server, _thread, _kernel
     if _server is not None:
@@ -465,7 +467,7 @@ def start_lab(site=None, kernel=None):
         site = download_feature_site()
     if kernel is None:kernel=NativeKernel(site)
     _kernel=kernel
-    handler_class=type("BoundLabOverlayHandler",(LabOverlayHandler,),{"native_kernel":kernel})
+    handler_class=type("BoundLabOverlayHandler",(LabOverlayHandler,),{"native_kernel":kernel,"joint_hot":joint_hot})
     handler = partial(handler_class, directory=str(site.resolve()))
     _server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     _thread = threading.Thread(target=_server.serve_forever, name="phoebe-lab", daemon=True)
@@ -473,9 +475,9 @@ def start_lab(site=None, kernel=None):
     return _server
 
 
-def show_lab(height=1050, site=None):
+def show_lab(height=1050, site=None, *, joint_hot=False):
     """Display the PHOEBE Lab workbench served by this notebook kernel."""
-    server = start_lab(site)
+    server = start_lab(site,joint_hot=joint_hot)
     port = server.server_address[1]
     try:
         from google.colab import output

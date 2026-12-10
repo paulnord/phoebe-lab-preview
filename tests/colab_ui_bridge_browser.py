@@ -73,7 +73,7 @@ class ProbeKernel:
 
 
 def main():
-    kernel=ProbeKernel();kernel.cap=4;server=launcher.start_lab(ROOT / "site",kernel=kernel)
+    kernel=ProbeKernel();kernel.cap=4;server=launcher.start_lab(ROOT / "site",kernel=kernel,joint_hot=True)
     url=f"http://127.0.0.1:{server.server_address[1]}/"
     try:
         with sync_playwright() as pw:
@@ -84,6 +84,7 @@ def main():
             page.add_init_script("window.Worker=class {constructor(){throw Error('browser Worker fallback forbidden by probe')}};")
             errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
             page.goto(url)
+            assert page.evaluate("globalThis.PHOEBE_COLAB_NATIVE.jointHot") is True
             startup = page.locator("#plot-placeholder").text_content()
             assert "Preparing a real PHOEBE model" in startup
             assert "this computer" not in startup.casefold()
