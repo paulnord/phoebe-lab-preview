@@ -1,0 +1,188 @@
+{
+  "fit_rows": 3000,
+  "tuning_rows": 140,
+  "baseline": {
+    "cases": 626,
+    "pass": 608,
+    "unavailable": 1,
+    "missed": 2,
+    "invented": 5,
+    "p95_RMS_percent": 0.48834108716056385
+  },
+  "selected": {
+    "cases": 626,
+    "pass": 609,
+    "unavailable": 0,
+    "missed": 3,
+    "invented": 4,
+    "p95_RMS_percent": 0.4821659796028692
+  },
+  "paired": {
+    "gained": 3,
+    "lost": 2,
+    "groups": {
+      "hot-wide": 37,
+      "M31": 140
+    },
+    "pass_delta_pp": 0.1597444089456869,
+    "paired_percentile_95_pp": [
+      -0.5042229012817248,
+      0.8818471833177713
+    ]
+  },
+  "methods": {
+    "raw": {
+      "cases": 626,
+      "pass": 603,
+      "unavailable": 0,
+      "missed": 5,
+      "invented": 6,
+      "p95_RMS_percent": 0.4934446194114758
+    },
+    "baseline": {
+      "cases": 626,
+      "pass": 608,
+      "unavailable": 1,
+      "missed": 2,
+      "invented": 5,
+      "p95_RMS_percent": 0.48834108716056385
+    },
+    "fourier24": {
+      "cases": 626,
+      "pass": 609,
+      "unavailable": 0,
+      "missed": 3,
+      "invented": 3,
+      "p95_RMS_percent": 0.480169238093948
+    },
+    "fourier48": {
+      "cases": 626,
+      "pass": 609,
+      "unavailable": 0,
+      "missed": 3,
+      "invented": 4,
+      "p95_RMS_percent": 0.4821659796028692
+    },
+    "fourier72": {
+      "cases": 626,
+      "pass": 610,
+      "unavailable": 1,
+      "missed": 1,
+      "invented": 4,
+      "p95_RMS_percent": 0.48902349150208024
+    },
+    "spline49": {
+      "cases": 626,
+      "pass": 608,
+      "unavailable": 0,
+      "missed": 4,
+      "invented": 4,
+      "p95_RMS_percent": 0.47628299019276
+    },
+    "contact48": {
+      "cases": 626,
+      "pass": 609,
+      "unavailable": 1,
+      "missed": 2,
+      "invented": 4,
+      "p95_RMS_percent": 0.4779441345751614
+    }
+  },
+  "grouped_learning_curve": [
+    {
+      "fraction": 0.5,
+      "seed": 17,
+      "fit_curves": 1591,
+      "cases": 626,
+      "pass": 604,
+      "unavailable": 0,
+      "missed": 3,
+      "invented": 6,
+      "p95_RMS_percent": 0.587035728452606
+    },
+    {
+      "fraction": 0.5,
+      "seed": 29,
+      "fit_curves": 1520,
+      "cases": 626,
+      "pass": 605,
+      "unavailable": 0,
+      "missed": 2,
+      "invented": 4,
+      "p95_RMS_percent": 0.708577947543248
+    },
+    {
+      "fraction": 0.5,
+      "seed": 53,
+      "fit_curves": 1603,
+      "cases": 626,
+      "pass": 603,
+      "unavailable": 1,
+      "missed": 2,
+      "invented": 8,
+      "p95_RMS_percent": 0.5211306359281865
+    },
+    {
+      "fraction": 0.75,
+      "seed": 17,
+      "fit_curves": 2378,
+      "cases": 626,
+      "pass": 610,
+      "unavailable": 0,
+      "missed": 2,
+      "invented": 5,
+      "p95_RMS_percent": 0.521409583199882
+    },
+    {
+      "fraction": 0.75,
+      "seed": 29,
+      "fit_curves": 2312,
+      "cases": 626,
+      "pass": 608,
+      "unavailable": 0,
+      "missed": 3,
+      "invented": 5,
+      "p95_RMS_percent": 0.5222380410780351
+    },
+    {
+      "fraction": 0.75,
+      "seed": 53,
+      "fit_curves": 2291,
+      "cases": 626,
+      "pass": 606,
+      "unavailable": 2,
+      "missed": 2,
+      "invented": 7,
+      "p95_RMS_percent": 0.4996195750703567
+    },
+    {
+      "fraction": 1.0,
+      "seed": null,
+      "fit_curves": 3000,
+      "cases": 626,
+      "pass": 608,
+      "unavailable": 1,
+      "missed": 2,
+      "invented": 5,
+      "p95_RMS_percent": 0.48834108716056385
+    }
+  ],
+  "neighbor_density": {
+    "densest_quarter": {
+      "cases": 155,
+      "pass": 155,
+      "unavailable": 0,
+      "missed": 0,
+      "invented": 0,
+      "p95_RMS_percent": 0.17036937845260613
+    },
+    "sparsest_quarter": {
+      "cases": 155,
+      "pass": 142,
+      "unavailable": 0,
+      "missed": 2,
+      "invented": 3,
+      "p95_RMS_percent": 0.9419610340347537
+    }
+  }
+}

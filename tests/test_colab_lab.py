@@ -1,4 +1,5 @@
 import functools
+from contextlib import nullcontext
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
@@ -22,7 +23,9 @@ def test_geometry_is_visible_first_class_model_choice():
     assert html.count('id="geometry-semi"') == 1
     assert html.count('id="geometry-contact"') == 1
     assert html.index('class="geometry-picker"') < html.index('id="parameter-controls"') < html.index('id="effects"')
-    assert "Surface physics and compute" in html
+    assert '<summary>Surface physics</summary>' in html
+    assert '<summary>Compute settings</summary>' in html
+    assert html.index('id="fit-button"') < html.index('id="compute-settings"') < html.index('id="export-button"')
     assert 'id="donor-row"' in html and 'id="geometry-explanation"' in html
 
 
@@ -120,11 +123,12 @@ def test_colab_reports_affinity_quota_and_bounded_process_workers(monkeypatch):
     assert "PHOEBE_ENABLE_MPI=\"FALSE\"" in source
 
 
-def test_colab_source_archive_is_commit_pinned_and_notebook_matches_launcher():
+def test_shared_launcher_and_legacy_notebook_use_their_pinned_archives():
     source=(ROOT/"notebooks"/"phoebe_lab_colab.py").read_text()
     notebook=(ROOT/"notebooks"/"PHOEBE_Semi_Detached_Binary_Colab.ipynb").read_text()
     revision="269471ba2d2e29b645dfd1d8d84bbc8117aaece2"
-    assert f'SOURCE_REVISION = "{revision}"' in source
+    assert launcher.SOURCE_REVISION == "3d65810361fdb7da818b40d59c72d14377d34991"
+    assert launcher.SOURCE_ARCHIVE == f"https://github.com/paulnord/phoebe-lab-preview/archive/{launcher.SOURCE_REVISION}.zip"
     assert f'SOURCE_REVISION = \\u0022{revision}\\u0022' in notebook or f'SOURCE_REVISION = \\\"{revision}\\\"' in notebook
     assert "archive/refs/heads/semi-detached.zip" not in source
     assert "archive/refs/heads/semi-detached.zip" not in notebook
@@ -147,16 +151,22 @@ def test_colab_kernel_services_parallel_work_protocol_and_provenance():
     class FakeWorkers:
         processes=[]
         @staticmethod
-        def calculate(payloads,local,cancelled):return [local(payload) for payload in payloads]
+        def calculate(payloads,local,cancelled):
+            return [local(payload) for payload in payloads], 0, 2
         @staticmethod
         def close():pass
     kernel=launcher.NativeKernel.__new__(launcher.NativeKernel)
+    kernel.native_planck=types.SimpleNamespace(
+        capture_critical_volume_roundoff=lambda: nullcontext(types.SimpleNamespace(count=0)),
+        activation_count=lambda: 0,
+    )
     kernel.model=FakeModel();kernel.supported_workers=2;kernel.phase_workers=FakeWorkers()
     kernel.lock=threading.Lock();kernel.jobs={};kernel.jobs_lock=threading.Lock()
     updates=list(kernel.stream("parallel","compute",{"workers":2}))
     assert [update["type"] for update in updates]==["partial","result"]
     assert updates[-1]["result"]["surface_workers"]==2
     assert updates[-1]["result"]["native_python"] is True
+    assert updates[-1]["result"]["native_planck_activations"]==2
 
 
 def test_colab_overlay_injects_native_transport_and_routes_requests():
@@ -273,7 +283,7 @@ def test_shared_ui_has_explicit_colab_native_and_standalone_wasm_transports():
     assert "PHOEBE_COLAB_NATIVE" not in html
     assert "application/x-ndjson" in (ROOT / "notebooks" / "phoebe_lab_colab.py").read_text()
     assert "type==='partial'" in client and "this.pause(data.id)" in client
-    assert "green tested / amber caution / red unvalidated" in app
+    assert "green tested / yellow caution / red unvalidated" in app
     assert "!unphysicalReason() && !current" in app
     assert "requestFullscreen" in app and "document.fullscreenElement" in app
     assert "window.open(location.href" in app and "opened.opener=null" in app
