@@ -281,7 +281,7 @@ def test_shared_ui_has_explicit_colab_native_and_standalone_wasm_transports():
     assert "workers.value='1'" in mode and "workers.hidden=true" in mode
     assert "applyColabWorkerStatus" in mode and "1 native worker" in mode
     assert "usable CPU equivalent" in mode and "Native phase streaming supports" in mode
-    assert "fit search itself remains serial" in mode and "recommended_workers" in mode
+    assert "fit search itself remains serial" in mode and "workerChoices(doc,supported)" in mode
     assert "independent browser Web Workers" in html
     assert "dataset.supportedWorkers" in app and "applyColabWorkerStatus(document,data)" in app
     assert 'View / orientation <select id="orbit-view"' in html

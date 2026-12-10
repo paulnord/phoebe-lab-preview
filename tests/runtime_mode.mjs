@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from '../site/assets/runtime-mode.mjs';
+import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from '../site/assets/runtime-mode.mjs';
 
 const workerSmall={textContent:''},workerStrong={textContent:''};
 let elements;
@@ -40,10 +40,25 @@ assert.equal(workers.dataset.supportedWorkers,'1');assert.equal(workers.children
 assert.match(workerSmall.textContent,/2.5 usable CPU equivalents detected/);assert.match(workerSmall.textContent,/supports 1 worker/);
 assert.equal(elements.get('engine-environment').hidden,false);assert.match(elements.get('engine-environment').textContent,/NumPy 2.0.2/);
 assert.match(elements.get('engine-environment').title,/abcdef1234567890/);
-applyColabWorkerStatus(doc,{environment,cpu_capacity:{affinity_cpus:8,cgroup_quota_cpus:4,usable_cpu_equivalents:4},supported_workers:4,recommended_workers:4});
+applyColabWorkerStatus(doc,{environment,cpu_capacity:{affinity_cpus:8,cgroup_quota_cpus:4,usable_cpu_equivalents:4},supported_workers:4});
 assert.equal(workers.dataset.supportedWorkers,'4');assert.equal(workers.children.length,4);
 assert.equal(workers.value,'4');assert.equal(workers.hidden,false);assert.equal(workers.disabled,false);
 assert.match(workerSmall.textContent,/fit search itself remains serial/);
+workers.dataset.manualWorkers='2';
+applyColabWorkerStatus(doc,{environment,supported_workers:4});
+assert.equal(workers.value,'2');
+applyColabWorkerStatus(doc,{environment,supported_workers:1});
+assert.equal(workers.value,'1');
+applyColabWorkerStatus(doc,{environment,supported_workers:4});
+assert.equal(workers.value,'2');
+delete workers.dataset.manualWorkers;
+applyBrowserWorkerDefaults(doc,12);
+assert.equal(workers.value,'8');
+applyBrowserWorkerDefaults(doc,3);
+assert.equal(workers.value,'3');
+applyBrowserWorkerDefaults(doc,undefined);
+assert.equal(workers.value,'1');assert.equal(workers.disabled,true);
+
 
 const untouched={getElementById:()=>{throw Error('standalone DOM must remain untouched');}};
 assert.equal(applyColabRuntimeUI(untouched,null),false);

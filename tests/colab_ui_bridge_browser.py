@@ -23,11 +23,11 @@ launcher = importlib.util.module_from_spec(spec); spec.loader.exec_module(launch
 
 
 class ProbeKernel:
-    def __init__(self): self.calls=[]
+    def __init__(self): self.calls=[];self.worker_requests=[];self.cap=1
     def status(self): return {"backend":"native-python","version":"2.5.4","runtime":"probe Python","pid":123,
                               "environment":{"python":"3.12.0","phoebe":"2.5.4","numpy":"2.0.2","scipy":"1.15.3","astropy":"7.1.0","matplotlib":"3.11.2","passband":"Johnson:V","passband_sha256":"abc123","passband_bytes":14719680},
                               "cpu_capacity":{"affinity_cpus":4,"cgroup_quota_cpus":2.0,"usable_cpu_equivalents":2.0},
-                              "supported_workers":1}
+                              "supported_workers":self.cap}
     def cancel(self,job_id): self.calls.append(("cancel",job_id))
     def run(self,job_id,operation,payload):
         if operation!="surface":raise AssertionError(f"unexpected non-stream operation {operation}")
@@ -64,6 +64,7 @@ class ProbeKernel:
 
     def stream(self,job_id,operation,payload):
         self.calls.append((job_id,operation))
+        self.worker_requests.append((operation,payload.get("workers")))
         print(f"PYTHON_BRIDGE operation={operation} job={job_id}",flush=True)
         result=self.result(payload,operation=="fit")
         if operation=="fit":yield {"type":"fit_parameters","parameters":result["parameters"]}
@@ -72,7 +73,7 @@ class ProbeKernel:
 
 
 def main():
-    kernel=ProbeKernel();server=launcher.start_lab(ROOT / "site",kernel=kernel)
+    kernel=ProbeKernel();kernel.cap=4;server=launcher.start_lab(ROOT / "site",kernel=kernel)
     url=f"http://127.0.0.1:{server.server_address[1]}/"
     try:
         with sync_playwright() as pw:
@@ -90,6 +91,15 @@ def main():
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             assert any(operation=="compute" for _,operation,*_extra in kernel.calls if operation!="cancel")
             assert "Colab Python runtime" in page.locator("#engine-runtime").inner_text()
+            workers = page.locator("#surface-workers")
+            assert workers.input_value()=="4"
+            assert kernel.worker_requests[0]==("compute",4)
+            workers.evaluate("(s) => {s.value='2';s.dispatchEvent(new Event('change'));}")
+            page.get_by_role("button",name="Refined",exact=True).click()
+            page.wait_for_function("document.querySelector('#export-button').disabled")
+            expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+            assert workers.input_value()=="2" and kernel.worker_requests[-1]==("compute",2)
+
             assert page.locator("#window-button").is_disabled()
             assert "no longer provides a reliable" in page.locator("#window-button").get_attribute("title")
 

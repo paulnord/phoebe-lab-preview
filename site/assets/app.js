@@ -11,7 +11,7 @@ import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
-import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-capacity1';
+import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-default2';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
@@ -48,7 +48,8 @@ function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
 const isRadius=key=>key==='radius_primary'||key==='radius_secondary';
 const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,key==='radius_secondary' ? .33 : max]
   : [min,p.semidetached&&isRadius(key) ? .50 : max];
-applyColabRuntimeUI(document,colabNativeMode);
+if(!applyColabRuntimeUI(document,colabNativeMode))
+  applyBrowserWorkerDefaults(document,navigator.hardwareConcurrency);
 const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
 const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
   eccentricity:.268,omega:329,temperature_ratio:.935,mass_ratio:.84,
@@ -1000,7 +1001,7 @@ function setBusy(busy,fitting=false) {
   $('stop-button').hidden=!busy;
   document.querySelectorAll('.quality').forEach(button=>{button.disabled=fitting;});
   $('tidal-phases').disabled=fitting;
-  $('surface-workers').disabled=fitting||(colabNativeMode&&Number($('surface-workers').dataset.supportedWorkers||1)<=1);Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=fitting;});
+  $('surface-workers').disabled=fitting||Number($('surface-workers').dataset.supportedWorkers||1)<=1;Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=fitting;});
   $('example-choice').disabled=fitting;
   $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
@@ -1605,7 +1606,8 @@ function bindEvents() {
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',(e)=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   $('guide-button').onclick=()=>$('guide-dialog').showModal();
   $('tidal-phases').onchange=()=>{if(state.parameters.distortion || modeOf(state.parameters)!=='detached')parametersChanged();};
-  $('surface-workers').onchange=()=>{
+  $('surface-workers').onchange=(event)=>{
+    event.currentTarget.dataset.manualWorkers=event.currentTarget.value;
     if(state.current?.type==='compute' && (state.current.mode!=='detached' || state.current.tides || state.current.heating))startEngine();
   };
   $('engine-retry').onclick=startEngine;

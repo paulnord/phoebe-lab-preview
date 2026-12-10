@@ -3,13 +3,30 @@ export const NATIVE_PROJECT_ERROR='Native PHOEBE project files are intentionally
 export const canOpenAdvancedWorkspace=config=>!config;
 export const isNativeProjectJson=value=>Array.isArray(value);
 
-export function applyColabWorkerStatus(doc,info){
-  const workers=doc.getElementById('surface-workers'),workerRow=workers.closest('label');
-  const supported=Math.max(1,Math.floor(Number(info?.supported_workers)||1));
+function workerChoices(doc,supported){
+  const workers=doc.getElementById('surface-workers');
+  const chosen=Number(workers.dataset.manualWorkers);
   workers.dataset.supportedWorkers=String(supported);workers.replaceChildren();
-  for(let value=1;value<=supported;value++){const option=doc.createElement('option');option.value=option.textContent=String(value);workers.append(option);}
-  const recommended=Math.max(1,Math.min(supported,Math.floor(Number(info?.recommended_workers)||1)));
-  workers.value=String(recommended);workers.hidden=supported===1;workers.disabled=supported===1;
+  for(let value=1;value<=supported;value++){
+    const option=doc.createElement('option');
+    option.value=option.textContent=String(value);workers.append(option);
+  }
+  workers.value=String(Number.isInteger(chosen)&&chosen>=1?Math.min(chosen,supported):supported);
+  workers.disabled=supported===1;
+  return workers;
+}
+
+export function applyBrowserWorkerDefaults(doc,logicalCPUs){
+  const supported=Number.isFinite(logicalCPUs)?Math.max(1,Math.min(8,Math.floor(logicalCPUs))):1;
+  const workers=workerChoices(doc,supported);
+  workers.closest('label').querySelector('small').textContent=
+    `This browser allows ${supported} phase worker${supported===1?'':'s'} (at most 8). The fit search itself remains serial.`;
+}
+
+export function applyColabWorkerStatus(doc,info){
+  const supported=Math.max(1,Math.floor(Number(info?.supported_workers)||1));
+  const workers=workerChoices(doc,supported),workerRow=workers.closest('label');
+  workers.hidden=supported===1;
   const workerValue=doc.getElementById('surface-workers-value');workerValue.hidden=supported>1;
   workerValue.textContent=supported===1?'1 native worker':`${supported} native workers available`;
   const capacity=info?.cpu_capacity||{},usable=Number(capacity.usable_cpu_equivalents),affinity=Number(capacity.affinity_cpus),quota=capacity.cgroup_quota_cpus;
@@ -38,7 +55,7 @@ export function applyColabRuntimeUI(doc,config){
   const workers=doc.getElementById('surface-workers'),workerRow=workers.closest('label');
   workers.value='1';workers.dataset.supportedWorkers='1';workers.disabled=true;workers.hidden=true;
   workerRow.querySelector('strong').textContent='Native phase workers';
-  workerRow.querySelector('small').textContent='Detecting runtime CPU capacity; native phase streaming currently supports one worker.';
+  workerRow.querySelector('small').textContent='Detecting the native runtime’s phase worker capacity…';
   const workerValue=doc.createElement('span');workerValue.id='surface-workers-value';workerValue.className='mono';workerValue.textContent='1 native worker';workerRow.append(workerValue);
   doc.getElementById('data-file').accept='.csv,.tsv,.txt,.dat,.json';
   doc.querySelector('label[for="data-file"] span:last-of-type').textContent='CSV, TSV, TXT, or PHOEBE Lab session JSON';
