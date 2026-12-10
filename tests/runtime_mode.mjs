@@ -13,12 +13,12 @@ elements=new Map([
   ['surface-workers',workers],['data-file',{accept:'.phoebe'}],
 ]);
 const footer={textContent:'browser'};const formats={textContent:'native files'};
-const guide={textContent:'What is actually running? Browser WebAssembly.',innerHTML:''};
+const guide={innerHTML:''};
+elements.set('guide-runtime',guide);
 const doc={
   getElementById:id=>elements.get(id),
   createElement:tag=>({tag,hidden:false,textContent:'',className:'',id:'',value:''}),
   querySelector:selector=>selector==='footer span:last-child'?footer:selector.startsWith('label[')?formats:formats,
-  querySelectorAll:selector=>selector==='#guide-dialog p'?[guide]:[],
 };
 
 assert.equal(applyColabRuntimeUI(doc,{endpoint:'native'}),true);

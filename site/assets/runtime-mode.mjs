@@ -59,7 +59,7 @@ export function applyColabRuntimeUI(doc,config){
   const workerValue=doc.createElement('span');workerValue.id='surface-workers-value';workerValue.className='mono';workerValue.textContent='1 native worker';workerRow.append(workerValue);
   doc.getElementById('data-file').accept='.csv,.tsv,.txt,.dat,.json';
   doc.querySelector('label[for="data-file"] span:last-of-type').textContent='CSV, TSV, TXT, or PHOEBE Lab session JSON';
-  const runtimeGuide=[...doc.querySelectorAll('#guide-dialog p')].find(p=>p.textContent.includes('What is actually running?'));
-  if(runtimeGuide)runtimeGuide.innerHTML='<strong>What is actually running?</strong> Instant trained previews and orbit playback run in this browser. Exact light curves, bounded fits, residual statistics and native surface meshes run with PHOEBE 2.5.4 in this Colab notebook’s native Python process. Model CSV and SVG/PDF/PNG figures serialize that completed native result; no exact calculation falls back to browser WebAssembly. Changing geometry or donor supersedes in-progress work and invalidates exact statistics/curve exports; parameter JSON/table remains an explicitly unfitted snapshot until native compute finishes. The standalone page uses the reviewed WebAssembly worker.';
+  const runtimeGuide=doc.getElementById('guide-runtime');
+  if(runtimeGuide)runtimeGuide.innerHTML='<strong>Calculation engine:</strong> PHOEBE 2.5.4 runs in this Colab notebook’s native Python process. Instant Preview runs in your browser.';
   return true;
 }
