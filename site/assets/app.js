@@ -48,19 +48,6 @@ function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
   }
   return {parameters:p,snapshot};
 }
-function hotPreviewHashes(atmosphere=state.parameters.hot_atmosphere) {
-  const config=globalThis.PHOEBE_COLAB_NATIVE;
-  return atmosphere==='blackbody' ? (config?.blackbody_table_sha256 ?? config?.table_sha256)
-    : config?.table_sha256;
-}
-function renderHotTableInfo() {
-  const info=$('hot-tmap-table-info');
-  if(!info)return;
-  const staged=globalThis.PHOEBE_COLAB_NATIVE?.passbands?.['Bolometric:900-40000'];
-  info.textContent=staged
-    ? 'Official TMAP bolometric table · '+staged.timestamp+' · SHA-256 '+staged.sha256.slice(0,12)
-    : 'TMAP tables download the first time you calculate a TMAP model.';
-}
 const isRadius=key=>key==='radius_primary'||key==='radius_secondary';
 const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,hotRadiusMax[key]??max]
   : [min,p.semidetached&&isRadius(key) ? .50 : max];
@@ -331,7 +318,7 @@ function shippedApproximateView() {
   if(examplesOnly())return null;
   if(isHot(p)){
     if(unphysicalReason(p))return null;
-    const hashes=hotPreviewHashes();
+    const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
     const key=supportKey(state.dataset,p);
     const native=hotNativeHistory.get(key);
     if(atmosphereRefusalRevision===state.revision || native===false ||
@@ -928,7 +915,7 @@ async function loadActivePreview() {
   const hot=isHot(state.parameters);
   const kind=hot ? 'hot-star' : 'ordinary-binary';
   if ((hot ? hotWidePreview : ordinaryPredictor) || pendingPreviewLoads.has(kind)) return;
-  const tables=hotPreviewHashes();
+  const tables=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
   if (hot && (!colabNativeMode || !tables?.['Johnson:V'] || !tables['Bolometric:900-40000'])) return;
 
   pendingPreviewLoads.add(kind);
@@ -1093,14 +1080,6 @@ function startEngine() {
         orbitSurface={...orbitSurface,status:'error',error:cleanError(data.error)};drawOrbitViewer();
       }
       return;
-    }
-    if(data.type==='progress' && data.passbands && colabNativeMode){
-      const config=globalThis.PHOEBE_COLAB_NATIVE;
-      config.passbands=data.passbands;
-      config.table_sha256=Object.fromEntries(Object.entries(data.passbands).map(([band,entry])=>[band,entry.sha256]));
-      if(data.blackbody_table_sha256)config.blackbody_table_sha256=data.blackbody_table_sha256;
-      renderHotTableInfo();
-      loadActivePreview();
     }
     if(data.id!==state.current?.id)return;
     if(data.type==='fit_parameters') {
@@ -2046,9 +2025,13 @@ const nativeFiles=bindNativeFiles(()=>{
 });
 renderControls();bindEvents();drawPlots();
 if(colabNativeMode){
-  const info=document.createElement('p');
-  info.id='hot-tmap-table-info';info.className='muted small';
-  $('hot-extras').append(info);renderHotTableInfo();
+  const staged=globalThis.PHOEBE_COLAB_NATIVE?.passbands?.['Bolometric:900-40000'];
+  if(staged){
+    const info=document.createElement('p');
+    info.className='muted small';
+    info.textContent='Official bolometric table staged for this runtime · '+staged.timestamp+' · SHA-256 '+staged.sha256.slice(0,12);
+    $('hot-extras').append(info);
+  }
   try{
     const [atlas,surrogates]=await Promise.all(['../examples/hot-atlas.json','../examples/hot-preview-models.json'].map(async path=>{
       const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error(path+' returned '+r.status);
@@ -2056,12 +2039,11 @@ if(colabNativeMode){
     }).map((promise,i)=>i===1?promise.catch(()=>({models:[]})):promise));
     hotPreviewSpecs=surrogates.models??[];
     const group=$('hot-example-group');
-    const presets=hotPreviewSpecs.filter(m=>m.atlas_id==='g2837' && m.accepted);
-    const compatible=presets.filter(m=>['Bolometric:900-40000','Johnson:V'].every(b=>
-      hotPreviewHashes(m.mode)?.[b] && hotPreviewHashes(m.mode)[b]===m.table_sha256?.[b]));
-    g2837PreviewPreset=compatible.find(m=>m.mode==='tmap_sdO')??compatible[0]??
-      presets.find(m=>m.mode==='tmap_sdO')??presets[0]??null;
-    if(g2837PreviewPreset)group.append(new Option('PN G283.7−05.1 · V-band local model settings','hot-g2837-preview'));
+    const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
+    const valid=hotPreviewSpecs.filter(m=>m.atlas_id==='g2837' && m.accepted &&
+      ['Bolometric:900-40000','Johnson:V'].every(b=>hashes?.[b] && hashes[b]===m.table_sha256?.[b]));
+    g2837PreviewPreset=valid.find(m=>m.mode==='tmap_sdO')??valid[0]??null;
+    if(g2837PreviewPreset)group.append(new Option('PN G283.7−05.1 · V-band local preview settings','hot-g2837-preview'));
     for(const item of atlas.examples??[])group.append(new Option(item.label,item.path));
   }catch(error){console.warn('Hot-star atlas extras unavailable',error);}
 }

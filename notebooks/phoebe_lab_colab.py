@@ -8,13 +8,11 @@ The feature branch supplies the interface and geometry-specific models. Static s
 files omitted from git may be proxied from the published site for display or download
 compatibility; that asset proxy never handles scientific Compute or Fit requests.
 """
-from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 import importlib.util
-import hashlib
 import json
 import multiprocessing
 import os
@@ -36,7 +34,6 @@ _thread = None
 _download_root = None
 _kernel = None
 _ERROR_LIMIT = 900
-_lazy_tables = None
 
 
 def _bounded_native_error(error, limit=_ERROR_LIMIT):
@@ -216,136 +213,12 @@ class NativePhaseWorkers:
         return [local]+[answers[task_id] for task_id in task_ids],roundoff_count,planck_activations
 
 
-# The official compact files below were checked HDU by HDU against the full
-# training pair for CK2004/blackbody. Unknown revisions do not inherit previews.
-_COMPACT_CALIBRATION = {
-    "Bolometric:900-40000": (
-        "cd13ca245ef87cc7c09209fac2a7faf93e544084f4c1575dc486b9b48d01bd5f",
-        "f26d83cffda340f3f3daeb482c0689cb4380b19abd94ac58bfda1ab1134e906e",
-    ),
-    "Johnson:V": (
-        "230fa3a6bc0f42e5109b32f3391263c123e9567529f2170edf31d96e2caa6211",
-        "90df54d131cd770628a6d06d7ec9c2c9206bd2b41449820f0d713610bdf0f469",
-    ),
-}
-_TABLE_FILES = {"Bolometric:900-40000": "bolometric.fits", "Johnson:V": "johnson_v.fits"}
-
-
-class LazyAtmosphereTables:
-    """Manage two version-pinned PHOEBE 2.5.4 table registries in one kernel."""
-
-    def __init__(self, passbands, root, opener=None):
-        self.passbands = passbands
-        self.root = Path(root)
-        self.opener = opener or urllib.request.urlopen
-        self.registries = {}
-        self.metadata = {}
-
-    def _prepare(self, profile, cancelled):
-        from astropy.io import fits
-
-        content = "all" if profile == "tmap" else "ck2004,blackbody"
-        wanted = {"ck2004:Inorm", "ck2004:Imu", "ck2004:ld",
-                  "ck2004:ldint", "blackbody:Inorm"}
-        if profile == "tmap":
-            wanted |= {"tmap_sdO:Inorm", "tmap_sdO:Imu", "tmap_sdO:ld", "tmap_sdO:ldint"}
-        directory = self.root / profile
-        directory.mkdir(parents=True, exist_ok=True)
-        prior = {name: self.passbands._pbtable.get(name) for name in _TABLE_FILES}
-        entries, metadata = {}, {}
-        try:
-            for name, filename in _TABLE_FILES.items():
-                path = directory / filename
-                part = path.with_suffix(".part")
-                if not path.is_file():
-                    url = f"https://tables.phoebe-project.org/pbs/{name}/{content}?phoebe_version=2.5.4&gzipped=False"
-                    try:
-                        digest = hashlib.sha256()
-                        with self.opener(url, timeout=120) as source, part.open("wb") as target:
-                            while True:
-                                if cancelled is not None and cancelled.is_set():
-                                    raise RuntimeError("Cancelled.")
-                                chunk = source.read(1024 * 1024)
-                                if not chunk:
-                                    break
-                                digest.update(chunk)
-                                target.write(chunk)
-                        with fits.open(part) as hdus:
-                            last = hdus[-1].fileinfo()
-                            if last["datLoc"] + last["datSpan"] != part.stat().st_size:
-                                raise ValueError("Incomplete passband FITS file.")
-                            header = hdus[0].header
-                            if f"{header['PBSET']}:{header['PBNAME']}" != name:
-                                raise ValueError("Passband identifier does not match.")
-                        part.replace(path)
-                    finally:
-                        part.unlink(missing_ok=True)
-                else:
-                    with path.open("rb") as source:
-                        digest = hashlib.file_digest(source, "sha256")
-                # Version-pinned PHOEBE registry API. Do not install to, or
-                # change, the user's persistent PHOEBE folder.
-                self.passbands._init_passband(str(path))
-                entry = self.passbands._pbtable.get(name)
-                if not entry or Path(entry["fname"]) != path or not wanted.issubset(entry["content"]):
-                    path.unlink(missing_ok=True)
-                    raise ValueError(f"{name} is missing required {profile} table content.")
-                if profile == "ordinary" and any(key.startswith("tmap_") for key in entry["content"]):
-                    path.unlink(missing_ok=True)
-                    raise ValueError(f"{name} returned full tables instead of ordinary-only data.")
-                entries[name] = entry
-                metadata[name] = {"timestamp": str(entry["timestamp"]), "sha256": digest.hexdigest(),
-                                  "bytes": path.stat().st_size}
-        finally:
-            for name, entry in prior.items():
-                if entry is None:
-                    self.passbands._pbtable.pop(name, None)
-                else:
-                    self.passbands._pbtable[name] = entry
-        self.registries[profile] = entries
-        self.metadata[profile] = metadata
-
-    def ensure(self, profile, cancelled=None):
-        if profile in self.registries:
-            return
-        try:
-            self._prepare(profile, cancelled)
-        except Exception as error:
-            if cancelled is not None and cancelled.is_set():
-                raise RuntimeError("Cancelled.") from error
-            tables = "TMAP" if profile == "tmap" else "ordinary"
-            raise RuntimeError(f"Could not load the {tables} atmosphere tables. Retry the calculation. {error}") from error
-
-    def activate(self, profile):
-        self.passbands._pbtable.update(self.registries[profile])
-
-    def browser_metadata(self):
-        ordinary = self.metadata.get("ordinary", {})
-        blackbody_hashes = {
-            name: full for name, (compact, full) in _COMPACT_CALIBRATION.items()
-            if ordinary.get(name, {}).get("sha256") == compact
-        }
-        return {"passbands": self.metadata.get("tmap", {}),
-                "blackbody_table_sha256": blackbody_hashes}
-
-
 class NativeKernel:
     """Serialize the shared UI's heavy work through native PHOEBE in Python."""
-    def __init__(self, site, lazy_hot_passbands=False):
-        global _lazy_tables
+    def __init__(self, site):
         os.environ.update(PHOEBE_ENABLE_ONLINE_PASSBANDS="FALSE", PHOEBE_ENABLE_MPI="FALSE",
                           PHOEBE_MULTIPROC_NPROCS="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
         path = Path(site) / "engine" / "model.py"
-        self.tables = None
-        if lazy_hot_passbands:
-            from phoebe.atmospheres import passbands
-            if _lazy_tables is None:
-                _lazy_tables = LazyAtmosphereTables(passbands, tempfile.mkdtemp(prefix="phoebe-lab-tables-"))
-            self.tables = _lazy_tables
-            if "ordinary" not in self.tables.registries:
-                print("Loading ordinary PHOEBE passbands (no TMAP download)…", flush=True)
-            self.tables.ensure("ordinary")
-            self.tables.activate("ordinary")
         self.native_planck=_load_native_planck(path,"phoebe_lab_native_planck")
         spec = importlib.util.spec_from_file_location("phoebe_lab_native_model", path)
         self.model = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.model)
@@ -353,36 +226,6 @@ class NativeKernel:
         self.supported_workers=supported_native_workers(self.capacity)
         self.phase_workers=NativePhaseWorkers(path)
         self.lock = threading.Lock(); self.jobs = {}; self.jobs_lock = threading.Lock()
-        self.ordinary_environment = self.model.runtime_diagnostic() if self.tables is not None else None
-
-    def passband_metadata(self):
-        if getattr(self, "tables", None) is not None:
-            return self.tables.browser_metadata()
-        return {"passbands": json.loads(os.environ.get("PHOEBE_HOT_PASSBAND_METADATA", "{}"))}
-
-    def _needs_tmap(self, operation, payload):
-        if getattr(self, "tables", None) is None or operation != "compute":
-            return False
-        params = payload.get("parameters", {})
-        if params.get("hot_atmosphere") != "tmap_sdO":
-            return False
-        # Validate before requesting any hot files, especially observations-only examples.
-        self.model._check_native_passband(payload.get("dataset", {}), self.model.parameters(params))
-        return True
-
-    @contextmanager
-    def _active_tables(self, tmap, cancelled):
-        if not tmap:
-            yield
-            return
-        self.tables.ensure("tmap", cancelled)
-        self.tables.activate("tmap")
-        self.model.runtime_diagnostic.cache_clear()
-        try:
-            yield
-        finally:
-            self.tables.activate("ordinary")
-            self.model.runtime_diagnostic.cache_clear()
 
     def close(self):self.phase_workers.close()
 
@@ -395,7 +238,7 @@ class NativeKernel:
     def status(self):
         return {"backend":"native-python", "version":self.model.phoebe.__version__,
                 "runtime":f"{sys.executable} · Python {sys.version.split()[0]}", "pid":os.getpid(),
-                "environment":getattr(self,"ordinary_environment",None) or self.model.runtime_diagnostic(),
+                "environment":self.model.runtime_diagnostic(),
                 "cpu_capacity":self.capacity,"supported_workers":self.supported_workers,
                 "recommended_workers":self.supported_workers,
                 "worker_backend":"persistent-python-processes",
@@ -413,13 +256,7 @@ class NativeKernel:
         with self.jobs_lock:self.jobs[job_id]=cancelled
         try:
             with self.lock:
-                tmap = self._needs_tmap(operation, payload)
-                if tmap and "tmap" not in self.tables.registries:
-                    yield {"type":"progress", "stage":"Downloading TMAP atmosphere tables (first use in this runtime)…"}
-                with self._active_tables(tmap, cancelled), self.native_planck.capture_critical_volume_roundoff() as roundoff:
-                    if tmap:
-                        yield {"type":"progress", "stage":"TMAP tables ready · calculating native PHOEBE curve…",
-                               **self.passband_metadata()}
+                with self.native_planck.capture_critical_volume_roundoff() as roundoff:
                     if operation not in ("compute","fit"):raise ValueError("Unknown streamed native operation.")
                     workers=self._worker_count(payload);worker_warnings=0;worker_activations=0
                     activation_start=self.native_planck.activation_count()
@@ -442,7 +279,7 @@ class NativeKernel:
                             update["result"]["native_python"]=True
                             parameters=update["result"].get("parameters",{})
                             surface=any(parameters.get(key) for key in ("contact","semidetached","distortion","irradiation"))
-                            update["result"]["surface_workers"]=workers if surface and not parameters.get("hot_atmosphere") else 1
+                            update["result"]["surface_workers"]=workers if surface else 1
                             warning_count=roundoff.count+worker_warnings
                             activation_count=(self.native_planck.activation_count()-activation_start+
                                               worker_activations)
@@ -460,8 +297,7 @@ class NativeKernel:
         with self.jobs_lock:self.jobs[job_id]=cancelled
         try:
             with self.lock:
-                tmap = self._needs_tmap(operation, payload)
-                with self._active_tables(tmap, cancelled), self.native_planck.capture_critical_volume_roundoff() as roundoff:
+                with self.native_planck.capture_critical_volume_roundoff() as roundoff:
                     if cancelled.is_set(): raise RuntimeError("Cancelled.")
                     activation_start=self.native_planck.activation_count()
                     if operation == "surface":
@@ -574,10 +410,9 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
 
     def _serve_colab_index(self):
         text=(Path(self.directory)/"index.html").read_text()
-        metadata=getattr(self.native_kernel,"passband_metadata", lambda:{"passbands":json.loads(os.environ.get("PHOEBE_HOT_PASSBAND_METADATA","{}"))})()
-        metadata["table_sha256"]={name:pb["sha256"] for name,pb in metadata["passbands"].items()}
-        manifest=json.dumps(metadata,ensure_ascii=True).replace("<","\\u003c")
-        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,...'+manifest+'};</script>'
+        passbands=json.loads(os.environ.get("PHOEBE_HOT_PASSBAND_METADATA","{}"))
+        manifest=json.dumps(passbands,ensure_ascii=True).replace("<","\\u003c")
+        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,passbands:'+manifest+',table_sha256:Object.fromEntries(Object.entries('+manifest+').map(([name,pb])=>[name,pb.sha256]))};</script>'
         data=text.replace("</head>",config+"\n</head>").encode()
         self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8")
         self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store")
@@ -618,7 +453,7 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
         return self._proxy(True)
 
 
-def start_lab(site=None, kernel=None, *, lazy_hot_passbands=False):
+def start_lab(site=None, kernel=None):
     """Start or restart the loopback server and return it."""
     global _server, _thread, _kernel
     if _server is not None:
@@ -628,7 +463,7 @@ def start_lab(site=None, kernel=None, *, lazy_hot_passbands=False):
     site = Path(site) if site is not None else find_local_site()
     if site is None:
         site = download_feature_site()
-    if kernel is None:kernel=NativeKernel(site, lazy_hot_passbands=lazy_hot_passbands)
+    if kernel is None:kernel=NativeKernel(site)
     _kernel=kernel
     handler_class=type("BoundLabOverlayHandler",(LabOverlayHandler,),{"native_kernel":kernel})
     handler = partial(handler_class, directory=str(site.resolve()))
@@ -638,9 +473,9 @@ def start_lab(site=None, kernel=None, *, lazy_hot_passbands=False):
     return _server
 
 
-def show_lab(height=1050, site=None, *, lazy_hot_passbands=False):
+def show_lab(height=1050, site=None):
     """Display the PHOEBE Lab workbench served by this notebook kernel."""
-    server = start_lab(site, lazy_hot_passbands=True) if lazy_hot_passbands else start_lab(site)
+    server = start_lab(site)
     port = server.server_address[1]
     try:
         from google.colab import output
