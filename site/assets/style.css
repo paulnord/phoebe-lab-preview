@@ -383,3 +383,42 @@
   .topbar{height:auto;min-height:46px;flex-wrap:wrap;row-gap:5px;padding-block:5px}
   .top-actions{min-width:0;max-width:100%;flex-wrap:wrap;gap:5px}
 }
+
+/* Workbench navigation changes layout only; canvases and model controls stay mounted. */
+.workbench-tabs,.workbench-divider{display:none}
+.plot-pane-header,.results-pane-header{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--line);margin-bottom:10px;padding:7px 0}
+.plot-pane-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.results-pane-header{font-weight:650;font-size:13px;padding:11px 0}
+.plot-jump-links{display:flex;gap:3px;flex-wrap:wrap}
+:is(.plot-jump-links,.workbench-tabs) button,.workbench-stars{font-size:11px;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 8px;white-space:nowrap}
+:is(.plot-pane-header,.workbench-tabs) .workbench-stars{background:#5143a5;border-color:#5143a5;color:white;font-weight:650}
+:is(.plot-pane-header,.workbench-tabs) .workbench-stars:hover{background:#413387}
+.workbench-tabs button[aria-pressed="true"]{background:#efebff;color:#34247a;border-color:#b5a9e7;font-weight:650}
+#workbench .main-panel{display:block}
+#workbench :is(.main-panel,.fit-rail){min-width:0;min-height:0}
+#workbench .fit-rail{padding:0 12px 12px;margin:0}
+#workbench .fit-rail footer{display:block}
+#workbench .fit-rail footer span{display:block;margin-bottom:3px}
+:is(.plot-jump-links,.workbench-tabs) button:focus-visible,.workbench-stars:focus-visible,.workbench-divider:focus-visible{outline:2px solid #624dcc;outline-offset:2px}
+@media(min-width:1101px){
+  #workbench{display:grid;grid-template-columns:var(--controls-width,clamp(375px,39vw,600px)) 9px minmax(0,1fr) 197px;
+    height:calc(100dvh - var(--workbench-top,56px));min-height:0;align-items:stretch}
+  #workbench > :is(.controls-panel,.main-panel,.fit-rail){overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;min-height:0;overscroll-behavior-y:contain}
+  #workbench .main-panel{padding:0 12px 14px}
+  #workbench .fit-rail{border-left:1px solid var(--line)}
+  #workbench .plot-pane-header{padding:8px 0}
+  #workbench .controls-panel{border-right:0}
+  .workbench-divider{display:block;background:#f2eff7;border-inline:1px solid var(--line);cursor:col-resize;touch-action:none}
+  .workbench-divider:is(:hover,:focus-visible,[data-dragging]){background:#ad9cdc}
+}
+@media(max-width:1100px){
+  .workbench-tabs{display:flex;position:sticky;top:0;z-index:8;flex-wrap:wrap;gap:5px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 10px}
+  .workbench-tabs .workbench-stars{margin-inline-start:auto}
+  #workbench{display:block;min-height:0;height:auto}
+  #workbench > :is(.controls-panel,.main-panel,.fit-rail){width:100%;margin:0;overflow:visible}
+  #workbench[data-layout="tabs"]:not([data-capture])[data-view="plots"] > :is(.controls-panel,.fit-rail),
+  #workbench[data-layout="tabs"]:not([data-capture])[data-view="controls"] > :is(.main-panel,.fit-rail),
+  #workbench[data-layout="tabs"]:not([data-capture])[data-view="results"] > :is(.controls-panel,.main-panel){display:none}
+  #workbench :is(.plot-pane-header,.results-pane-header,.model-toolbar){top:var(--workbench-tabs-height,44px)}
+  .plot-pane-header .workbench-stars{display:none}
+}

@@ -1,3 +1,4 @@
+import {bindWorkbenchPanes} from './workbench-panes.mjs';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
@@ -15,7 +16,7 @@ import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,ca
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-proxy1';
-import {bindPrintReport} from './print-report.mjs?v=4';
+import {bindPrintReport} from './print-report.mjs?v=workbench-panes1';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
@@ -1981,3 +1982,5 @@ const linkedObserved=Array.from(picker.options).find(option=>option.value==='obs
 if(linked||linkedObserved)picker.value=(linked||linkedObserved).value;
 await loadExample(false);
 startEngine();
+
+bindWorkbenchPanes();

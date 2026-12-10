@@ -49,8 +49,13 @@ def main():
                 page.set_viewport_size({"width": width, "height": 780})
                 page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-                return page.locator("#light-curve").bounding_box()["width"], [
-                    group.bounding_box()["x"] for group in groups.all()]
+                if width <= 1100:
+                    page.locator('[data-workbench-view="controls"]').click()
+                    xs = [group.bounding_box()["x"] for group in groups.all()]
+                    page.locator('[data-workbench-view="plots"]').click()
+                else:
+                    xs = [group.bounding_box()["x"] for group in groups.all()]
+                return page.locator("#light-curve").bounding_box()["width"], xs
             narrow, desktop_columns = widths(1280)
             wide, _ = widths(1550)
             assert wide > narrow and len(set(desktop_columns)) == 3
@@ -154,7 +159,9 @@ def main():
                 for paper in ("Letter","A4"):
                     if paper!="Letter":
                         page.emulate_media(media="screen")
+                        page.evaluate("window.printed = null")
                         page.get_by_role("button", name="Print / Save as PDF").click()
+                        page.wait_for_function("Array.isArray(window.printed)")
                         page.emulate_media(media="print")
                         expect(page.locator("#phoebe-print-copy")).to_be_visible()
                     pdf=Path(td)/f"{paper}.pdf"
@@ -183,7 +190,9 @@ def main():
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             page.get_by_role("button", name="Print report", exact=True).click()
             expect(report).to_contain_text("Unfolded observations")
+            page.evaluate("window.printed = null")
             page.get_by_role("button", name="Print / Save as PDF").click()
+            page.wait_for_function("Array.isArray(window.printed)")
             page.emulate_media(media="print")
             expect(page.locator("#phoebe-print-copy")).to_be_visible()
             with tempfile.TemporaryDirectory() as td:

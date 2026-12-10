@@ -186,6 +186,9 @@ export function bindPrintReport({snapshot,download,toast}) {
   window.addEventListener('afterprint',clearPrint);
   dialog.addEventListener('close',clearPrint);
   button.onclick=()=>{
+    const workspace=$('workbench');
+    // A narrow-window tab must not remove its graphs or results from the report.
+    workspace?.setAttribute('data-capture','');
     try{
       const s=snapshot();
       if(!s){toast('Load observations first.');return;}
@@ -193,6 +196,7 @@ export function bindPrintReport({snapshot,download,toast}) {
       host.replaceChildren(frozen);
       dialog.showModal();
     }catch(error){toast('Could not capture the workbench: '+error.message);}
+    finally{workspace?.removeAttribute('data-capture');}
   };
   $('print-report-save').onclick=()=>{
     if(!frozen)return;

@@ -25,6 +25,7 @@ with sync_playwright() as p:
    page.screenshot(path=str(out/f'phoebe-layout-{w}.png'),full_page=True)
   print(w,h,json.dumps(sizes))
  page.locator('#guide-button').click();assert page.locator('#guide-dialog').is_visible();page.keyboard.press('Escape')
+ page.locator('[data-workbench-view=controls]').click()
  page.locator('#number-inclination').fill('75');page.locator('#number-inclination').dispatch_event('change');assert page.locator('#range-inclination').input_value()=='75'
  assert not errs,errs
  print('UI smoke PASS; no page errors')
