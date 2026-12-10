@@ -427,3 +427,9 @@
 div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .slider-fine{font:inherit;padding:.18rem .38rem;border:1px solid #d7d4df;border-radius:4px;background:#fff;color:var(--ink)}
 .slider-fine[aria-pressed="true"]{background:#efebff;border-color:#b5a9e7;color:#34247a;font-weight:650}
+
+/* A fixed linear residual scale stays legible without competing with the plot. */
+.residual-heading{flex-wrap:wrap;row-gap:4px}
+.residual-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+#residual-rescale{font-size:10px;white-space:nowrap}
+#residual-overflow{font-size:9px;color:#81441b}

@@ -104,7 +104,7 @@ export function bindPrintReport({snapshot,download,toast}) {
     const charts=element('section',null,report);charts.className='report-page--charts';
     if(!s.exact)element('p','Snapshot only; no current exact fit. See model details on page 2.',charts).className='report-warning';
     plot(charts,'light-curve','Light curve','Orbital phase '+s.phaseWindow+' · normalized flux',document.querySelectorAll('.chart-legend > span'),s.phasePlots['light-curve']);
-    plot(charts,'residual-curve','Residuals',[label('residual-scale').replace(/^·\s*/,''),label('residual-summary')].filter(x=>x&&x!=='—').join(' · '),null,s.phasePlots['residual-curve']);
+    plot(charts,'residual-curve','Residuals',[label('residual-scale').replace(/^·\s*/,''),label('residual-summary'),visible($('residual-overflow'))?label('residual-overflow'):''].filter(x=>x&&x!=='—').join(' · '),null,s.phasePlots['residual-curve']);
     plot(charts,'rv-curve','Radial velocities',[text(document.querySelector('#rv-panel .chart-toolbar .muted')),label('rv-summary').split(' · ')[0],visible($('rv-gamma-control'))?'Systemic velocity: '+$('rv-gamma').value+' km/s':''].filter(Boolean).join(' · '),document.querySelectorAll('.rv-legend > span'),s.phasePlots['rv-curve']);
     const detailsPage=element('section',null,report);detailsPage.className='report-page--details';
     element('p',(meta.name||label('dataset-name'))+' · orbit and model details',detailsPage).className='report-kicker';

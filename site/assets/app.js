@@ -16,7 +16,7 @@ import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,ca
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-proxy1';
-import {bindPrintReport} from './print-report.mjs?v=workbench-panes1';
+import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
@@ -1329,6 +1329,17 @@ function renderOrbitSummary(){
 function drawPlots() {renderOrbitSummary();updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
+let linearResidualLimit=null;
+const linearResidualFloor=.0005;
+function residualLimit(values) {
+  let extent=linearResidualFloor;
+  for(const value of values)if(Number.isFinite(value))extent=Math.max(extent,Math.abs(value));
+  return 1.2*extent;
+}
+const residualLimitLabel=limit=>Number(limit.toPrecision(3)).toString();
+function currentResidualComparison() {
+  return state.result?.revision===state.revision ? state.result.comparison : null;
+}
 function signedLogFraction(fraction){
   return Math.sign(fraction)*Math.log1p(Math.abs(fraction)/residualScale)/Math.LN10;
 }
@@ -1360,7 +1371,14 @@ function drawChart(canvas,residual,dimensions=null) {
   const signedLog=residual && plotSettings.signedLog;
   if(residual&&!dimensions){
     canvas.classList.toggle('signed-log',signedLog);
-    $('residual-scale').textContent=signedLog?'· (observed − model) / model · signed log':'· observed − model';
+    const currentResiduals=currentResidualComparison()?.residual;
+    const hasCurrent=currentResiduals?.some(Number.isFinite)??false;
+    if(linearResidualLimit===null && hasCurrent)linearResidualLimit=residualLimit(currentResiduals);
+    $('residual-rescale').hidden=signedLog;
+    $('residual-rescale').disabled=!hasCurrent;
+    $('residual-overflow').hidden=true;
+    $('residual-scale').textContent=signedLog ? '· (observed − model) / model · signed log'
+      : '· observed − model'+(linearResidualLimit===null?'':' · fixed ±'+residualLimitLabel(linearResidualLimit));
     canvas.setAttribute('aria-label',signedLog
       ? 'Fractional observed minus model residuals versus orbital phase on a signed-log scale, labeled as percentages'
       : 'Observed minus modeled flux versus orbital phase, with halos on preview residuals');
@@ -1398,9 +1416,22 @@ function drawChart(canvas,residual,dimensions=null) {
   const model=residual?[]:[...(visible?.model||[]),...(faintPreview?.model||[]),...(reference?.model||[])];
   let min,max;
   if(residual){
-    const extent=Math.max(signedLog?signedLogFraction(residualScale):.005,
-      ...ys.filter(Number.isFinite).map(Math.abs),...previewY.filter(Number.isFinite).map(Math.abs));
-    min=-1.2*extent;max=1.2*extent;
+    if(signedLog){
+      const extent=Math.max(signedLogFraction(residualScale),
+        ...ys.filter(Number.isFinite).map(Math.abs),...previewY.filter(Number.isFinite).map(Math.abs));
+      max=1.2*extent;
+    }else{
+      max=linearResidualLimit??residualLimit([...ys,...previewY]);
+      if(!dimensions && linearResidualLimit!==null){
+        const count=values=>values.filter(value=>Number.isFinite(value)&&Math.abs(value)>max).length;
+        const out=count(ys),previewOut=count(previewY);
+        const notes=[out?out+' outside scale':'',previewOut?previewOut+' preview outside scale':''].filter(Boolean);
+        const badge=$('residual-overflow');
+        badge.textContent=notes.join(' · ');
+        badge.hidden=!notes.length;
+      }
+    }
+    min=-max;
   }
   else{const all=[...ys,...model];min=all.length?Math.min(...all):.65;max=all.length?Math.max(...all):1.05;const gap=Math.max(.03,(max-min)*.15);min-=gap;max+=gap;}
   const start=phaseStart(plotSettings.shiftedPhase);
@@ -1409,7 +1440,7 @@ function drawChart(canvas,residual,dimensions=null) {
   const divisions=residual?2:4;
   const ticks=signedLog?signedResidualTicks(max,ih):Array.from({length:divisions+1},(_,i)=>{
     const value=min+(max-min)*i/divisions;
-    return {value,label:value.toFixed(residual?3:2)};
+    return {value,label:value.toFixed(residual?(max<.01?4:3):2)};
   });
   for(const {value,label} of ticks) {
     const pos=py(value);
@@ -1442,7 +1473,13 @@ function drawChart(canvas,residual,dimensions=null) {
     if(!Number.isFinite(ys[i]))continue;
     const x=phaseX(xs[i]),y=py(ys[i]);
     if(!residual&&comparison.sigma?.[i]) {ctx.strokeStyle='#bbc0d25a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,py(ys[i]-comparison.sigma[i]));ctx.lineTo(x,py(ys[i]+comparison.sigma[i]));ctx.stroke();}
-    ctx.fillStyle=residual?(visible?.prior?'#888494':'#6e5ba9c9'):'#737b969c';ctx.beginPath();ctx.arc(x,y,residual?1.7:2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=residual?(visible?.prior?'#888494':'#6e5ba9c9'):'#737b969c';
+    ctx.beginPath();
+    if(residual && !signedLog && Math.abs(ys[i])>max){
+      const edge=ys[i]>0?T:h-B, inward=ys[i]>0?5:-5;
+      ctx.moveTo(x,edge+1*Math.sign(inward));ctx.lineTo(x-3,edge+inward);ctx.lineTo(x+3,edge+inward);ctx.closePath();
+    }else ctx.arc(x,y,residual?1.7:2,0,Math.PI*2);
+    ctx.fill();
   }
   if(!residual) {
     for (const curve of [faintPreview,reference,visible]) {
@@ -1478,7 +1515,7 @@ function installDataset(dataset,parameters=null,session=null) {
   validateDataset(dataset);
   sessionRadiusSpec=sessionRadiusCalibration(session?.radiusPreview);
   predictSessionRadius=sessionRadiusSpec && makeSemiRadiusPredictor(sessionRadiusSpec);
-  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;
+  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;linearResidualLimit=null;
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
   const baselinePreset=session?.restore ? session.baseline : parameters;
@@ -1621,6 +1658,12 @@ function bindEvents() {
       drawPlots();
     });
   }
+  $('residual-rescale').onclick=()=>{
+    const residuals=currentResidualComparison()?.residual;
+    if(plotSettings.signedLog||!residuals?.some(Number.isFinite))return;
+    linearResidualLimit=residualLimit(residuals);
+    drawChart($('residual-curve'),true);
+  };
   $('rv-file').onchange=async event=>{
     const dataset=state.dataset,file=event.target.files[0];event.target.value='';
     if(!dataset || !file)return;
