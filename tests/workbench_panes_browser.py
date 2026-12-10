@@ -33,20 +33,21 @@ def main():
             results = page.locator("#workbench-results")
             mass = page.locator("#range-primary_mass")
             expect(page.locator("#dataset-name")).to_contain_text("Johnson V model proxy")
-            rv = plot.get_by_role("button", name="RV", exact=True)
+            rv = plot.locator("#rv-title")
+            expect(rv).to_be_visible()
+            expect(plot.locator("#residual-title")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert all(p.evaluate("e=>getComputedStyle(e).overflowY") == "auto"
                        for p in [controls, plot, results])
             mass.scroll_into_view_if_needed()
             original_y = mass.bounding_box()["y"]
-            rv.click()
+            rv.scroll_into_view_if_needed()
             assert plot.evaluate("e=>e.scrollTop") > 0
             assert mass.bounding_box()["y"] == original_y
             results.evaluate("e=>e.scrollTop=e.scrollHeight")
             assert results.evaluate("e=>e.scrollTop") > 0
             assert mass.bounding_box()["y"] == original_y
-            plot.get_by_role("button", name="Residuals", exact=True).click()
-            plot.get_by_role("button", name="Light curve", exact=True).click()
+            plot.evaluate("e=>e.scrollTop=0")
             divider = page.get_by_role("separator", name="Resize model controls")
             initial = controls.bounding_box()["width"]
             divider.focus()
@@ -96,7 +97,7 @@ def main():
             page.locator("#orbit-close").click()
             expect(orbit).to_be_focused()
             if os.environ.get("PHOEBE_LAYOUT_SCREENSHOTS"):
-                rv.click()
+                rv.scroll_into_view_if_needed()
                 page.screenshot(path=str(Path(os.environ["PHOEBE_LAYOUT_SCREENSHOTS"]) / "desktop.png"))
             before = list(kernel.calls)
             value = mass.input_value()
