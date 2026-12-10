@@ -1,0 +1,12 @@
+.build/
+.qa/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+site/runtime/
+site/source/
+site/engine/*.whl
+site/LICENSE.txt
+site/NOTICE.txt
+

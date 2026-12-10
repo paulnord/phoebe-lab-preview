@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore eclipsing binary stars with PHOEBE models calculated in your browser.">
+  <title>PHOEBE Lab — Explore binary stars</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23e5af5b'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%239a90ec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/style.css?v=orbit-summary1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="PHOEBE Lab home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><strong>PHOEBE<span>LAB</span></strong></a>
+    <nav aria-label="Main"><button class="nav-link active" type="button">Explore</button><button class="nav-link" id="guide-button" type="button">How it works</button></nav>
+    <div class="top-actions"><span class="engine-pill" id="engine-pill"><span class="status-dot loading"></span>Loading engine</span><button id="window-button" class="button subtle" type="button" title="Open this workbench in a new browser window; the new view starts with fresh interface state"><span aria-hidden="true">↗</span> Full window</button><button id="fullscreen-button" class="button subtle" type="button" aria-pressed="false"><span aria-hidden="true">⛶</span> Fullscreen</button><button id="print-report-button" class="button subtle" type="button" aria-haspopup="dialog">Print report</button><button id="save-button" class="button subtle" type="button"><span aria-hidden="true">↓</span> Save session</button></div>
+  </header>
+
+  <main class="workspace">
+    <aside class="controls-panel" aria-label="Model parameters">
+      <div class="model-toolbar">
+        <div class="star-guide"><button class="orbit-launch" type="button" data-open-orbit aria-haspopup="dialog" aria-label="Open animated orbit viewer"><canvas id="star-shape" role="img" aria-label="Side view of the stars"></canvas><span class="orbit-launch-label" aria-hidden="true">View orbit ↗</span></button><div class="star-captions"><span><i class="legend-dot gold"></i>Primary</span><span><i class="legend-dot lavender"></i>Secondary</span></div><small id="star-view"></small></div>
+        <div class="panel-heading"><div><span class="eyebrow">THE MODEL</span><h2>A pair of stars</h2></div><div role="group" aria-label="Model edits"><button class="text-button" id="undo-model" type="button" disabled>Undo</button> <button class="text-button" id="redo-model" type="button" disabled>Redo</button> <button class="text-button" id="reset-button" title="Restore this file’s starting model and timing" type="button">Reset</button></div></div>
+      </div>
+      <fieldset class="geometry-picker">
+        <legend>Binary geometry</legend>
+        <div class="geometry-options" role="radiogroup" aria-label="Binary geometry">
+          <label class="geometry-option"><input type="radio" name="geometry" id="geometry-detached" value="detached" checked><span><strong>Detached</strong><small>Two radii</small></span></label>
+          <label class="geometry-option"><input type="radio" name="geometry" id="geometry-semi" value="semi"><span><strong>Semi-detached</strong><small>One lobe-filling donor</small></span></label>
+          <label class="geometry-option"><input type="radio" name="geometry" id="geometry-contact" value="contact"><span><strong>Contact</strong><small>Shared envelope</small></span></label>
+        </div>
+        <label class="geometry-donor" id="donor-row" hidden><span><strong>Roche-lobe donor</strong><small>The other star keeps its radius control.</small></span><select id="donor"><option value="primary">Primary</option><option value="secondary">Secondary</option></select></label>
+        <p id="geometry-explanation">Detached: adjust both stellar radii independently.</p>
+      </fieldset>
+      <div id="parameter-controls"></div>
+      <details class="effects" id="effects"><summary>Surface physics and compute</summary><div id="hot-settings" hidden><label class="switch-row"><span><strong>Primary atmosphere</strong><small>Hot modes require native PHOEBE and detached geometry.</small></span><select id="hot-atmosphere"><option value="standard">Standard (CK2004)</option><option value="blackbody">Hot primary · blackbody</option><option value="tmap_sdO">Hot primary · TMAP sdO</option></select></label><div id="hot-extras" hidden><label>Companion heating efficiency <input id="hot-efficiency" type="number" min="0" max="1" step="0.01" value="1"></label> <label>Primary log(He/H) <input id="hot-helium" type="number" min="-1.55" max="-0.42" step="0.01" value="-0.97"></label><p class="muted small">Exact curves use native PHOEBE. Automatic fitting is off in hot mode. Johnson V previews appear automatically as you move a slider. Red marks an unvalidated guide. RV curves are center-of-mass guides; cool-star emission may trace the heated surface instead.</p><p class="muted small" id="hot-preview-note"></p></div></div><label class="switch-row"><span><strong>Tidal distortion</strong><small>Detached Roche surfaces · slower calculations</small></span><input type="checkbox" id="distortion"></label><label class="switch-row"><span><strong>Irradiation</strong><small>Heating by the companion</small></span><input type="checkbox" id="irradiation"></label><label class="switch-row"><span><strong>Native curve phases</strong><small>Exact samples with tides, a lobe-filling donor, or contact envelope.</small></span><select id="tidal-phases"><option selected>129</option><option>513</option></select></label><label class="switch-row"><span><strong>Parallel phase workers</strong><small>Standalone uses independent browser Web Workers; Colab reports its native Python process capacity.</small></span><select id="surface-workers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label></details>
+      <div class="controls-footnote">Fast previews are geometry-specific and display-only. Native PHOEBE supplies fitting, statistics, residuals, and exports.</div>
+    </aside>
+
+    <section class="main-panel" aria-label="Light curve and observations">
+      <div class="intro-row"><div><span class="eyebrow">BINARY STAR EXPLORER</span><h1>See the stars in the light.</h1><p>Adjust the model to meet the observations.</p></div><div class="file-actions"><button type="button" class="button subtle" id="native-button">Advanced PHOEBE</button><button class="button primary" id="import-button" type="button"><span aria-hidden="true">↑</span> Load data</button></div></div>
+      <div class="dataset-strip"><span class="dataset-icon" aria-hidden="true">▤</span><div><strong id="dataset-name">Example binary</strong><span id="dataset-description">Synthetic observations · loading…</span></div><div class="example-picker"><label for="example-choice">Examples</label><select id="example-choice"><optgroup label="Detached"><option value="example.json">Original binary</option><option value="examples/near-roche.json">Near Roche-lobe filling</option><option value="examples/grazing.json">Grazing eclipses</option><option value="examples/deep-primary.json">Deep primary eclipse</option><option value="examples/eccentric.json">Eccentric eclipse pair</option><option value="examples/non-eclipsing.json">Non-eclipsing · heating off (30°)</option><option value="examples/kepler-4544587.json">Kepler · KIC 4544587 (with RVs)</option><option value="examples/kepler-4544587-time.json">Kepler · KIC 4544587 (unfolded, with RVs)</option><option value="kepler-tuned">Kepler · KIC 4544587 (tuned, tides + irradiation, with RVs)</option></optgroup><optgroup label="Published Johnson V"><option value="observed-sz-her">Semi-detached · SZ Her (secondary donor)</option><option value="observed-v1128-tau">Contact · V1128 Tau</option><option value="examples/observed-v2612-oph.json">Contact · V2612 Oph (with RVs)</option></optgroup><optgroup id="hot-example-group" label="Hot compact stars · Native Colab" hidden><option value="examples/observed-g2837.json">PN G283.7−05.1 · V + RVs (published start)</option></optgroup><optgroup label="TESS"><option value="examples/observed-v693-cas-tess.json">Contact · V693 Cas (TESS)</option></optgroup></select><button id="example-button" type="button" class="text-button">Load</button></div></div>
+
+      <section class="chart-card" id="time-panel" aria-labelledby="time-title" hidden>
+        <div class="chart-toolbar"><div><h2 id="time-title">Unfolded observations</h2><span id="time-origin" class="muted small"></span></div></div>
+        <canvas id="time-curve" aria-label="Observed brightness in chronological order" role="img"></canvas>
+      </section>
+      <section class="chart-card" aria-labelledby="curve-title">
+        <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
+        <details id="plot-settings"><summary>Plot settings</summary><div>
+          <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
+          <small>Before your first fit, the dashed line shows your last completed model.</small>
+          <label><input type="checkbox" id="show-shiftedPhase" checked> Phase zero at 25% (−0.25 to +0.75)</label>
+          <label><input type="checkbox" id="show-signedLog"> Show brightness difference as % of model (signed-log scale)</label>
+          <small>Percent difference relative to the model. The signed-log scale is 0.01%.</small>
+        </div></details>
+        <aside class="geometry-caution" id="geometry-caution" aria-labelledby="geometry-caution-title" hidden>
+          <span class="geometry-caution-icon" aria-hidden="true">!</span>
+          <div><strong id="geometry-caution-title"></strong><p id="geometry-caution-detail"></p><p id="geometry-caution-action"></p></div>
+        </aside>
+        <div class="plot-wrap"><canvas id="light-curve" aria-label="Observed normalized flux and PHOEBE model versus orbital phase" role="img"></canvas><div id="plot-tooltip" class="plot-tooltip" hidden></div><div class="plot-placeholder" id="plot-placeholder"><span class="orbit-loader" aria-hidden="true"></span><strong>Preparing a real PHOEBE model</strong></div></div>
+        <p id="preview-agreement" class="small muted" hidden></p>
+        <div class="residual-heading"><span>Residuals <span class="muted" id="residual-scale">· observed − model</span></span><span id="residual-summary" class="mono muted">—</span></div>
+        <canvas id="residual-curve" aria-label="Observed minus modeled flux versus orbital phase, with halos on preview residuals" role="img"></canvas>
+        <div class="plot-axis-label">Orbital phase</div>
+        <div class="computation-strip"><div class="model-status" id="model-status"><span id="model-indicator" class="solve-orbit"><button type="button" class="solve-orbit-launch" data-open-orbit aria-haspopup="dialog" aria-label="Open animated orbit viewer"><canvas id="solve-sky" width="60" height="36" aria-hidden="true"></canvas></button></span><span id="model-status-text" role="status" aria-live="polite">Starting the browser engine…</span></div><div class="quality-controls" role="group" aria-label="Model resolution"><button class="quality active" data-quality="preview" aria-pressed="true" type="button">Preview</button><button class="quality" data-quality="refined" aria-pressed="false" type="button">Refined</button></div></div>
+      </section>
+
+      <section class="chart-card" id="rv-panel" aria-labelledby="rv-title">
+        <div class="chart-toolbar"><div><h2 id="rv-title">Radial velocities</h2><span class="muted small">km/s · positive velocities recede · <span id="rv-mass-scale">model primary mass 1.2 M☉</span></span></div>
+          <button type="button" class="text-button" id="rv-rescale">Rescale velocity axis</button></div>
+        <div class="rv-legend"><span id="rv-primary"></span><span id="rv-secondary"></span></div>
+        <canvas id="rv-curve" role="img" aria-label="Primary and secondary velocity curves with available measurements and uncertainty bars versus orbital phase"></canvas>
+        <div class="plot-axis-label">Orbital phase</div>
+        <div class="rv-observations"><p class="small"><span id="rv-summary"></span> <a id="rv-source" href="https://doi.org/10.1093/mnras/stt886" target="_blank" rel="noreferrer" hidden>Paper</a></p>
+        <label id="rv-gamma-control" class="small" hidden>Systemic velocity γ (km/s) <input id="rv-gamma" type="number" step="any" value="0" style="width:6em"></label>
+        <details class="small"><summary>Import radial velocities</summary>
+          <p>Use a CSV header such as <code>phase,rv1,rv2,err1,err2</code>. Either star and both uncertainty columns are optional. Use <code>time</code> for dates in <span id="rv-clock"></span>. Velocities and uncertainties are in km/s. The fit uses photometry.</p>
+          <label>Velocity file <input id="rv-file" type="file" accept=".csv,.tsv,.txt,.dat"></label>
+          <p id="rv-error" class="form-error" role="alert"></p>
+        </details></div>
+      </section>
+
+
+      <aside class="fit-rail" aria-label="Fitting and engine status">
+      <div class="fit-summary"><section class="fit-card"><div><span class="eyebrow">COMPARE & ADJUST</span><h2>Start by eye. Then refine.</h2><p>Choose which sliders PHOEBE can adjust together.</p></div><div class="fit-actions"><button class="button primary-light" id="fit-button" type="button" disabled>Fit selected parameters <span aria-hidden="true">↗</span></button><button class="button subtle" id="export-button" type="button" disabled>Model CSV</button><button class="button subtle" id="figure-export-button" type="button" disabled>Export figure</button><button class="button subtle" id="parameter-export-button" type="button" disabled>Parameters JSON</button><button class="text-button" id="parameter-summary-button" type="button" disabled>View parameters</button><button class="text-button danger" id="stop-button" type="button" hidden>Stop calculation</button></div></section><section class="stats-card" aria-label="Model fit statistics"><div><span>Residual RMS</span><strong id="rms-stat" class="mono">—</strong><small>Normalized flux</small></div><div><span>Reduced χ²</span><strong id="chi-stat" class="mono">—</strong><small id="chi-note">Uses measurement errors</small></div></section></div>
+      <section id="orbit-summary" class="orbit-summary-card" aria-labelledby="orbit-summary-title" hidden><h2 id="orbit-summary-title">Orbit &amp; stars</h2><dl id="orbit-summary-values"></dl><p id="orbit-summary-note"></p></section>
+  <div class="engine-banner" id="engine-banner" role="status"><span class="orbit-loader small-loader" aria-hidden="true"></span><div><strong id="engine-title">Loading the scientific engine</strong><span id="engine-detail">The first visit downloads Python and scientific libraries. Later visits use your browser cache.</span></div><button id="engine-retry" class="button subtle" type="button" hidden>Retry</button></div>
+      </aside>
+      <footer><span id="engine-runtime">Calculated locally with <a href="https://phoebe-project.org/" target="_blank" rel="noreferrer">PHOEBE 2.5.4</a> · WebAssembly</span><span id="engine-environment" hidden></span><span>Your uploaded observations stay in this browser.</span></footer>
+    </section>
+  </main>
+
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="import-dialog"><form id="import-form"><div class="dialog-heading"><div><span class="eyebrow">OBSERVATIONS</span><h2>Bring your own light curve</h2></div><button type="button" class="close-dialog" aria-label="Close import dialog">×</button></div><p class="muted">Load a CSV or whitespace-separated text file, or restore a saved lab session.</p><label class="file-drop" for="data-file"><span class="upload-symbol">↑</span><strong>Choose a data file</strong><span>CSV, TSV, TXT, lab session JSON, or a native PHOEBE file</span><input id="data-file" type="file" accept=".csv,.tsv,.txt,.dat,.json,.phoebe,.bundle,.out,.model,.ps"></label><div id="import-options" hidden><div class="import-columns"><label>Horizontal values<select id="x-column"></select></label><label>Brightness<select id="y-column"></select></label><label>Uncertainty<select id="sigma-column"></select></label></div><div class="import-columns two"><label>Horizontal coordinate<select id="x-kind"><option value="phase">Orbital phase</option><option value="time">Time in days</option></select></label><label>Brightness format<select id="y-kind"><option value="flux">Flux</option><option value="magnitude">Magnitude</option></select></label></div><div class="import-columns two timing-options" id="timing-options" hidden><label>Period (days)<input id="import-period" type="number" min="0.01" step="any" value="1.8"></label><label>Epoch / time of primary eclipse<input id="import-epoch" type="number" step="any" value="0"></label></div><p class="small muted">Use one consistent time system. This app does not convert UTC, HJD, or BJD into one another. Magnitudes and their uncertainties are converted to relative flux.</p><div id="data-preview" class="data-preview"></div></div><p class="form-error" id="import-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button subtle close-dialog">Cancel</button><button id="load-file-button" class="button primary" type="submit" disabled>Load observations</button></div></form></dialog>
+
+  <dialog id="native-dialog" aria-labelledby="native-heading">
+    <div class="dialog-heading"><h2 id="native-heading">Advanced PHOEBE</h2><button type="button" class="close-dialog" aria-label="Close PHOEBE files">×</button></div>
+    <p>Open a PHOEBE 2.x bundle or a saved model, or create a bundle from the current lab settings and observations.</p>
+    <div class="native-actions"><button class="button primary" id="native-open">Open file…</button><button class="button subtle" id="native-lab">Create from lab</button></div>
+    <div class="native-fields"><label>New binary<select id="native-template"><option>Detached</option><option>Contact</option><option>Semi-detached primary</option><option>Semi-detached secondary</option></select></label><button class="button subtle" id="native-new">Create bundle</button></div>
+    <input type="file" hidden id="native-file" accept=".phoebe,.bundle,.model,.out,.ps,.json">
+    <p id="native-status" class="muted" role="status">Files are processed in this browser.</p>
+    <button id="native-cancel" class="button subtle" hidden>Stop calculation</button>
+    <div id="native-document" hidden>
+      <strong id="native-title"></strong><p id="native-summary" class="small muted"></p>
+      <figure id="native-shape-view" hidden><canvas id="native-shape" role="img" aria-label="Side-on silhouette of the PHOEBE contact envelope"></canvas><figcaption>Contact envelope · side view · primary on the left</figcaption></figure>
+      <section id="advanced-panel" hidden>
+        <h3>Bundle parameters</h3>
+        <div class="native-fields"><label>Context<select id="adv-context"></select></label><label>Find a parameter<input type="search" id="adv-search" placeholder="e.g. teff or primary"></label></div>
+        <label for="adv-parameters" id="adv-count">Parameters</label><select size="5" id="adv-parameters"></select>
+        <div id="adv-detail" hidden><label id="adv-label" for="adv-value"></label><div id="adv-input"></div><small id="adv-help"></small>
+        <div class="native-actions"><button class="button subtle" id="adv-apply">Apply value</button><select aria-label="New constraint target" id="adv-target" hidden></select><button class="button subtle" id="adv-flip" hidden>Flip constraint</button></div>
+        <details id="adv-priors" hidden><summary>Add a distribution</summary><div class="native-fields">
+        <label>Distribution set<input id="adv-prior-label" value="priors01"></label><label>Family<select id="adv-family"><option>Uniform</option><option>Gaussian</option></select></label>
+        <label>Lower bound or mean<input id="adv-prior-a" type="number" step="any"></label><label>Upper bound or standard deviation<input id="adv-prior-b" type="number" step="any"></label></div>
+        <button class="button subtle" id="adv-prior-add">Add distribution</button></details></div>
+        <details><summary>Datasets, physics and solvers</summary>
+        <div class="native-fields"><label>Add to bundle<select id="adv-category"></select></label><label>Type<select id="adv-kind"></select></label><label id="adv-star-label">Star<select id="adv-star"></select></label><label id="adv-rv-label">Dataset<select id="adv-rv"></select></label></div>
+        <button class="button subtle" id="adv-add">Add to bundle</button>
+        <div class="native-fields"><label>Solver<select id="adv-solver"></select></label><button class="button subtle" id="adv-solve">Run solver</button></div>
+        <div class="native-fields"><label>Solution<select id="adv-solution"></select></label><button class="button subtle" id="adv-adopt">Adopt solution</button></div>
+        <button class="button subtle" id="adv-checks">Check bundle</button><pre id="adv-report"></pre>
+        <p class="small muted">Calculations use the native PHOEBE backend and the installed Johnson V passband. External executable backends, remote jobs, celerite2 and the EBAI KNN tables require a desktop installation.</p>
+        </details>
+      </section>
+      <fieldset id="native-controls"><legend>Calculate from bundle</legend>
+        <div class="native-fields"><label>Compute settings<select id="native-compute"></select></label><label>Orbit<select id="native-orbit"></select></label></div>
+        <div id="native-orbit-fields" class="native-fields"></div>
+        <button class="button subtle" id="native-run">Calculate new exact model</button>
+        <p class="small muted">Orbital edits apply when the calculation succeeds. Existing models keep their original values.</p>
+      </fieldset>
+      <div class="native-fields" id="native-model-row"><label>Saved model<select id="native-model"></select></label><label>Series<select id="native-series"></select></label></div>
+      <canvas id="native-plot" aria-label="Native model versus time in days" role="img" hidden></canvas>
+      <p class="small muted" id="native-units"></p>
+      <div class="native-actions"><button class="button primary" id="native-save-bundle">Save bundle</button><button class="button subtle" id="native-save-model">Save model</button><button class="text-button" id="native-attach">Attach model…</button></div>
+    </div>
+  </dialog>
+  <dialog id="orbit-dialog" aria-labelledby="orbit-title">
+    <div class="dialog-heading"><h2 id="orbit-title">Binary orbit</h2><button id="orbit-close" type="button" class="close-dialog" aria-label="Close orbit viewer">×</button></div>
+    <div class="orbit-controls">
+      <label>View / orientation <select id="orbit-view"><option value="earth">From Earth</option><option value="above">Above orbit</option><option value="free">Free orbit camera</option></select></label>
+      <label>Surface detail <select id="orbit-detail"><option value="preview">Preview</option><option value="high" selected>High detail</option></select></label>
+      <button id="orbit-play" class="button primary" type="button">Play</button>
+      <label>Playback <select id="orbit-speed"><option value="16">16 sec/orbit</option><option value="8" selected>8 sec/orbit</option><option value="4">4 sec/orbit</option><option value="2">2 sec/orbit</option></select></label>
+      <div class="orbit-zoom"><label for="orbit-zoom">Zoom</label><input id="orbit-zoom" type="range" min=".6" max="1.8" step=".05" value="1" aria-valuetext="100%"><output id="orbit-zoom-readout" for="orbit-zoom">100%</output><button id="orbit-zoom-reset" class="text-button" type="button" aria-label="Reset zoom to 100%">Reset 100%</button></div>
+      <div id="orbit-camera" class="orbit-camera" hidden><label>Azimuth <input id="orbit-azimuth" type="range" min="-180" max="180" step="1" value="90"></label><label>Elevation <input id="orbit-elevation" type="range" min="-85" max="90" step="1" value="30"></label><output id="orbit-camera-readout">Azimuth 90° · elevation 30°</output></div>
+    </div>
+    <figure class="orbit-figure">
+      <canvas id="orbit-sky" role="img" tabindex="0" aria-label="Barycentric paths and animated stellar surfaces in the selected projection. Drag to rotate the display camera."></canvas>
+      <figcaption><span><i class="legend-dot gold"></i>Primary</span><span><i class="legend-dot lavender"></i>Secondary</span><span>■ Center of mass</span></figcaption>
+    </figure>
+    <p id="orbit-inclination" class="small muted"></p>
+    <p id="orbit-shape-note" class="small muted"></p>
+    <div class="orbit-scrub"><label for="orbit-phase">Orbital phase</label><span id="orbit-time" class="mono"></span><input id="orbit-phase" type="range" min="0" max="1" step=".001" value="0"></div>
+    <section class="orbit-curve" aria-labelledby="orbit-curve-title">
+      <h3 id="orbit-curve-title">Model light curve</h3>
+      <p id="orbit-curve-status" class="small muted"></p>
+      <canvas id="orbit-curve" role="img" aria-label="Normalized model flux versus folded phase; dot marks the current orbit phase" hidden></canvas>
+    </section>
+  </dialog>
+
+  <dialog id="fit-dialog"><form id="fit-form"><div class="dialog-heading"><div><span class="eyebrow">LOCAL FIT</span><h2>Choose what can move</h2></div><button type="button" class="close-dialog" aria-label="Close fitting dialog">×</button></div><p id="fit-scope">Choose model parameters and a phase budget for each trial. Every observation contributes to the fit. The authoritative final curve, residuals and CSV are recomputed natively at 513 phases.</p><label for="fit-phases">Model phases per fit trial</label> <select id="fit-phases"><option value="65">65 · fastest</option><option value="129" selected>129 · standard</option><option value="513">513 · full resolution</option></select><div class="fit-options"><label><input type="checkbox" name="fit" value="inclination" checked><span><strong>Inclination</strong><small>Eclipse geometry</small></span></label><label data-detached-fit><input type="checkbox" name="fit" value="radius_primary"><span><strong>Primary radius / separation</strong><small>Eclipse width and shape</small></span></label><label data-detached-fit><input type="checkbox" name="fit" value="radius_secondary"><span><strong>Secondary radius / separation</strong><small>Eclipse width and depth</small></span></label><label data-contact-fit hidden><input type="checkbox" name="fit" value="fillout_factor"><span><strong>Fill-out factor</strong><small>Shared Roche-envelope potential</small></span></label><label><input type="checkbox" name="fit" value="temperature_ratio" checked><span><strong>Temperature ratio</strong><small>Relative eclipse depths</small></span></label><label data-detached-fit><input type="checkbox" name="fit" value="eccentricity"><span><strong>Eccentricity</strong><small>Eclipse spacing and duration</small></span></label><label data-detached-fit><input type="checkbox" name="fit" value="omega"><span><strong>Periastron angle</strong><small>Requires an eccentric orbit</small></span></label><label><input type="checkbox" name="fit" value="mass_ratio"><span><strong>Mass ratio</strong><small>Often weakly constrained by photometry</small></span></label><label data-detached-fit><input type="checkbox" name="fit" value="period"><span><strong>Orbital period</strong><small>Refolds timestamped observations at each trial</small></span></label></div><p class="small muted">This is a short local optimization using native PHOEBE models. It does not estimate uncertainties or guarantee a unique solution. In particular, a low-residual partial-eclipse contact fit does not uniquely determine mass ratio.</p><p id="fit-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button subtle close-dialog">Cancel</button><button type="button" class="button subtle" id="fit-inclination-only">Fit inclination only</button><button type="submit" class="button primary">Run local fit</button></div></form></dialog>
+
+  <dialog id="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-heading"><div><span class="eyebrow">PUBLICATION FIGURE</span><h2 id="figure-dialog-title">Export graph</h2></div><button type="button" class="close-dialog" aria-label="Close figure export">×</button></div><p class="muted">Exports use only the current completed exact PHOEBE result.</p><div class="figure-options"><fieldset><legend>Display</legend><label><input id="figure-observations" type="checkbox" checked> Observations</label><label><input id="figure-model" type="checkbox" checked> Exact curve</label><label><input id="figure-residuals" type="checkbox" checked> Residuals</label><label><input id="figure-legend" type="checkbox" checked> Legend</label></fieldset><label>Figure size<select id="figure-size"><option value="720x540">Compact · 720 × 540</option><option value="960x720" selected>Standard · 960 × 720</option><option value="1200x900">Publication · 1200 × 900</option></select></label><label>PNG resolution<select id="figure-png-scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label></div><p id="figure-error" class="form-error" role="alert"></p><div class="dialog-actions figure-export-buttons"><button type="button" class="button subtle" id="download-figure-svg">Download SVG</button><button type="button" class="button subtle" id="download-figure-png">Download PNG</button><button type="button" class="button primary" id="download-figure-pdf">Download PDF</button></div></dialog>
+
+  <dialog id="parameter-dialog" aria-labelledby="parameter-dialog-title"><div class="dialog-heading"><div><span class="eyebrow">MODEL RECORD</span><h2 id="parameter-dialog-title">Parameters</h2></div><button type="button" class="close-dialog" aria-label="Close parameter summary">×</button></div><p id="parameter-authority" class="muted"></p><div class="parameter-table-wrap"><table class="parameter-table"><thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Role</th></tr></thead><tbody id="parameter-table-body"></tbody></table></div><p class="small muted">No parameter uncertainties are inferred. Save Session preserves editable UI state; this record documents the current snapshot or completed native result.</p><div id="parameter-copy-fallback" class="copy-fallback" hidden><label for="parameter-copy-text">Clipboard access was unavailable. Select and copy this text manually:</label><textarea id="parameter-copy-text" rows="8" readonly></textarea></div><div class="dialog-actions"><button type="button" class="button subtle" id="copy-parameters-excel">Copy for Excel</button><button type="button" class="button subtle" id="copy-parameters">Copy JSON</button><button type="button" class="button primary" id="download-parameters-dialog">Download JSON</button></div></dialog>
+
+  <dialog id="guide-dialog"><div class="dialog-heading"><div><span class="eyebrow">A QUICK START</span><h2>Read an eclipse</h2></div><button type="button" class="close-dialog" aria-label="Close guide">×</button></div><div class="guide-content"><p>As one star passes in front of the other, the total light drops. The two eclipses encode the stars’ relative sizes, temperatures, and orbital geometry.</p><ol><li><strong>Change inclination.</strong> Near 90°, the orbit is edge-on. Lowering it can make the eclipses shallower or remove them.</li><li><strong>Choose the geometry.</strong> Detached uses two fractional radii; semi-detached constrains the selected donor to its Roche lobe; contact uses one shared-envelope fill-out factor.</li><li><strong>Change the temperature ratio.</strong> Watch the relative depths of the primary and secondary eclipses.</li><li><strong>Look at light and velocity together.</strong> Residual structure and RV curves constrain different combinations of parameters.</li></ol><p><strong>What is actually running?</strong> PHOEBE’s Python and compiled numerical code run in a WebAssembly worker on your device. Spherical detached models refine to 513 phases. Surface calculations start at five phases and stop at 129 by default; choose 513 for the final-quality curve. Detached Preview uses 400 triangles per star, semi-detached/contact Preview use 800, and Refined uses 1,500. Instant geometry-specific curves are trained display surrogates and never supply fit statistics or CSV export. Changing geometry or donor invalidates prior exact results; native PHOEBE recomputes authoritative residuals and exports. There is no model-computation server.</p><p class="small muted">Detached, circular semi-detached, and circular contact binaries are in scope in Johnson V. Preview support is limited to each displayed training domain. Photometry alone cannot reliably determine every parameter—especially q in partial eclipses. RVs and other constraints remain important.</p><p class="small muted">Initial primary mass: 1.2 solar masses. Initial primary temperature: 6,300 K. Edit the stellar scale for real systems. If no reliable instant preview is available, release the control for exact PHOEBE. The orbit viewer animates cached native PHOEBE phase-zero meshes: two tidal surfaces for semi-detached systems and one connected common envelope with its neck visible for contact.</p><p><a href="./source/phoebe-2.5.4.tar.gz">PHOEBE source</a> · <a href="./source/ndpolator-1.3.1.tar.gz">ndpolator source</a> · <a href="./NOTICE.txt">Build and license notes</a> · <a href="https://github.com/paulnord/phoebe-lab-preview" target="_blank" rel="noreferrer">App source</a></p><p><a href="https://phoebe-project.org/" target="_blank" rel="noreferrer">PHOEBE project ↗</a></p></div></dialog>
+  <dialog id="print-report-dialog" aria-labelledby="print-report-title" style="width:min(880px,94vw)">
+    <div class="dialog-heading"><h2 id="print-report-title">Print report</h2><button type="button" class="close-dialog" aria-label="Close print report">×</button></div>
+    <p class="muted">This is a snapshot, not a new calculation. If Colab blocks printing, download the report and open it in your browser to print or save as PDF.</p>
+    <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
+    <div id="print-report-content"></div>
+  </dialog>
+  <script type="module" src="./assets/app.js?v=outside-plot-settings1"></script>
+</body>
+</html>
