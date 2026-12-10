@@ -238,6 +238,27 @@ function drawCurve(canvas, curve, phase) {
   }
 }
 
+// Paint two static views without opening the viewer or requesting a fresh mesh.
+export function snapshotOrbitViews(parameters, mesh=null) {
+  const constrained=parameters.contact||parameters.semidetached;
+  const p=constrained&&!mesh?{...parameters,radius_primary:.014,radius_secondary:.014}:parameters;
+  const detachedSurface=constrained?null:tidalSurfaceModel(p,'preview');
+  const canvas=document.createElement('canvas');
+  canvas.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:300px;visibility:hidden;pointer-events:none';
+  canvas.setAttribute('aria-hidden','true');
+  document.body.append(canvas);
+  try {
+    const phase=.25;
+    const shape=mesh?'Cached native PHOEBE surface':constrained?'Stellar centers only; no current native surface was cached':detachedSurface?'Detached Roche shape preview':'Round-disk geometry preview';
+    return ['earth','above'].map(mode=>{
+      const paint=mesh?nativeOrbitPainter(p,mode,mesh):orbitPainter(p,mode,detachedSurface);
+      paint(canvas,phase);
+      return {title:mode==='earth'?'Earth view':'View from above', image:canvas.toDataURL('image/png'),
+              caption:shape+' · phase '+phase.toFixed(2)};
+    });
+  } finally {canvas.remove();}
+}
+
 export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{}) {
   const id=name=>document.getElementById('orbit-'+name);
   const dialog=id('dialog'), speed=id('speed'),scrub=id('phase'),play=id('play'),view=id('view'),detail=id('detail');

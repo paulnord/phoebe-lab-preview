@@ -3,7 +3,7 @@ import {contactTemperaturePreview} from '../experiment/contact-temperature-previ
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
-import {bindOrbitViewer,surfaceGeometryKey} from './orbit-viewer.mjs?v=frame-zoom1';
+import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=print-report1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
 import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=absolute-scale1';
@@ -14,6 +14,7 @@ import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNa
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
+import {bindPrintReport} from './print-report.mjs?v=1';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 import {hotPreview} from './hot-local-preview.mjs';
@@ -1587,6 +1588,26 @@ function bindEvents() {
     const quoted='"'+String(runtime).replaceAll('"','""')+'"';
     download('phoebe-model.csv','phase,normalized_flux,engine_runtime\n'+state.result.phases.map((x,i)=>`${x},${state.result.model[i]},${quoted}`).join('\n')+'\n','text/csv');
   };
+  bindPrintReport({download,toast,snapshot:()=>{
+    if(!state.dataset)return null;
+    const exact=!!currentExact(),record=parameterRecord();
+    const notes=[];
+    if(dragView)notes.push('Displayed overlay: '+previewLabel()+'. Not a completed calculation for the displayed settings.');
+    if(!$('previous-curve-key').hidden)notes.push('The dashed previous curve is a comparison, not a new calculation for the current settings.');
+    if(!exact){
+      const partial=exactPartial?.revision===state.revision;
+      if(partial)notes.push('The native PHOEBE curve is partial; only '+exactPartial.phases.length+' phases have arrived.');
+      else if(!dragView)notes.push('Display status: '+currentCurveLabel);
+    }
+    const rows=parameterTable(record);
+    const band=rows.find(row=>row.parameter==='passband');
+    if(examplesOnly()){band.value='Not modeled';band.role='Observations only';}
+    const mesh=orbitSurface.geometryKey===surfaceGeometryKey(state.parameters)?orbitSurface.mesh:null;
+    const views=unphysicalReason()?[]:snapshotOrbitViews(state.parameters,mesh);
+    return {exact,record,rows,notes,views,
+      atmosphere:$('hot-atmosphere').selectedOptions[0]?.textContent||'Standard (CK2004)',
+      runtime:colabNativeMode?'Colab native Python':'Browser WebAssembly'};
+  }});
   $('figure-export-button').onclick=showFigureExport;
   $('download-figure-svg').onclick=()=>{try{const request=figureRequest();download('phoebe-light-curve.svg',scientificFigureSvg(request),'image/svg+xml');$('figure-error').textContent='';}catch(error){$('figure-error').textContent=error.message;}};
   $('download-figure-pdf').onclick=()=>{try{const request=figureRequest();download('phoebe-light-curve.pdf',scientificFigurePdf(request),'application/pdf');$('figure-error').textContent='';}catch(error){$('figure-error').textContent=error.message;}};

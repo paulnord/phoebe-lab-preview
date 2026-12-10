@@ -1,0 +1,93 @@
+"""Exercise the printable snapshot through the Colab native HTTP bridge."""
+import os
+from pathlib import Path
+import tempfile
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
+
+
+class PausedProbe(ProbeKernel):
+    hold = threading.Event()
+    hold.set()
+
+    def stream(self, *args):
+        self.hold.wait(20)
+        yield from super().stream(*args)
+
+
+def main():
+    kernel = PausedProbe()
+    server = launcher.start_lab(ROOT / "site", kernel=kernel)
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    try:
+        with sync_playwright() as pw:
+            args = {"args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+            if os.environ.get("PHOEBE_CHROMIUM"):
+                args["executable_path"] = os.environ["PHOEBE_CHROMIUM"]
+            browser = pw.chromium.launch(**args)
+            page = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.add_init_script("""window.print = () => {
+                const copy = document.querySelector('#phoebe-print-copy');
+                window.printed = [!!copy, copy?.querySelectorAll('img').length,
+                    document.body.classList.contains('phoebe-printing')];
+            };""")
+            page.goto(url)
+            expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+            calls = list(kernel.calls)
+            page.get_by_role("button", name="Print report", exact=True).click()
+            report = page.locator("#print-report-content")
+            expect(report).to_contain_text("Current completed native PHOEBE result")
+            expect(report).to_contain_text("Residual RMS: 0.0000")
+            expect(report).to_contain_text("Radial velocities")
+            expect(report).to_contain_text("Current model settings")
+            expect(report).to_contain_text("Standard (CK2004)")
+            view_images = report.locator(".report-perspectives img")
+            expect(view_images).to_have_count(2)
+            assert view_images.nth(0).get_attribute("src") != view_images.nth(1).get_attribute("src")
+            expect(report).to_contain_text("Earth view")
+            expect(report).to_contain_text("View from above")
+            assert report.locator("img").count() >= 5
+            assert all(url.startswith("data:image/png;base64,") for url in
+                       report.locator("img").evaluate_all("(imgs) => imgs.map(i => i.src)"))
+            page.get_by_role("button", name="Print / Save as PDF").click()
+            page.wait_for_function("Array.isArray(window.printed)")
+            assert page.evaluate("window.printed") == [True, report.locator("img").count(), True]
+            page.emulate_media(media="print")
+            expect(page.locator("#phoebe-print-copy")).to_be_visible()
+            expect(page.locator(".workspace")).not_to_be_visible()
+            with tempfile.TemporaryDirectory() as td:
+                assert len(page.pdf(path=str(Path(td) / "print.pdf"))) > 5000
+                page.emulate_media(media="screen")
+                with page.expect_download() as info:
+                    page.get_by_role("button", name="Download report (HTML)").click()
+                path = Path(td) / info.value.suggested_filename
+                info.value.save_as(path)
+                saved = path.read_text()
+                assert "Current model settings" in saved and "data:image/png;base64," in saved
+                assert "<script" not in saved and "Download report (HTML)" not in saved
+            assert kernel.calls == calls, "printing submitted a compute or fit job"
+            page.get_by_role("button", name="Close print report").click()
+            expect(page.locator("#phoebe-print-copy")).to_have_count(0)
+            kernel.hold.clear()
+            page.get_by_role("button", name="Refined", exact=True).click()
+            expect(page.locator("#export-button")).to_be_disabled()
+            page.get_by_role("button", name="Print report", exact=True).click()
+            expect(report).to_contain_text("no current exact PHOEBE result")
+            expect(report).to_contain_text("No current exact fit statistics")
+            expect(report).not_to_contain_text("Residual RMS: 0.0000")
+            kernel.hold.set()
+            assert not errors, errors
+            browser.close()
+    finally:
+        kernel.hold.set()
+        server.shutdown()
+        server.server_close()
+    print("Printable snapshot, native bridge, PDF media, HTML download and stale-state checks passed.")
+
+
+if __name__ == "__main__":
+    main()
