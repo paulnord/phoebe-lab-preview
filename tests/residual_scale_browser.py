@@ -2,6 +2,7 @@
 import os
 import math
 from playwright.sync_api import expect, sync_playwright
+from examples_picker_helpers import load_example
 from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
 
 
@@ -67,8 +68,7 @@ def main():
             rescale.click()
             assert math.isclose(maximum(), .24)
             expect(page.locator("#residual-overflow")).to_be_hidden()
-            page.locator("#example-choice").select_option("examples/kepler-4544587-time.json")
-            page.locator("#example-button").click()
+            load_example(page, "examples/kepler-4544587-time.json")
             expect(page.locator("#time-curve")).to_be_visible()
             expect(export).to_be_enabled(timeout=15000)
             assert math.isclose(maximum(), .096), "new dataset retained old scale"

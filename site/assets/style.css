@@ -433,3 +433,20 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .residual-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
 #residual-rescale{font-size:10px;white-space:nowrap}
 #residual-overflow{font-size:9px;color:#81441b}
+
+/* Examples: native disclosure groups and an explicit, single load action. */
+#examples-dialog{width:min(600px,calc(100vw - 20px));max-height:min(720px,92dvh);padding:15px;overflow:auto}
+#examples-dialog .dialog-heading{margin-bottom:6px}
+.examples-groups{display:grid;gap:6px;margin-block:12px}
+.examples-section{background:#faf9fc;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.examples-section summary{cursor:pointer;padding:8px 4px;color:var(--ink);font-weight:650}
+.examples-section details{border-top:1px solid var(--line)}
+.examples-section details summary{font-size:12px}
+.examples-choices{display:grid;gap:4px;padding:0 0 7px}
+#examples-dialog .example-card{display:flex;align-items:start;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:white;font-size:12px;cursor:pointer}
+#examples-dialog .example-card:has(input:checked){border-color:#a99bdc;background:#f4f0ff}
+.example-card input{margin:1px 0;accent-color:#5143a5}
+.example-card strong,.example-card small{display:block}
+.example-card small{margin-top:2px;color:var(--muted);font-size:11px}
+.examples-actions{position:sticky;bottom:-15px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;background:white;border-top:1px solid var(--line)}
+.examples-actions button{flex:none}

@@ -3,6 +3,7 @@ import os
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from examples_picker_helpers import load_example
 from colab_ui_bridge_browser import launcher, ProbeKernel
 
 
@@ -45,8 +46,7 @@ try:
         temp(10600,"Red · rough temperature preview from the last exact curve")
         for key,name in [("examples/observed-v2612-oph.json","V2612 Oph"),
                          ("observed-sz-her","SZ Her"),("kepler-tuned","KIC 4544587 (tuned)")]:
-            page.locator("#example-choice").select_option(key)
-            page.locator("#example-button").click()
+            load_example(page, key)
             expect(page.locator("#dataset-name")).to_contain_text({"V2612 Oph":"V2612 Oph","SZ Her":"SZ Herculis","KIC 4544587 (tuned)":"tuned, unfolded"}[name])
             ready()
             temp(16500,"Native temperature grid · "+name)

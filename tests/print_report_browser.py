@@ -6,6 +6,7 @@ import tempfile
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from examples_picker_helpers import load_example
 from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
 
 
@@ -184,8 +185,7 @@ def main():
             assert kernel.calls == calls, "printing submitted a compute or fit job"
             page.get_by_role("button", name="Close print report").click()
             expect(page.locator("#phoebe-print-copy")).to_have_count(0)
-            page.locator("#example-choice").select_option("examples/kepler-4544587-time.json")
-            page.locator("#example-button").click()
+            load_example(page, "examples/kepler-4544587-time.json")
             expect(page.locator("#time-curve")).to_be_visible()
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             page.get_by_role("button", name="Print report", exact=True).click()

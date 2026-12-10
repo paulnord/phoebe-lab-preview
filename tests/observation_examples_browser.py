@@ -3,6 +3,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from examples_picker_helpers import load_example
 
 URL=sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8765/"
 
@@ -43,10 +44,9 @@ with sync_playwright() as pw:
     page.add_init_script(FAKE_WORKER)
     page.goto(URL)
     expect(page.locator('#export-button')).to_be_enabled(timeout=30000)
-    choice=page.locator('#example-choice');load=page.locator('#example-button')
 
     page.evaluate('window.fakeDelay=180')
-    choice.select_option('observed-sz-her');load.click()
+    load_example(page, 'observed-sz-her')
     expect(page.locator('#geometry-semi')).to_be_checked()
     expect(page.locator('#donor')).to_have_value('secondary')
     expect(page.locator('#dataset-name')).to_contain_text('SZ Herculis')
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     expect(page.locator('#rms-stat')).to_have_text('—')
 
     # Supersede the still-pending semi-detached result with a contact example.
-    choice.select_option('observed-v1128-tau');load.click()
+    load_example(page, 'observed-v1128-tau')
     expect(page.locator('#geometry-contact')).to_be_checked()
     expect(page.locator('#dataset-name')).to_contain_text('V1128 Tauri')
     expect(page.locator('#number-period')).to_have_value('0.3053710')
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     assert contact['parameters']['mass_ratio']==.534
     assert not any(post['type']=='fit' for post in page.evaluate('window.fakePosts'))
 
-    choice.select_option('examples/observed-v2612-oph.json');load.click()
+    load_example(page, 'examples/observed-v2612-oph.json')
     expect(page.locator('#geometry-contact')).to_be_checked()
     expect(page.locator('#dataset-name')).to_contain_text('V2612 Oph')
     expect(page.locator('#dataset-description')).to_contain_text('346 points')
@@ -102,11 +102,11 @@ with sync_playwright() as pw:
 
     # The same picker remains available from Contact and Detached.
     page.evaluate('window.fakeDelay=5')
-    choice.select_option('example.json');load.click()
+    load_example(page, 'example.json')
     expect(page.locator('#geometry-detached')).to_be_checked()
     expect(page.locator('#dataset-name')).to_have_text('Example binary')
     expect(page.locator('#export-button')).to_be_enabled(timeout=30000)
-    choice.select_option('observed-sz-her');load.click()
+    load_example(page, 'observed-sz-her')
     expect(page.locator('#geometry-semi')).to_be_checked()
     expect(page.locator('#export-button')).to_be_enabled(timeout=30000)
     assert page.evaluate("document.querySelector('#light-curve').chart.data.phase.length")==437

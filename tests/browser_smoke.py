@@ -156,6 +156,7 @@ json.dumps(model._curve_result(_p,_check['quality'],_x,_f,_check['dataset'],mode
         print('Real browser fit passed:', fitted['fit']['evaluations'], 'evaluations in', fitted['seconds'], 'seconds.', flush=True)
         # Exercise the display layer with an eccentric secondary eclipse, then
         # verify the worker replaces it before fitting or exports become available.
+        await page.locator("#browse-examples").click()
         await page.locator("#example-button").click()
         await page.wait_for_function("document.querySelector('#number-inclination').value==='84.5' && !document.querySelector('#export-button').disabled")
         eccentricity = page.locator("#range-eccentricity")

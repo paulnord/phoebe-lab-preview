@@ -3,6 +3,7 @@ import os
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from examples_picker_helpers import load_example
 from colab_ui_bridge_browser import launcher, ProbeKernel
 
 
@@ -29,8 +30,7 @@ try:
         page.goto(f"http://127.0.0.1:{server.server_address[1]}/?example=kepler-4544587-time")
         expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
         expect(page.locator("#number-period")).to_have_value("2.1890973")
-        page.locator("#example-choice").select_option("kepler-tuned")
-        page.locator("#example-button").click()
+        load_example(page, "kepler-tuned")
         expect(page.locator("#dataset-name")).to_contain_text("tuned, unfolded")
         page.locator("#effects summary").click()
         expect(page.locator("#distortion")).to_be_checked()

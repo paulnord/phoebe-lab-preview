@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from playwright.sync_api import sync_playwright, expect
+from examples_picker_helpers import load_example
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
@@ -13,9 +14,7 @@ with sync_playwright() as pw:
     expect(export).to_be_enabled(timeout=150000)
     panel = page.locator('#time-panel')
     expect(panel).to_be_hidden()
-    choice = page.locator('#example-choice')
-    choice.select_option('examples/kepler-4544587-time.json')
-    page.locator('#example-button').click()
+    load_example(page, 'examples/kepler-4544587-time.json')
     expect(panel).to_be_visible()
     expect(page.locator('#dataset-description')).to_contain_text('1297')
     expect(page.locator('#time-origin')).to_contain_text('BJD')
@@ -79,8 +78,7 @@ with sync_playwright() as pw:
         page.locator('#save-button').click()
     session = saved.value.path().read_bytes()
     assert json.loads(session)['dataset']['x'] == data['x']
-    choice.select_option('example.json')
-    page.locator('#example-button').click()
+    load_example(page, 'example.json')
     expect(panel).to_be_hidden()
     page.locator('#import-button').click()
     page.locator('#data-file').set_input_files(dict(name='time-session.json',mimeType='application/json',buffer=session))

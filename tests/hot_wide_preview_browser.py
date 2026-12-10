@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
+from examples_picker_helpers import load_example
 
 from colab_ui_bridge_browser import launcher
 from ordinary_preview_browser import NativeProbe, drag
@@ -35,8 +36,7 @@ def main():
                 assert not any('/hot-wide/candidate' in url or '/ordinary/candidate' in url for url in requests)
 
                 example = 'examples/hot-synthetic-abell46-V.json'
-                page.locator('#example-choice').select_option(example)
-                page.locator('#example-button').click()
+                load_example(page, example)
                 expect(name).to_contain_text('Abell 46')
                 expect(exact).to_be_enabled(timeout=20000)
                 slider = page.locator('#range-inclination')

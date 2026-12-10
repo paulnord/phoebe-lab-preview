@@ -1,0 +1,120 @@
+"""Exercise the grouped catalog, deferred load, and distinct model/data variants."""
+import json
+import os
+from playwright.sync_api import expect, sync_playwright
+from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
+from examples_picker_helpers import load_example
+
+BASE = {
+    "example.json", "examples/near-roche.json", "examples/grazing.json",
+    "examples/deep-primary.json", "examples/eccentric.json", "examples/non-eclipsing.json",
+    "examples/kepler-4544587.json", "examples/kepler-4544587-time.json", "kepler-tuned",
+    "observed-sz-her", "observed-v1128-tau", "examples/observed-v2612-oph.json",
+    "examples/observed-v693-cas-tess.json",
+}
+HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]}
+CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
+
+
+class CatalogProbe(ProbeKernel):
+    def __init__(self):
+        super().__init__()
+        self.inputs = []
+
+    def stream(self, job_id, operation, payload):
+        self.inputs.append(payload)
+        yield from super().stream(job_id, operation, payload)
+
+
+def main():
+    old_manifest = os.environ.get("PHOEBE_HOT_PASSBAND_METADATA")
+    os.environ["PHOEBE_HOT_PASSBAND_METADATA"] = json.dumps(
+        {name: {"sha256": sha, "timestamp": "fixture"} for name, sha in CALIBRATION.items()})
+    kernel = CatalogProbe()
+    server = launcher.start_lab(ROOT / "site", kernel=kernel)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("PHOEBE_CHROMIUM"),
+                                        args=["--no-sandbox", "--disable-dev-shm-usage"])
+            page = browser.new_page(viewport={"width": 1330, "height": 780})
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            export = page.locator("#export-button")
+            expect(export).to_be_enabled(timeout=15000)
+            launch = page.get_by_role("button", name="Examples", exact=True)
+            launch.focus()
+            launch.press("Enter")
+            dialog = page.locator("#examples-dialog")
+            expect(dialog).to_be_visible()
+            keys = set(dialog.locator("input[type=radio]").evaluate_all("a=>a.map(x=>x.value)"))
+            assert keys == BASE | HOT | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
+            count = len(kernel.calls)
+            dialog.get_by_text("Observed binaries", exact=True).click()
+            dialog.get_by_text("Kepler · KIC 4544587", exact=True).click()
+            dialog.get_by_text("Unfolded", exact=True).click()
+            assert len(kernel.calls) == count
+            expect(page.locator("#dataset-name")).to_have_text("Example binary")
+            page.keyboard.press("Escape")
+            expect(launch).to_be_focused()
+            expect(dialog).to_be_hidden()
+            load_example(page, "kepler-tuned")
+            expect(page.locator("#dataset-name")).to_contain_text("tuned, unfolded")
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["parameters"]["irradiation"]
+            load_example(page, "examples/observed-g2837.json")
+            expect(page.locator("#dataset-name")).to_contain_text("G283.7")
+            expect(export).to_be_enabled(timeout=15000)
+            published = kernel.inputs[-1]["parameters"]
+            load_example(page, "hot-g2837-preview")
+            expect(page.locator("#dataset-description")).to_contain_text("separate local")
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["parameters"] != published
+            load_example(page, "examples/hot-atlas-ou5-g.json")
+            expect(page.locator("#dataset-name")).to_contain_text("Ou 5")
+            expect(export).to_be_disabled()
+            count = len(kernel.calls)
+            page.wait_for_timeout(200)
+            assert len(kernel.calls) == count, "observations-only example triggered compute"
+            load_example(page, "examples/hot-synthetic-ou5-V.json")
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["dataset"]["synthetic"]
+            page.set_viewport_size({"width": 390, "height": 750})
+            launch.click()
+            expect(dialog).to_be_visible()
+            m31 = dialog.locator("label").filter(has_text="Hβ continuum + primary RVs")
+            expect(m31).to_have_count(1)
+            expect(m31).to_contain_text("Johnson V model proxy")
+            page.get_by_role("button", name="Close examples").click()
+            load_example(page, "examples/observed-m31.json")
+            expect(page.locator("#dataset-name")).to_contain_text("Johnson V model proxy")
+            page.get_by_role("button", name="Results", exact=True).click()
+            expect(export).to_be_enabled(timeout=15000)
+            m31 = kernel.inputs[-1]
+            assert len(m31["dataset"]["radial_velocity"]["rows"]) == 12
+            assert m31["parameters"]["primary_teff"] == 48000
+            assert not errors, errors
+            launcher.stop_lab()
+            plain = launcher.start_lab(ROOT / "site", kernel=False)
+            public = browser.new_page(viewport={"width": 1280, "height": 800})
+            public.route("**/engine.worker.js*", lambda route: route.fulfill(
+                body="self.onmessage=()=>{};", content_type="application/javascript"))
+            public.goto(f"http://127.0.0.1:{plain.server_port}/")
+            public.get_by_role("button", name="Examples", exact=True).click()
+            options = public.locator("#examples-dialog input[type=radio]")
+            expect(public.locator("#examples-dialog")).to_be_visible()
+            plain_keys = set(options.evaluate_all("a=>a.map(x=>x.value)"))
+            assert plain_keys == BASE, (plain_keys-BASE, BASE-plain_keys)
+            expect(public.locator("#examples-groups")).not_to_contain_text("Hot compact binaries")
+            browser.close()
+    finally:
+        launcher.stop_lab()
+        if old_manifest is None:
+            os.environ.pop("PHOEBE_HOT_PASSBAND_METADATA", None)
+        else:
+            os.environ["PHOEBE_HOT_PASSBAND_METADATA"] = old_manifest
+    print("All 32 native and 13 browser catalog keys, explicit load, and observed/synthetic presets passed.")
+
+
+if __name__ == "__main__":
+    main()

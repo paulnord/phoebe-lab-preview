@@ -2,6 +2,7 @@
 import math
 import os
 from playwright.sync_api import expect, sync_playwright
+from examples_picker_helpers import load_example
 from colab_ui_bridge_browser import ProbeKernel, ROOT, launcher
 
 STEPS = dict(period=1e-7, epoch=1e-7, inclination=.01, eccentricity=.0001, omega=.1,
@@ -51,8 +52,7 @@ def main():
                 if key != "fillout_factor":
                     check(key)
             def load(value):
-                page.locator("#example-choice").select_option(value)
-                page.locator("#example-button").click()
+                load_example(page, value)
             load("examples/observed-v693-cas-tess.json")
             expect(page.locator("#fillout_factor-fine")).to_be_visible()
             expect(page.locator("#radius_primary-fine")).to_be_hidden()

@@ -1,3 +1,4 @@
+import {bindExamplesPicker} from './examples-picker.mjs';
 import {bindWorkbenchPanes} from './workbench-panes.mjs';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -87,7 +88,7 @@ let hotPreviewSpecs=[];
 let hotWidePreview=null;
 const pendingPreviewLoads=new Set();
 const hotNativeHistory=new Map();
-let g2837PreviewPreset=null;
+let g2837PreviewPreset=null,exampleCatalogReady=false;
 const examplesOnly=()=>!!state.dataset && (state.dataset.model_disabled || state.dataset.native_preview_blocked ||
   (isHot(state.parameters) && (state.dataset.atlas_id==='hen2155' || state.dataset.native_passband!=='Johnson:V')));
 let predictLongContact = null, predictBlackbodyRange = null, predictPrimaryDonor = null, predictCatalogRange = null, predictObservedRange = null, predictKicSurface = null, predictPrimaryTemperature = null;
@@ -814,7 +815,7 @@ function updateControlValues() {
     : semi
     ? `Semi-detached fits keep the ${state.parameters.donor} donor on its native Roche constraint and can move inclination, the free-star radius, temperature ratio, mass ratio or period. Use Fit inclination only to freeze everything else. The final curve is recomputed natively at 513 phases.`
     : 'Choose detached model parameters and a phase budget, or use Fit inclination only to freeze everything else. Every observation contributes; the final curve, residuals and CSV are recomputed natively at 513 phases.';
-  $('example-button').disabled=state.fitting;
+  $('example-button').disabled=state.fitting;$('browse-examples').disabled=state.fitting||!exampleCatalogReady;
   drawStarGuide(state.parameters);
 }
 
@@ -1035,7 +1036,7 @@ function setBusy(busy,fitting=false) {
   $('tidal-phases').disabled=fitting;
   $('surface-workers').disabled=fitting||Number($('surface-workers').dataset.supportedWorkers||1)<=1;Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=$(key+'-fine').disabled=fitting;});
   $('example-choice').disabled=fitting;
-  $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('reset-button').disabled=fitting;
+  $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('browse-examples').disabled=fitting||!exampleCatalogReady;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
   for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting;
   $('donor').disabled=fitting;$('distortion').disabled=fitting || modeOf(state.parameters)!=='detached';$('irradiation').disabled=fitting;
@@ -1700,7 +1701,7 @@ function bindEvents() {
     Object.keys(zoomOptions).forEach(centerSlider);
     updateControlValues();parametersChanged(false,true);
   };
-  $('example-button').onclick=()=>loadExample();
+  bindExamplesPicker(loadExample);
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
   $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
   $('export-button').onclick=()=>{
@@ -2044,7 +2045,11 @@ if(colabNativeMode){
       ['Bolometric:900-40000','Johnson:V'].every(b=>hashes?.[b] && hashes[b]===m.table_sha256?.[b]));
     g2837PreviewPreset=valid.find(m=>m.mode==='tmap_sdO')??valid[0]??null;
     if(g2837PreviewPreset)group.append(new Option('PN G283.7−05.1 · V-band local preview settings','hot-g2837-preview'));
-    for(const item of atlas.examples??[])group.append(new Option(item.label,item.path));
+    for(const item of atlas.examples??[]){
+      const option=new Option(item.label,item.path);
+      option.dataset.target=item.id;
+      group.append(option);
+    }
   }catch(error){console.warn('Hot-star atlas extras unavailable',error);}
 }
 const exampleSlug=new URLSearchParams(location.search).get('example');
@@ -2053,6 +2058,8 @@ const linked=Array.from(picker.options).find(option=>option.value==='examples/'+
 const linkedObserved=Array.from(picker.options).find(option=>option.value==='observed-'+exampleSlug);
 if(linked||linkedObserved)picker.value=(linked||linkedObserved).value;
 await loadExample(false);
+exampleCatalogReady=true;
+$('browse-examples').disabled=state.fitting;
 startEngine();
 
 bindWorkbenchPanes();
