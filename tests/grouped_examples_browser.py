@@ -67,6 +67,8 @@ def main():
             expect(dialog).to_be_hidden()
             for key, (geometry, donor, q) in GEOMETRY_DEMOS.items():
                 load_example(page, key)
+                selected_name = json.loads((ROOT / "site" / key).read_text())["name"]
+                expect(page.locator("#dataset-name")).to_have_text(selected_name)
                 expect(page.locator("#geometry-" + geometry)).to_be_checked()
                 expect(export).to_be_enabled(timeout=15000)
                 case = kernel.inputs[-1]
