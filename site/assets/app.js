@@ -5,7 +5,7 @@ import {contactTemperaturePreview} from '../experiment/contact-temperature-previ
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
-import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-summary1';
+import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-phase1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
 import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=print-axis1';
@@ -688,7 +688,7 @@ function setGeometryMode(mode) {
 const drawStarGuide=bindStarGuide($('star-shape'),$('star-view'));
 drawOrbitViewer=bindOrbitViewer(()=>{
   const parameters=state.parameters;
-  const pack=(curve,label)=>({parameters,curve,label,surface:{...orbitSurface,detail:orbitDetail}});
+  const pack=(curve,label)=>({parameters,curve,label,phaseWindowStart:phaseStart(plotSettings.shiftedPhase),surface:{...orbitSurface,detail:orbitDetail}});
   const partial=exactPartial?.revision===state.revision?exactPartial:null;
   const completed=state.result?.revision===state.revision &&
     Object.keys(DEFAULTS).every(k=>state.result.parameters?.[k]===parameters[k])?state.result:null;

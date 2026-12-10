@@ -1,3 +1,4 @@
+import {displayedPhase,phaseLabel,phaseTicks,tracePhaseCurve} from './phase-display.mjs';
 import {tidalOutline,tidalSurfaceModel} from './stellar-shapes.mjs?v=camera-detail1';
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
 
@@ -210,13 +211,13 @@ function nativeOrbitPainter(p,view,mesh,print=false) {
   };
 }
 
-function drawCurve(canvas, curve, phase) {
+function drawCurve(canvas, curve, phase, start) {
   const box=canvasSpace(canvas);if(!box)return;
   const {ctx,w,h}=box, left=42,right=w-13,top=7,bottom=h-24;
-  const px=x=>left+(x+.5)*(right-left);
+  const px=x=>left+(x-start)*(right-left);
   ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillStyle='#625d73';
   ctx.strokeStyle='#e0dbea';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
-  for(const x of [-.5,-.25,0,.25,.5])ctx.fillText(String(x),px(x),h-9);
+  for(const x of phaseTicks(start))ctx.fillText(phaseLabel(x),px(x),h-9);
   if(!curve)return;
   const finite=curve.model.filter(Number.isFinite);
   if(finite.length<2)return;
@@ -224,17 +225,14 @@ function drawCurve(canvas, curve, phase) {
   const py=y=>top+(hi+pad-y)/(hi-lo+2*pad)*(bottom-top);
   ctx.textAlign='right';
   for(const y of [lo,hi])ctx.fillText(y.toFixed(2),left-5,py(y)+3);
+  ctx.save();
+  ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
   ctx.strokeStyle='#6857c9';ctx.lineWidth=1.8;ctx.beginPath();
-  let started=false;
-  curve.phases.forEach((x,j)=>{
-    const y=curve.model[j];
-    if(!Number.isFinite(y)){started=false;return;}
-    if(started)ctx.lineTo(px(x),py(y));else {ctx.moveTo(px(x),py(y));started=true;}
-  });
-  ctx.stroke();
+  tracePhaseCurve(ctx,curve.phases,curve.model,px,py,start);
+  ctx.stroke();ctx.restore();
   const y=fluxAtPhase(curve,phase);
   if(y!==null){
-    const x=px(foldPhase(phase));ctx.strokeStyle='#97571a';ctx.fillStyle='#97571a';ctx.lineWidth=1;
+    const x=px(phase);ctx.strokeStyle='#97571a';ctx.fillStyle='#97571a';ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x,py(y));ctx.lineTo(x,bottom);ctx.stroke();
     ctx.beginPath();ctx.arc(x,py(y),4,0,2*Math.PI);ctx.fill();
   }
@@ -290,7 +288,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   const cameraControls=id('camera'),azimuth=id('azimuth'),elevation=id('elevation'),cameraReadout=id('camera-readout'),sky=id('sky');
   const zoom=id('zoom'),zoomReadout=id('zoom-readout'),zoomReset=id('zoom-reset');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let playing=false,phase=0,last=0,frame=0,key='',paint,launcher,lastAvailable=null,drag=null;
+  let playing=false,phase=0,start=-.25,last=0,frame=0,key='',paint,launcher,lastAvailable=null,drag=null;
   const cameraView=()=>view.value==='free'?{mode:'free',azimuth:Number(azimuth.value),elevation:Number(elevation.value)}:view.value;
   function syncCameraControls(){
     cameraControls.hidden=view.value!=='free';
@@ -303,7 +301,13 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   const setPlaying=value=>{playing=value;last=0;play.textContent=value?'Pause':'Play';};
   function draw(){
     if(!dialog.open)return;
-    const {parameters:p,curve,label,surface}=readModel();
+    const {parameters:p,curve,label,surface,phaseWindowStart=-.25}=readModel();
+    if(start!==phaseWindowStart){
+      start=phaseWindowStart;
+      phase=displayedPhase(phase,start);
+    }
+    scrub.min=String(start);
+    scrub.max=String(start+1);
     const camera=cameraView();
     const k=[view.value,detail.value,azimuth.value,elevation.value,p.contact,p.semidetached,p.donor,p.inclination,p.eccentricity,p.omega,p.mass_ratio,p.radius_primary,p.radius_secondary,p.distortion,surface?.key,surface?.status].join('/');
     if(k!==key){
@@ -325,24 +329,27 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
         'Detached Roche surfaces are unavailable for these settings. Showing round disk radii instead.' :
         'Round disks (tidal distortion off). Heating is not shown.';
     }
-    paint(sky,phase,Number(zoom.value));
+    // Fold only for geometry and flux lookup; the readout, scrubber and
+    // plot marker all use the same displayed phase, including the right end.
+    paint(sky,foldPhase(phase),Number(zoom.value));
     const i=p.inclination.toFixed(1);
     id('inclination').textContent=view.value==='above'?
       (overheadEarthDirection(p.inclination)?'Inclination '+i+'°. Arrow shows only the part of the Earth direction in the orbital plane.':'Inclination '+i+'°. Earth lies along the orbital pole, so there is no in-plane arrow.'):
       view.value==='free'?'Display camera only · '+cameraReadout.textContent+'. Arrow points toward Earth; drag the orbit to rotate.':
       'Inclination '+i+'°. '+(p.inclination>1e-6?'This is the view from Earth; the nearer star is drawn in front.':'Face-on view from Earth; neither star is in front of the other.');
-    id('time').textContent='Phase '+phase.toFixed(3)+' · '+(phase*p.period).toFixed(4)+' of '+Number(p.period.toFixed(7))+' model days';
+    const signed=(value,digits)=>value.toFixed(digits).replace('-','−');
+    id('time').textContent='Phase '+signed(phase,3)+' · '+signed(phase*p.period,4)+' d from phase zero';
     scrub.value=String(phase);
-    scrub.style.setProperty('--fill',(phase*100)+'%');
-    scrub.setAttribute('aria-valuetext',phase.toFixed(3)+' of one orbit');
+    scrub.style.setProperty('--fill',((phase-start)*100)+'%');
+    scrub.setAttribute('aria-valuetext','Orbital phase '+signed(phase,3));
     id('curve-status').textContent=label;
     if(lastAvailable!==Boolean(curve)){lastAvailable=Boolean(curve);id('curve').hidden=!lastAvailable;}
-    if(curve)drawCurve(id('curve'),curve,phase);
+    if(curve)drawCurve(id('curve'),curve,phase,start);
   }
   function tick(now){
     frame=0;
     if(!dialog.open || !playing)return;
-    if(last)phase=(phase+Math.min(now-last,100)/(Number(speed.value)*1000))%1;
+    if(last)phase=displayedPhase(phase+Math.min(now-last,100)/(Number(speed.value)*1000),start);
     last=now;draw();frame=requestAnimationFrame(tick);
   }
   function run(value){

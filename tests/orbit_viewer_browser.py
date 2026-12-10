@@ -40,8 +40,8 @@ with sync_playwright() as pw:
     expect(page.locator("#orbit-inclination")).to_contain_text("part of the Earth direction")
     phase = page.locator("#orbit-phase")
     phase.evaluate("""el => {el.value = '0.25'; el.dispatchEvent(new Event('input', {bubbles:true}));}""")
-    expect(page.locator("#orbit-time")).to_contain_text("0.4500 of 1.8 model days")
-    assert phase.evaluate("el => el.style.getPropertyValue('--fill')") == "25%"
+    expect(page.locator("#orbit-time")).to_contain_text("0.4500 d from phase zero")
+    assert phase.evaluate("el => el.style.getPropertyValue('--fill')") == "50%"
     page.locator("#orbit-speed").select_option("2")
     page.locator("#orbit-play").click()
     page.wait_for_function("Number(document.getElementById('orbit-phase').value) > .30")

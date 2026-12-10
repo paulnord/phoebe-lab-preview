@@ -19,6 +19,13 @@ def main():
             page = browser.new_page(viewport={"width": 1320, "height": 615}, reduced_motion="reduce")
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.add_init_script("""const arc = CanvasRenderingContext2D.prototype.arc;
+              CanvasRenderingContext2D.prototype.arc = function(x, ...args) {
+                if (this.canvas.id === 'orbit-curve' && this.fillStyle === '#97571a') {
+                  window.orbitMarker = (x - 42) / (this.canvas.clientWidth - 13 - 42);
+                }
+                return arc.call(this, x, ...args);
+              };""")
             page.goto(url)
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             plot = page.locator("#workbench-plots")
@@ -57,8 +64,35 @@ def main():
             orbit.click()
             expect(page.locator("#orbit-dialog")).to_be_visible()
             page.locator("#orbit-view").select_option("above")
-            page.locator("#orbit-phase").fill("0.25")
+            phase = page.locator("#orbit-phase")
+            def check_phase(value, position):
+                phase.fill(str(value))
+                assert abs(page.evaluate("window.orbitMarker") - position) < 1e-8
+                assert abs(phase.evaluate("el=>parseFloat(el.style.getPropertyValue('--fill'))") / 100 - position) < 1e-8
+            assert (float(phase.get_attribute("min")), float(phase.get_attribute("max"))) == (-.25, .75)
+            main_zero = page.locator("#light-curve").evaluate("c=>(c.chart.phaseX(0)-c.chart.L)/(c.chart.w-c.chart.L-c.chart.R)")
+            assert main_zero == .25
+            check_phase(0, main_zero)
+            check_phase(.25, .50)
             expect(page.locator("#orbit-time")).to_contain_text("0.250")
+            check_phase(.75, 1)
+            endpoint = page.locator("#orbit-sky").evaluate("c=>c.toDataURL()")
+            check_phase(-.25, 0)
+            assert page.locator("#orbit-sky").evaluate("c=>c.toDataURL()") == endpoint
+            check_phase(.625, .875)
+            sky = page.locator("#orbit-sky").evaluate("c=>c.toDataURL()")
+            page.locator("#orbit-close").click()
+            expect(orbit).to_be_focused()
+            page.locator("#plot-settings summary").click()
+            page.locator("#show-shiftedPhase").uncheck()
+            orbit.click()
+            assert (float(phase.get_attribute("min")), float(phase.get_attribute("max"))) == (-.5, .5)
+            expect(page.locator("#orbit-time")).to_contain_text("−0.375")
+            assert abs(page.evaluate("window.orbitMarker") - .125) < 1e-8
+            assert page.locator("#orbit-sky").evaluate("c=>c.toDataURL()") == sky, "changing display shifted the stars"
+            main_zero = page.locator("#light-curve").evaluate("c=>(c.chart.phaseX(0)-c.chart.L)/(c.chart.w-c.chart.L-c.chart.R)")
+            assert main_zero == .5
+            check_phase(0, main_zero)
             page.locator("#orbit-close").click()
             expect(orbit).to_be_focused()
             if os.environ.get("PHOEBE_LAYOUT_SCREENSHOTS"):
