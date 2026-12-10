@@ -1,3 +1,4 @@
+import {phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
 
 // IAU nominal solar mass parameter (m³/s²); presets without a mass use 1.2 solar masses.
@@ -72,12 +73,12 @@ export function bindVelocityPlot(panel) {
   const canvas=panel.querySelector('canvas'), primary=panel.querySelector('#rv-primary');
   const secondary=panel.querySelector('#rv-secondary');
   let previousKey='', previousDataset, previousMeasurements, limit=0;
-  return function draw(params,dataset,rescale=false) {
+  return function draw(params,dataset,rescale=false,start=-.5) {
     const {width,height}=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
     if(!width || !height || !dataset)return;
     const observations=dataset.radial_velocity;
     const gamma=observations?.gamma ?? 0;
-    const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr].join('/');
+    const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr,start].join('/');
     if(previousDataset!==dataset || previousMeasurements!==observations || rescale)limit=0;
     else if(key===previousKey)return;
     previousKey=key;previousDataset=dataset;previousMeasurements=observations;
@@ -102,7 +103,7 @@ export function bindVelocityPlot(panel) {
     }
     limit=Math.max(10,limit,Math.ceil(extent/10)*10);
     const left=49, right=width-18, top=12, bottom=height-24;
-    const px=x=>left+(x+.5)*(right-left), py=y=>top+(limit-y)/(2*limit)*(bottom-top);
+    const px=x=>left+(x-start)*(right-left), py=y=>top+(limit-y)/(2*limit)*(bottom-top);
     canvas.width=width*dpr;canvas.height=height*dpr;
     const ctx=canvas.getContext('2d');
     ctx.scale(dpr,dpr);ctx.font='10px system-ui, sans-serif';ctx.fillStyle='#625d70';
@@ -112,17 +113,18 @@ export function bindVelocityPlot(panel) {
       ctx.fillText(String(y),left-8,py(y)+3);
     }
     ctx.textAlign='center';
-    for(const phase of [-.5,-.25,0,.25,.5]){
+    for(const phase of phaseTicks(start)){
       ctx.strokeStyle='#afacb6';ctx.beginPath();ctx.moveTo(px(phase),top);ctx.lineTo(px(phase),bottom);ctx.stroke();
-      ctx.fillText(String(phase),px(phase),bottom+15);
+      ctx.fillText(phaseLabel(phase),px(phase),bottom+15);
     }
+    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
     for(const [values,color,dashes] of [[rv.primary,'#5948bd',[]],[rv.secondary,'#087c83',[6,3]]]){
       ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dashes);ctx.beginPath();
-      values.forEach((y,i)=>i?ctx.lineTo(px(phases[i]),py(y+gamma)):ctx.moveTo(px(phases[i]),py(y+gamma)));ctx.stroke();
+      tracePhaseCurve(ctx,phases,values,px,y=>py(y+gamma),start);ctx.stroke();
     }
-    ctx.setLineDash([]);ctx.lineWidth=1;
+    ctx.restore();ctx.setLineDash([]);ctx.lineWidth=1;
     for(const row of observations?.rows || []){
-      const x=px(velocityPhase(row[0],observations,dataset,params));
+      const x=px(displayedPhase(velocityPhase(row[0],observations,dataset,params),start));
       for(const k of [1,2]){
         if(row[k]==null)continue;
         const y=py(row[k]),error=row[k+2];

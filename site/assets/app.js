@@ -1,3 +1,4 @@
+import {phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
@@ -6,7 +7,7 @@ import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v
 import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-summary1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
-import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=print-contrast1';
+import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=phase-display1';
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
@@ -14,7 +15,7 @@ import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNa
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
-import {bindPrintReport} from './print-report.mjs?v=2';
+import {bindPrintReport} from './print-report.mjs?v=3';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
@@ -130,7 +131,7 @@ function stepModel(direction) {
 
 let latestCompleted=null, latestFit=null, previousReference=null;
 let currentCurveLabel='PHOEBE model';
-const plotSettings={previous:true,signedLog:false};
+const plotSettings={previous:true,signedLog:false,shiftedPhase:false};
 try {
   const saved=JSON.parse(localStorage.getItem('phoebe.plot.settings')||'{}');
   for(const key of Object.keys(plotSettings)) if(typeof saved?.[key]==='boolean')plotSettings[key]=saved[key];
@@ -1246,7 +1247,8 @@ function drawTimeSeries() {
   data.x.forEach((t,i)=>ctx.fillRect(px(t)-.9,py(data.y[i])-.9,1.8,1.8));
 }
 
-const drawVelocityPlot=bindVelocityPlot($('rv-panel'));
+const paintVelocityPlot=bindVelocityPlot($('rv-panel'));
+const drawVelocityPlot=(params,data,rescale=false)=>paintVelocityPlot(params,data,rescale,phaseStart(plotSettings.shiftedPhase));
 function updateGeometryCaution() {
   const issue=state.dataset && geometryPhysicalIssue(state.parameters);
   const panel=$('geometry-caution');
@@ -1354,7 +1356,8 @@ function drawChart(canvas,residual) {
     min=-1.2*extent;max=1.2*extent;
   }
   else{const all=[...ys,...model];min=all.length?Math.min(...all):.65;max=all.length?Math.max(...all):1.05;const gap=Math.max(.03,(max-min)*.15);min-=gap;max+=gap;}
-  const px=(x)=>L+(x+.5)*iw,py=(y)=>T+(max-y)/(max-min)*ih;
+  const start=phaseStart(plotSettings.shiftedPhase);
+  const px=x=>L+(x-start)*iw, phaseX=x=>px(displayedPhase(x,start)),py=y=>T+(max-y)/(max-min)*ih;
   ctx.clearRect(0,0,w,h);ctx.font='10px system-ui, sans-serif';ctx.lineWidth=1;
   const divisions=residual?2:4;
   const ticks=signedLog?signedResidualTicks(max,ih):Array.from({length:divisions+1},(_,i)=>{
@@ -1366,9 +1369,9 @@ function drawChart(canvas,residual) {
     ctx.strokeStyle='#afacb6';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(L,pos);ctx.lineTo(w-R,pos);ctx.stroke();
     ctx.fillStyle='#9a96a3';ctx.textAlign='right';ctx.fillText(label,L-9,pos+3);
   }
-  for(const x of [-.5,-.25,0,.25,.5]) {
+  for(const x of phaseTicks(start)) {
     ctx.strokeStyle='#afacb6';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),h-B);ctx.stroke();
-    if(residual){ctx.fillStyle='#9a96a3';ctx.textAlign='center';ctx.fillText(x.toFixed(2),px(x),h-6);}
+    ctx.fillStyle='#696578';ctx.textAlign='center';ctx.fillText(phaseLabel(x),px(x),h-6);
   }
   if(residual){ctx.strokeStyle='#787286';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(L,py(0));ctx.lineTo(w-R,py(0));ctx.stroke();}
   else{ctx.save();ctx.translate(12,T+ih/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#8c8796';ctx.textAlign='center';ctx.fillText('Normalized flux',0,0);ctx.restore();}
@@ -1381,7 +1384,7 @@ function drawChart(canvas,residual) {
       ctx.beginPath();
       for(let i=0;i<previewPoints.phase.length;i++){
         if(!Number.isFinite(previewY[i]))continue;
-        const x=px(previewPoints.phase[i]), y=py(previewY[i]);
+        const x=phaseX(previewPoints.phase[i]), y=py(previewY[i]);
         ctx.moveTo(x+radius,y);ctx.arc(x,y,radius,0,2*Math.PI);
       }
       ctx.fill();
@@ -1390,7 +1393,7 @@ function drawChart(canvas,residual) {
   const xs=comparison.phase||[];
   for(let i=0;i<ys.length;i++) {
     if(!Number.isFinite(ys[i]))continue;
-    const x=px(xs[i]),y=py(ys[i]);
+    const x=phaseX(xs[i]),y=py(ys[i]);
     if(!residual&&comparison.sigma?.[i]) {ctx.strokeStyle='#bbc0d25a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,py(ys[i]-comparison.sigma[i]));ctx.lineTo(x,py(ys[i]+comparison.sigma[i]));ctx.stroke();}
     ctx.fillStyle=residual?(visible?.prior?'#888494':'#6e5ba9c9'):'#737b969c';ctx.beginPath();ctx.arc(x,y,residual?1.7:2,0,Math.PI*2);ctx.fill();
   }
@@ -1410,11 +1413,11 @@ function drawChart(canvas,residual) {
       }
       // Confidence changes the preview color. Only the prior model uses a dash.
       ctx.setLineDash(dashed ? [6,4] : []);ctx.beginPath();
-      curve.phases.forEach((phase,i)=>i ? ctx.lineTo(px(phase),py(curve.model[i])) : ctx.moveTo(px(phase),py(curve.model[i])));
+      tracePhaseCurve(ctx,curve.phases,curve.model,px,py,start);
       ctx.stroke();ctx.restore();
     }
   }
-  ctx.restore();canvas.chart={L,R,T,B,px,py,min,max,w,h,data:comparison};
+  ctx.restore();canvas.chart={L,R,T,B,px,phaseX,start,py,min,max,w,h,data:comparison};
 }
 
 function updateStats() {
@@ -1625,7 +1628,7 @@ function bindEvents() {
     if(examplesOnly()){band.value='Not modeled';band.role='Observations only';}
     const mesh=currentOrbitMesh();
     const views=unphysicalReason()?[]:snapshotOrbitViews(state.parameters,mesh);
-    return {exact,record,rows,notes,views,orbit:currentOrbitSummary(),
+    return {exact,record,rows,notes,views,orbit:currentOrbitSummary(),phaseWindow:plotSettings.shiftedPhase?'−0.25 to +0.75':'−0.50 to +0.50',
       atmosphere:$('hot-atmosphere').selectedOptions[0]?.textContent||'Standard (CK2004)',
       runtime:colabNativeMode?'Colab native Python':'Browser WebAssembly'};
   }});
@@ -1715,10 +1718,10 @@ function bindEvents() {
     const canvas=$('light-curve'),c=canvas.chart;if(!c||!c.data.phase.length)return;
     const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
     let nearest=-1,distance=18;
-    c.data.phase.forEach((phase,i)=>{const d=Math.hypot(c.px(phase)-x,c.py(c.data.flux[i])-y);if(d<distance){nearest=i;distance=d;}});
+    c.data.phase.forEach((phase,i)=>{const d=Math.hypot(c.phaseX(phase)-x,c.py(c.data.flux[i])-y);if(d<distance){nearest=i;distance=d;}});
     let tip=$('plot-tooltip');if(!tip){tip=document.createElement('div');tip.id='plot-tooltip';tip.className='plot-tooltip';canvas.parentElement.append(tip);}
     tip.hidden=nearest<0;if(nearest<0)return;
-    tip.textContent=`Phase ${c.data.phase[nearest].toFixed(4)} · Flux ${c.data.flux[nearest].toFixed(4)}`;tip.style.left=`${Math.min(x+10,c.w-220)}px`;tip.style.top=`${Math.max(7,y-35)}px`;
+    tip.textContent=`Phase ${displayedPhase(c.data.phase[nearest],c.start).toFixed(4)} · Flux ${c.data.flux[nearest].toFixed(4)}`;tip.style.left=`${Math.min(x+10,c.w-220)}px`;tip.style.top=`${Math.max(7,y-35)}px`;
   });
   $('light-curve').addEventListener('pointerleave',()=>{if($('plot-tooltip'))$('plot-tooltip').hidden=true;});
   new ResizeObserver(drawPlots).observe($('light-curve'));

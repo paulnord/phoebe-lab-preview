@@ -1,5 +1,6 @@
 """Exercise the printable snapshot through the Colab native HTTP bridge."""
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import threading
@@ -58,6 +59,26 @@ def main():
             widths(1280)
             live_values = summary.locator("dd").all_text_contents()
             calls = list(kernel.calls)
+            def plot_images():
+                return page.locator("#light-curve, #residual-curve, #rv-curve").evaluate_all(
+                    "(cs) => cs.map(c => c.toDataURL())")
+            original = plot_images()
+            settings = page.locator("#plot-settings")
+            settings.locator("summary").click()
+            shifted = page.locator("#show-shiftedPhase")
+            shifted.check()
+            for plot_id in ("#light-curve","#residual-curve"):
+                assert page.locator(plot_id).evaluate(
+                    "c => (c.chart.phaseX(0)-c.chart.L)/(c.chart.w-c.chart.L-c.chart.R)") == .25
+            moved = plot_images()
+            assert all(a!=b for a,b in zip(original,moved))
+            shifted.uncheck()
+            assert plot_images()==original
+            shifted.check()
+            settings.locator("summary").click()
+            expect(page.locator("#export-button")).to_be_enabled()
+            assert kernel.calls==calls, "phase window requested a calculation"
+
             page.get_by_role("button", name="Print report", exact=True).click()
             report = page.locator("#print-report-content")
             expect(report).to_contain_text("Current completed native PHOEBE result")
@@ -65,6 +86,7 @@ def main():
             expect(report).to_contain_text("Radial velocities")
             expect(report).to_contain_text("Current model settings")
             expect(report).to_contain_text("Orbit & stars")
+            expect(report).to_contain_text("Orbital phase −0.25 to +0.75")
             derived = report.locator("table").first.locator("tbody tr td:nth-child(2)")
             assert derived.all_text_contents() == live_values
             expect(report).to_contain_text("Standard (CK2004)")
@@ -95,7 +117,21 @@ def main():
             expect(page.locator("#phoebe-print-copy")).to_be_visible()
             expect(page.locator(".workspace")).not_to_be_visible()
             with tempfile.TemporaryDirectory() as td:
-                assert len(page.pdf(path=str(Path(td) / "print.pdf"))) > 5000
+                for paper in ("Letter","A4"):
+                    if paper!="Letter":
+                        page.emulate_media(media="screen")
+                        page.get_by_role("button", name="Print / Save as PDF").click()
+                        page.emulate_media(media="print")
+                        expect(page.locator("#phoebe-print-copy")).to_be_visible()
+                    pdf=Path(td)/f"{paper}.pdf"
+                    assert len(page.pdf(path=str(pdf),format=paper))>5000
+                    target=os.environ.get("PHOEBE_TEST_PDF_DIR")
+                    if target:
+                        (Path(target)/pdf.name).write_bytes(pdf.read_bytes())
+                    pages=subprocess.check_output(["pdftotext","-layout",str(pdf),"-"],text=True).split("\f")
+                    assert len(pages)==3 and not pages[2].strip(), [p[:120] for p in pages]
+                    assert all(title in pages[0] for title in ("Light curve","Residuals","Radial velocities"))
+                    assert all(title in pages[1] for title in ("Orbit perspectives","Current model settings","Computation and fit")), pages[1]
                 page.emulate_media(media="screen")
                 with page.expect_download() as info:
                     page.get_by_role("button", name="Download report (HTML)").click()
@@ -107,6 +143,27 @@ def main():
             assert kernel.calls == calls, "printing submitted a compute or fit job"
             page.get_by_role("button", name="Close print report").click()
             expect(page.locator("#phoebe-print-copy")).to_have_count(0)
+            page.locator("#example-choice").select_option("examples/kepler-4544587-time.json")
+            page.locator("#example-button").click()
+            expect(page.locator("#time-curve")).to_be_visible()
+            expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+            page.get_by_role("button", name="Print report", exact=True).click()
+            expect(report).to_contain_text("Unfolded observations")
+            page.get_by_role("button", name="Print / Save as PDF").click()
+            page.emulate_media(media="print")
+            expect(page.locator("#phoebe-print-copy")).to_be_visible()
+            with tempfile.TemporaryDirectory() as td:
+                pdf=Path(td)/"unfolded.pdf"
+                page.pdf(path=str(pdf),format="Letter")
+                pages=subprocess.check_output(["pdftotext","-layout",str(pdf),"-"],text=True).split("\f")
+                assert len(pages)==3 and not pages[-1].strip()
+                assert all(title in pages[0] for title in ("Light curve","Residuals","Radial velocities"))
+                assert "Unfolded observations" in pages[1] and "Orbit perspectives" in pages[1]
+                target=os.environ.get("PHOEBE_TEST_PDF_DIR")
+                if target:
+                    (Path(target)/pdf.name).write_bytes(pdf.read_bytes())
+            page.emulate_media(media="screen")
+            page.get_by_role("button", name="Close print report").click()
             kernel.hold.clear()
             page.get_by_role("button", name="Refined", exact=True).click()
             expect(page.locator("#export-button")).to_be_disabled()
