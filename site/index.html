@@ -49,7 +49,7 @@
         <details id="plot-settings"><summary>Plot settings</summary><div>
           <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
           <small>Before your first fit, the dashed line shows your last completed model.</small>
-          <label><input type="checkbox" id="show-shiftedPhase"> Phase zero at 25% (−0.25 to +0.75)</label>
+          <label><input type="checkbox" id="show-shiftedPhase" checked> Phase zero at 25% (−0.25 to +0.75)</label>
           <label><input type="checkbox" id="show-signedLog"> Show brightness difference as % of model (signed-log scale)</label>
           <small>Percent difference relative to the model. The signed-log scale is 0.01%.</small>
         </div></details>
@@ -174,6 +174,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=worker-default2"></script>
+  <script type="module" src="./assets/app.js?v=phase-default2"></script>
 </body>
 </html>

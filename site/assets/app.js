@@ -132,7 +132,7 @@ function stepModel(direction) {
 
 let latestCompleted=null, latestFit=null, previousReference=null;
 let currentCurveLabel='PHOEBE model';
-const plotSettings={previous:true,signedLog:false,shiftedPhase:false};
+const plotSettings={previous:true,signedLog:false,shiftedPhase:true};
 try {
   const saved=JSON.parse(localStorage.getItem('phoebe.plot.settings')||'{}');
   for(const key of Object.keys(plotSettings)) if(typeof saved?.[key]==='boolean')plotSettings[key]=saved[key];

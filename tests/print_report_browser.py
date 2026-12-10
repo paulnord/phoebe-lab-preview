@@ -62,19 +62,21 @@ def main():
             def plot_images():
                 return page.locator("#light-curve, #residual-curve, #rv-curve").evaluate_all(
                     "(cs) => cs.map(c => c.toDataURL())")
-            original = plot_images()
             settings = page.locator("#plot-settings")
             settings.locator("summary").click()
             shifted = page.locator("#show-shiftedPhase")
-            shifted.check()
+            expect(shifted).to_be_checked()
+            moved = plot_images()
             for plot_id in ("#light-curve","#residual-curve"):
                 assert page.locator(plot_id).evaluate(
                     "c => (c.chart.phaseX(0)-c.chart.L)/(c.chart.w-c.chart.L-c.chart.R)") == .25
-            moved = plot_images()
-            assert all(a!=b for a,b in zip(original,moved))
             shifted.uncheck()
-            assert plot_images()==original
+            original = plot_images()
+            assert all(a!=b for a,b in zip(original,moved))
+            assert page.locator("#light-curve").evaluate("c => c.chart.start")==-.5
+            assert page.evaluate("JSON.parse(localStorage.getItem('phoebe.plot.settings')).shiftedPhase") is False
             shifted.check()
+            assert plot_images()==moved
             settings.locator("summary").click()
             expect(page.locator("#export-button")).to_be_enabled()
             assert kernel.calls==calls, "phase window requested a calculation"
