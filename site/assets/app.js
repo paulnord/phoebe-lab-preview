@@ -1,5 +1,5 @@
 import {bindExamplesPicker} from './examples-picker.mjs';
-import {bindWorkbenchPanes} from './workbench-panes.mjs';
+import {bindWorkbenchPanes} from './workbench-panes.mjs?v=dataset-header1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
@@ -13,9 +13,9 @@ import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
-import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-default2';
+import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=dataset-header1';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
-import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
+import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=dataset-header1';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-proxy1';
 import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
@@ -1537,11 +1537,14 @@ function installDataset(dataset,parameters=null,session=null) {
   $('period-span').value=dataset.x_kind==='time'?'0.001':'full';
   Object.keys(zoomOptions).forEach(centerSlider);
   state.result=null;state.revision++;updateControlValues();updateStats();drawPlots();
-  $('dataset-name').textContent=dataset.name||'Uploaded observations';$('dataset-description').textContent=`${dataset.synthetic?'Synthetic observations':'Your observations'} · ${dataset.x.length} points · ${dataset.y_kind==='magnitude'?'magnitudes converted to flux':'normalized flux'}`;
-  if(dataset.provenance){
-    const origin=dataset.synthetic?'Synthetic PHOEBE':dataset.provenance.catalog==='Kepler Eclipsing Binary Catalog, third revision'?'Kepler observations':'Observations';
-    $('dataset-description').textContent=origin+' · '+dataset.x.length+' points · '+dataset.description;
-  }
+  $('dataset-name').textContent=dataset.name||'Uploaded observations';
+  const origin=dataset.synthetic?(dataset.provenance?'Synthetic PHOEBE':'Synthetic observations'):
+    dataset.provenance?.catalog==='Kepler Eclipsing Binary Catalog, third revision'?'Kepler observations':
+    dataset.provenance?'Observations':'Your observations';
+  $('dataset-description').textContent=origin+' · '+dataset.x.length+' points · '+
+    (typeof dataset.description==='string' && dataset.description.trim()?dataset.description:
+      dataset.y_kind==='magnitude'?'magnitudes converted to flux':'normalized flux');
+  $('dataset-details-button').disabled=false;
   loadActivePreview();
   $('fit-button').disabled=true;updateExportButtons();refreshPreview();
   if(examplesOnly()){$('plot-placeholder').hidden=true;labelCurve(unavailableReason());drawPlots();}
@@ -1564,7 +1567,9 @@ function validateDataset(d) {
 }
 
 function parseText(text) {
-  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map((s,i)=>({text:s.trim(),line:i+1})).filter(s=>s.text&&!s.text.startsWith('#'));
+  const rawLines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
+  const comments=rawLines.filter(line=>/^\s*#/.test(line)).map(line=>line.replace(/^\s*# ?/,'')).join('\n');
+  const lines=rawLines.map((s,i)=>({text:s.trim(),line:i+1})).filter(s=>s.text&&!s.text.startsWith('#'));
   if(lines.length<2)throw Error('The file does not contain enough rows.');
   const delimiter=lines[0].text.includes(',')?',':lines[0].text.includes('\t')?'\t':lines[0].text.includes(';')?';':null;
   function split(line) {
@@ -1578,7 +1583,7 @@ function parseText(text) {
   const headers=header?first:first.map((_,i)=>`Column ${i+1}`);
   const rows=lines.slice(header?1:0).map(s=>({cells:split(s.text),line:s.line}));
   if(headers.length<2)throw Error('The file needs at least two columns.');
-  return {headers,rows};
+  return {headers,rows,comments};
 }
 
 function prepareImport(parsed,name) {
@@ -1758,6 +1763,22 @@ function bindEvents() {
     }
     state.current.stopped=true;status('Stopping after this batch…','busy');return;
   }toast('Calculation stopped. Restarting the cached browser engine.');startEngine();};
+  $('dataset-details-button').onclick=()=>{
+    const dataset=state.dataset;
+    if(!dataset)return;
+    $('dataset-details-title').textContent=dataset.name||'Uploaded observations';
+    const text=[];
+    const add=value=>{
+      if(Array.isArray(value)){value.forEach(add);return;}
+      if(typeof value==='string'&&value.trim()&&!text.includes(value))text.push(value);
+    };
+    [dataset.description,dataset.comments,dataset.comment,dataset.notes].forEach(add);
+    const p=dataset.provenance??{};
+    for(const key of ['comments','comment','notes','model_note','model_notes','timing_note','uncertainty_note',
+      'processing','starting_parameters_basis','credit','license_note'])add(p[key]);
+    $('dataset-details-text').textContent=text.join('\n\n')||'No description or comments were included with this file.';
+    $('dataset-details-dialog').showModal();
+  };
   $('import-button').onclick=()=>{$('import-error').textContent='';$('import-dialog').showModal();};
   $('x-kind').onchange=()=>$('timing-options').hidden=$('x-kind').value!=='time';
   $('data-file').onchange=async(e)=>{
@@ -1804,6 +1825,7 @@ function bindEvents() {
       const d={name:parsedFile.name,x_kind:$('x-kind').value,y_kind:$('y-kind').value,x:[],y:[],sigma:sc==='none'?null:[],period:Number($('import-period').value),epoch:Number($('import-epoch').value),synthetic:false};
       const read=(row,col)=>{const value=row.cells[col];if(value===undefined||value.trim()===''||!Number.isFinite(Number(value)))throw Error(`Row ${row.line} has an invalid value in column ${col+1}.`);return Number(value);};
       for(const row of parsedFile.rows){d.x.push(read(row,xc));d.y.push(read(row,yc));if(d.sigma)d.sigma.push(read(row,Number(sc)));}
+      if(parsedFile.comments)d.comments=parsedFile.comments;
       installDataset(d);$('import-dialog').close();toast(`Loaded ${d.x.length} observations.`);
     }catch(error){$('import-error').textContent=cleanError(error);}
   };

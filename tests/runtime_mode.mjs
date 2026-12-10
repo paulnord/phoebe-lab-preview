@@ -28,6 +28,7 @@ assert.match(elements.get('engine-title').textContent,/native PHOEBE in Colab/);
 assert.match(elements.get('engine-detail').textContent,/fallback is disabled/);
 assert.match(elements.get('engine-runtime').innerHTML,/Colab Python runtime/);
 assert.equal(elements.get('native-button').disabled,true);
+assert.equal(elements.get('native-button').hidden,true);
 assert.equal(elements.get('data-file').accept,'.csv,.tsv,.txt,.dat,.json');
 assert.match(formats.textContent,/PHOEBE Lab session JSON/);
 assert.match(guide.innerHTML,/native Python process/);

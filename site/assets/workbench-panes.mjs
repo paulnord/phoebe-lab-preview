@@ -4,6 +4,8 @@ export function bindWorkbenchPanes() {
   const workspace = id('workbench'), divider = id('workbench-divider');
   const controls = id('workbench-controls'), plots = id('workbench-plots');
   const tabs = document.querySelector('.workbench-tabs');
+  const mobile = id('workbench-mobile'), mobileActions = id('mobile-plot-actions');
+  const actions = id('plot-action-bar');
   const topbar = document.querySelector('.topbar');
   const plotHeader = plots.querySelector('.plot-pane-header');
   const wide = matchMedia('(min-width: 1101px)');
@@ -22,9 +24,15 @@ export function bindWorkbenchPanes() {
     }
   }
   function syncLayout() {
+    const host = wide.matches ? plotHeader : mobileActions;
+    if (actions.parentElement !== host) {
+      const active = actions.contains(document.activeElement) ? document.activeElement : null;
+      host.prepend(actions);
+      active?.focus({preventScroll:true});
+    }
     workspace.dataset.layout = wide.matches ? 'panes' : 'tabs';
     workspace.style.setProperty('--workbench-top', topbar.getBoundingClientRect().height + 'px');
-    workspace.style.setProperty('--workbench-tabs-height', tabs.getBoundingClientRect().height + 'px');
+    workspace.style.setProperty('--workbench-tabs-height', mobile.getBoundingClientRect().height + 'px');
     if (!wide.matches) {
       // Keep focused legacy controls visible when the viewport crosses the breakpoint.
       const pane = document.activeElement?.closest('[id^="workbench-"]:is(.controls-panel,.main-panel,.fit-rail)');
@@ -36,7 +44,7 @@ export function bindWorkbenchPanes() {
     workspace.dataset.view = name;
     for (const button of tabsButtons) button.setAttribute('aria-pressed', String(button.dataset.workbenchView === name));
     if (scroll && !wide.matches) {
-      const offset = tabs.getBoundingClientRect().height;
+      const offset = mobile.getBoundingClientRect().height;
       window.scrollTo({top: workspace.getBoundingClientRect().top + scrollY - offset});
     }
   }
@@ -49,7 +57,7 @@ export function bindWorkbenchPanes() {
       if (wide.matches) {
         plots.scrollTop += heading.getBoundingClientRect().top - plots.getBoundingClientRect().top - gap;
       } else {
-        window.scrollTo({top: heading.getBoundingClientRect().top + scrollY - tabs.getBoundingClientRect().height - gap});
+        window.scrollTo({top: heading.getBoundingClientRect().top + scrollY - mobile.getBoundingClientRect().height - gap});
       }
     });
   }
@@ -87,7 +95,7 @@ export function bindWorkbenchPanes() {
   });
   const observer = new ResizeObserver(syncLayout);
   observer.observe(topbar);
-  observer.observe(tabs);
+  observer.observe(mobile);
   observer.observe(workspace);
   wide.addEventListener('change', syncLayout);
   syncLayout();

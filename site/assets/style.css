@@ -450,3 +450,31 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .example-card small{margin-top:2px;color:var(--muted);font-size:11px}
 .examples-actions{position:sticky;bottom:-15px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;background:white;border-top:1px solid var(--line)}
 .examples-actions button{flex:none}
+
+/* Keep frequently used actions together; the dataset header opens its complete notes. */
+#workbench .plot-pane-header{display:grid;gap:5px}
+#workbench-mobile{display:none}
+.plot-action-bar,.plot-actions-left,.plot-actions-right{display:flex;align-items:center;gap:6px}
+.plot-action-bar{width:100%;justify-content:space-between;flex-wrap:wrap}
+.plot-actions-right{margin-inline-start:auto}
+.plot-action-bar .button,.plot-action-bar .workbench-stars{font-size:11px;padding:6px 8px;white-space:nowrap}
+.plot-action-bar .example-picker{display:block;min-width:0;margin:0}
+#native-button[hidden]{display:none}
+.dataset-strip #dataset-details-button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;appearance:none;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+#dataset-details-button strong,#dataset-details-button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dataset-details-button #dataset-description{grid-column:1 / -1;margin-top:2px;color:var(--muted);font-size:11px;font-weight:400}
+#dataset-details-button:not(:disabled):hover strong{text-decoration:underline}
+#dataset-details-button:focus-visible{outline:2px solid #624dcc;outline-offset:3px}
+#dataset-details-dialog{width:min(680px,calc(100% - 24px));max-height:85vh;overflow:auto}
+#dataset-details-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+@media(max-width:1100px){
+  #workbench-mobile{display:block;position:sticky;top:0;z-index:8;background:var(--panel);border-bottom:1px solid var(--line)}
+  #workbench-mobile .workbench-tabs{position:static;border-bottom:0}
+  #mobile-plot-actions{padding:0 10px 6px}
+  #mobile-plot-actions .workbench-stars{background:#5143a5;border-color:#5143a5;color:white;font-weight:650}
+}
+@media(max-width:480px){
+  .plot-action-bar,.plot-actions-left,.plot-actions-right{gap:4px}
+  .plot-action-bar .button,.plot-action-bar .workbench-stars{padding:6px}
+  #import-button > span[aria-hidden]{display:none}
+}

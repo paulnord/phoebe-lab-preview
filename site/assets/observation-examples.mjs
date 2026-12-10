@@ -44,5 +44,5 @@ export function observationDataset(preset,parsed){
     throw Error('The published observation table contains a non-numeric time or magnitude.');
   return {name:preset.name,synthetic:false,x_kind:'time',y_kind:'magnitude',
     x:values.map(row=>row[0]),y:values.map(row=>row[1]),period:preset.period,epoch:preset.epoch,
-    time_system:preset.time_system,description:preset.description,provenance:{...preset.provenance}};
+    time_system:preset.time_system,description:preset.description,comments:parsed.comments,provenance:{...preset.provenance}};
 }

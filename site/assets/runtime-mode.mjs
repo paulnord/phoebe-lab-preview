@@ -49,7 +49,7 @@ export function applyColabRuntimeUI(doc,config){
   doc.getElementById('engine-runtime').innerHTML='Calculated by <a href="https://phoebe-project.org/" target="_blank" rel="noreferrer">PHOEBE 2.5.4</a> in this Colab Python runtime';
   doc.querySelector('footer span:last-child').textContent='Uploaded observations stay in this Colab session.';
   const nativeButton=doc.getElementById('native-button');
-  nativeButton.disabled=true;nativeButton.title='The separate PHOEBE file workspace is available in the standalone browser build.';
+  nativeButton.hidden=true;nativeButton.disabled=true;
   const windowButton=doc.getElementById('window-button');
   windowButton.disabled=true;windowButton.title='Colab no longer provides a reliable app-only kernel-port window. Fullscreen remains available when the host grants iframe permission.';
   const workers=doc.getElementById('surface-workers'),workerRow=workers.closest('label');
