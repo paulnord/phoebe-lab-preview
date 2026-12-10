@@ -8,8 +8,9 @@ the current dataset; select Load example when ready.
 The original loader keys and deep links are retained. The three Kepler KIC
 4544587 entries share one target. The G283.7 published V and calibrated local
 starting settings remain distinct, even though they use the same observations.
-Hot-star rows distinguish observations-only filters, Johnson V proxies, and
-synthetic controls. The optional G283.7 preview preset still requires matching
-passband fingerprints.
+Hot-star rows distinguish observations-only filters and Johnson V proxies.
+Synthetic hot-star controls are kept as regression fixtures and can still be
+opened from existing direct links, but are not listed in the picker. The
+optional G283.7 preview preset still requires matching passband fingerprints.
 
 Browser integration: `python tests/grouped_examples_browser.py`.

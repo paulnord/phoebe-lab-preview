@@ -12,7 +12,8 @@ BASE = {
     "observed-sz-her", "observed-v1128-tau", "examples/observed-v2612-oph.json",
     "examples/observed-v693-cas-tess.json",
 }
-HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]}
+HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]
+       if not row["path"].startswith("examples/hot-synthetic-")}
 CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
 
 
@@ -76,9 +77,6 @@ def main():
             count = len(kernel.calls)
             page.wait_for_timeout(200)
             assert len(kernel.calls) == count, "observations-only example triggered compute"
-            load_example(page, "examples/hot-synthetic-ou5-V.json")
-            expect(export).to_be_enabled(timeout=15000)
-            assert kernel.inputs[-1]["dataset"]["synthetic"]
             page.set_viewport_size({"width": 390, "height": 750})
             launch.click()
             expect(dialog).to_be_visible()
@@ -93,6 +91,11 @@ def main():
             m31 = kernel.inputs[-1]
             assert len(m31["dataset"]["radial_velocity"]["rows"]) == 12
             assert m31["parameters"]["primary_teff"] == 48000
+            page.goto(f"http://127.0.0.1:{server.server_port}/?example=hot-synthetic-ou5-V")
+            expect(page.locator("#dataset-name")).to_have_text("Ou 5 · synthetic Johnson V")
+            page.get_by_role("button", name="Results", exact=True).click()
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["dataset"]["synthetic"]
             assert not errors, errors
             launcher.stop_lab()
             plain = launcher.start_lab(ROOT / "site", kernel=False)
@@ -113,7 +116,7 @@ def main():
             os.environ.pop("PHOEBE_HOT_PASSBAND_METADATA", None)
         else:
             os.environ["PHOEBE_HOT_PASSBAND_METADATA"] = old_manifest
-    print("All 32 native and 13 browser catalog keys, explicit load, and observed/synthetic presets passed.")
+    print("Visible native catalog, 13 standalone choices, observed examples and legacy fixture link passed.")
 
 
 if __name__ == "__main__":

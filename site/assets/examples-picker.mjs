@@ -23,12 +23,13 @@ export function exampleEntry(option) {
     return {section:sections[2],group,key,label:title,detail};
   }
   if(option.parentElement?.id==='hot-example-group'){
+    // Keep these regression fixtures in the loader for existing links, not in the menu.
+    if(key.startsWith('examples/hot-synthetic-'))return null;
     const target=option.dataset.target || (key.includes('m31')?'m31':'g2837');
-    const group=key.includes('hot-synthetic-')?'Synthetic controls':hotNames[target]||target;
+    const group=hotNames[target]||target;
     let title=label.split(' · ').slice(1).join(' · ')||label;
-    let detail=key.includes('hot-synthetic-')?'Synthetic Johnson V':'Observations only';
-    if(key.includes('hot-synthetic-'))title=hotNames[target]||label;
-    else if(target==='m31'){
+    let detail='Observations only';
+    if(target==='m31'){
       title='Hβ continuum + primary RVs';
       detail='Johnson V model proxy';
     }else if(key==='examples/observed-g2837.json' || key==='hot-g2837-preview'){
@@ -65,7 +66,7 @@ export function bindExamplesPicker(loadExample) {
     groups.replaceChildren();
     const entries=Array.from(select.options)
       .filter(option=>!option.disabled&&!option.parentElement.hidden&&!option.parentElement.disabled)
-      .map(exampleEntry);
+      .map(exampleEntry).filter(Boolean);
     const added=new Map();
     for(const section of sections){
       const members=entries.filter(entry=>entry.section===section);

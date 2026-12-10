@@ -1,4 +1,4 @@
-import {bindExamplesPicker} from './examples-picker.mjs';
+import {bindExamplesPicker} from './examples-picker.mjs?v=observed-hot-menu1';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
