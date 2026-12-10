@@ -540,16 +540,30 @@ function wrapPhase(value) { return ((value+.5)%1+1)%1-.5; }
 // Fine sliders use integer ticks so small changes survive range-input rounding.
 const timeSpans=['0.00001','0.001','0.01','0.1','1'];
 const zoomOptions={
-  period:{spans:[...timeSpans,'full'],digits:7,unit:' d',fullStep:.01},
-  epoch:{spans:timeSpans,digits:7,unit:' d'},
+  period:{spans:[...timeSpans,'full'],fineSpan:'0.001',digits:7,unit:' d',fullStep:.01},
+  epoch:{spans:timeSpans,wide:'1',fineSpan:'0.001',digits:7,unit:' d'},
+  inclination:{spans:['1','5','full'],digits:2,unit:'°',fullStep:.1},
   eccentricity:{spans:['0.01','full'],digits:4,unit:'',fullStep:.001},
+  omega:{spans:['5','20','full'],digits:1,unit:'°',fullStep:1},
+  radius_primary:{spans:['0.01','0.05','full'],digits:4,unit:'',fullStep:.002},
+  radius_secondary:{spans:['0.01','0.05','full'],digits:4,unit:'',fullStep:.002},
+  fillout_factor:{spans:['0.01','0.05','full'],digits:4,unit:'',fullStep:.005},
   mass_ratio:{spans:['0.01','0.05','0.2','full'],digits:3,unit:'',fullStep:.01,hotStep:.001},
   primary_mass:{spans:['0.01','0.05','0.2','full'],digits:3,unit:' M☉',fullStep:.01},
-  primary_teff:{spans:['500','2000','10000','full'],digits:0,hotTick:100,unit:' K',fullStep:10,hotStep:500},
+  primary_teff:{spans:['500','2000','10000','full'],digits:0,hotTick:10,unit:' K',fullStep:10,hotStep:500},
   temperature_ratio:{spans:['0.001','0.005','0.02','full'],digits:4,unit:'',fullStep:.005,hotStep:.0001},
 };
 const zoomCenters={...DEFAULTS};
 function zoomTick(options) { return (isHot(state.parameters) ? options.hotTick : null) ?? options.tick ?? 10**-options.digits; }
+function valueAtZoomTick(key,count,options) {
+  const center=zoomCenters[key];
+  if(count===0)return center;
+  // Preserve imported values between the rounded display grid points.
+  const [base,exponent='0']=String(center).split('e');
+  const decimals=(base.split('.')[1]?.length??0)-Number(exponent);
+  const precision=Math.min(100,Math.max(options.digits,decimals));
+  return Number((center+count*zoomTick(options)).toFixed(precision));
+}
 function centerSlider(key) {
   zoomCenters[key]=state.parameters[key];
   const control=parameterInputs.get(key);
@@ -559,7 +573,8 @@ function configureZoom(key,{range,min,max}) {
   const span=$(key+'-span').value, options=zoomOptions[key];
   const [lo,hi]=limitsFor(key,min,max,state.parameters);
   if(span==='full'){
-    const step=isHot(state.parameters) ? options.hotStep??options.fullStep : options.fullStep;
+    const step=state.parameters.semidetached && isRadius(key) ? .001
+      : isHot(state.parameters) ? options.hotStep??options.fullStep : options.fullStep;
     Object.assign(range,{min:lo,max:hi,step});
   }else{
     const tick=zoomTick(options), ticks=Math.round(Number(span)/tick);
@@ -569,17 +584,27 @@ function configureZoom(key,{range,min,max}) {
   }
 }
 function addZoom(row,key,title) {
-  const label=document.createElement('label');
-  label.className='slider-zoom';
-  label.append('Drag range ');
+  const tools=document.createElement('div');
+  tools.className='slider-zoom';
+  const fine=document.createElement('button');
+  fine.type='button';fine.id=key+'-fine';fine.className='slider-fine';fine.textContent='Fine';
+  fine.setAttribute('aria-label',title+' fine adjustment');
+  fine.setAttribute('aria-controls','range-'+key);
   const select=document.createElement('select');
   select.id=key+'-span';
   select.setAttribute('aria-label',title+' drag range');
-  const options=zoomOptions[key];
+  const options=zoomOptions[key],wide=options.wide??'full';
   for(const span of options.spans)select.add(new Option(span==='full'?'Full range':'±'+span+options.unit,span));
-  select.value=key==='epoch'?'0.001':'full';
-  select.onchange=()=>{centerSlider(key);updateControlValues();};
-  label.append(select);row.append(label);
+  select.value=options.wide?options.fineSpan:'full';
+  let lastFine=options.fineSpan??options.spans[0];
+  const sync=()=>{
+    if(select.value!==wide)lastFine=select.value;
+    centerSlider(key);updateControlValues();
+  };
+  select.onchange=sync;
+  fine.onclick=()=>{select.value=select.value===wide?lastFine:wide;sync();};
+  fine.setAttribute('aria-pressed',String(select.value!==wide));
+  tools.append(fine,select);row.append(tools);
 }
 
 function editParameterValue(p,key,value,keepCompanionTemperature) {
@@ -623,7 +648,7 @@ function renderControls() {
       const update=(source)=>{
         const inTicks=zoom && source===range && $(key+'-span').value!=='full';
         const entered=source.valueAsNumber;
-        const value=inTicks ? Number((zoomCenters[key]+entered*zoomTick(zoom)).toFixed(zoom.digits)) : entered;
+        const value=inTicks ? valueAtZoomTick(key,entered,zoom) : entered;
         const [lo,hi]=limitsFor(key,min,max,state.parameters);
         if(!Number.isFinite(value)||value<lo||value>hi) {
           updateControlValues();
@@ -662,7 +687,7 @@ function renderControls() {
     state.parameters=next.parameters;
     hotSettingsSnapshot=next.snapshot;
     if(value==='standard' && hotSettingsSnapshot)toast('Standard atmosphere uses standard-range values. Your hot-primary settings are saved for switching back.');
-    Object.keys(hotLimits).forEach(centerSlider);
+    Object.keys(zoomOptions).forEach(centerSlider);
     updateControlValues();parametersChanged(false,true,'hot_atmosphere');
   };
   for(const [id,key,lo,hi] of [['hot-efficiency','hot_efficiency',0,1],['hot-helium','hot_loghefrac',-1.55,-.42]]){
@@ -736,6 +761,9 @@ function updateControlValues() {
     if(zoom){
       configureZoom(key,{range,min,max});
       number.step=zoomTick(zoom);
+      const fine=span!==(zoom.wide??'full');
+      $(key+'-fine').setAttribute('aria-pressed',String(fine));
+      $(key+'-fine').title=fine ? 'Return to the wider drag range' : 'Narrow drag range around this value';
       if(key==='epoch'||key==='period')number.classList.add('time-value');
       range.setAttribute('aria-valuetext',number.value+zoom.unit);
       if(key==='epoch'){
@@ -745,7 +773,8 @@ function updateControlValues() {
     }
     range.value=zoom && span!=='full'
       ? Math.round((value-zoomCenters[key])/zoomTick(zoom)) : value;
-    range.style.setProperty('--fill',100*(Number(range.value)-Number(range.min))/(Number(range.max)-Number(range.min))+'%');
+    const width=Number(range.max)-Number(range.min);
+    range.style.setProperty('--fill',(width>0 ? 100*(Number(range.value)-Number(range.min))/width : 0)+'%');
   }
   const primary=state.parameters.primary_teff, ratio=state.parameters.temperature_ratio;
   parameterInputs.get('temperature_ratio').hint.textContent=hot
@@ -1004,7 +1033,7 @@ function setBusy(busy,fitting=false) {
   $('stop-button').hidden=!busy;
   document.querySelectorAll('.quality').forEach(button=>{button.disabled=fitting;});
   $('tidal-phases').disabled=fitting;
-  $('surface-workers').disabled=fitting||Number($('surface-workers').dataset.supportedWorkers||1)<=1;Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=fitting;});
+  $('surface-workers').disabled=fitting||Number($('surface-workers').dataset.supportedWorkers||1)<=1;Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=$(key+'-fine').disabled=fitting;});
   $('example-choice').disabled=fitting;
   $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
@@ -1465,9 +1494,9 @@ function installDataset(dataset,parameters=null,session=null) {
       ' · '+(dataset.y_kind==='magnitude'?'magnitude':'flux')+' · dashed guides mark phase zero';
   }
   modelHistory.length=0;historyIndex=-1;recordModel();
+  for(const [key,options] of Object.entries(zoomOptions))
+    $(key+'-span').value=options.wide?options.fineSpan:'full';
   $('period-span').value=dataset.x_kind==='time'?'0.001':'full';
-  $('epoch-span').value='0.001';$('eccentricity-span').value='full';
-  for(const key of Object.keys(hotLimits))$(key+'-span').value='full';
   Object.keys(zoomOptions).forEach(centerSlider);
   state.result=null;state.revision++;updateControlValues();updateStats();drawPlots();
   $('dataset-name').textContent=dataset.name||'Uploaded observations';$('dataset-description').textContent=`${dataset.synthetic?'Synthetic observations':'Your observations'} · ${dataset.x.length} points · ${dataset.y_kind==='magnitude'?'magnitudes converted to flux':'normalized flux'}`;

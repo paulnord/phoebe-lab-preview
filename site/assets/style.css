@@ -422,3 +422,8 @@
   #workbench :is(.plot-pane-header,.results-pane-header,.model-toolbar){top:var(--workbench-tabs-height,44px)}
   .plot-pane-header .workbench-stars{display:none}
 }
+
+/* Keep precision controls in the same place on every model slider. */
+div.slider-zoom{gap:.35rem;flex-wrap:wrap}
+.slider-fine{font:inherit;padding:.18rem .38rem;border:1px solid #d7d4df;border-radius:4px;background:#fff;color:var(--ink)}
+.slider-fine[aria-pressed="true"]{background:#efebff;border-color:#b5a9e7;color:#34247a;font-weight:650}
