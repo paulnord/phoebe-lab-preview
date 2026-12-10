@@ -2,6 +2,11 @@
   "schema_version": 1,
   "examples": [
     {
+      "id": "m31",
+      "label": "M 3-1 · Hβ continuum + primary RVs (V model proxy)",
+      "path": "examples/observed-m31.json"
+    },
+    {
       "id": "g2837",
       "label": "PN G283.7−05.1 · Bessell B (179)",
       "path": "examples/hot-atlas-g2837-B.json"

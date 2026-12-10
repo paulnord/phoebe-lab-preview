@@ -17,7 +17,7 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
     role:fitted.has(name)?'fitted':result?.fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value'}));
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
-            {name:'passband',value:'Johnson:V',unit:null,role:'fixed by PHOEBE Lab'});
+            {name:'passband',value:'Johnson:V',unit:null,role:dataset?.model_passband_proxy?'Model proxy for '+dataset.band:'fixed by PHOEBE Lab'});
   if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
     rows.push({name:'primary_atmosphere',value:parameters.hot_atmosphere,unit:null,role:'native hot-primary atmosphere'},
       {name:'companion_heating_efficiency',value:parameters.hot_efficiency,unit:null,role:'forward-model value'});

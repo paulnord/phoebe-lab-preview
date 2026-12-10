@@ -32,7 +32,7 @@ LIMITS = {
     "fillout_factor": (0.05, 0.67),
     "primary_mass": (0.4, 12.0), "primary_teff": (3500.0, 25000.0),
 }
-HOT_LIMITS = {"primary_teff": (40000., 140000.), "primary_mass": (.10, 12.), "radius_secondary": (.015, .33),
+HOT_LIMITS = {"primary_teff": (40000., 140000.), "primary_mass": (.10, 12.), "radius_primary": (.015, .45), "radius_secondary": (.015, .33),
               "temperature_ratio": (.02, 1.40), "mass_ratio": (.03, 1.50)}
 SEMI_LIMITS = dict(LIMITS, radius_primary=(.015, .50), radius_secondary=(.015, .50))
 # A numerical tolerance for comparison at the critical surface, in units of a.

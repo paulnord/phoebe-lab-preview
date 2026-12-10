@@ -14,7 +14,7 @@ import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './
 import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=worker-default2';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
-import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
+import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-proxy1';
 import {bindPrintReport} from './print-report.mjs?v=4';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,8 @@ import {hotPreview} from './hot-local-preview.mjs';
 import {loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
 const isHot=p=>['blackbody','tmap_sdO'].includes(p?.hot_atmosphere);
 const hotLimits={primary_teff:[40000,140000],primary_mass:[.10,12],temperature_ratio:[.02,1.40],mass_ratio:[.03,1.50]};
-const hotSettingKeys=[...Object.keys(hotLimits),'radius_secondary','hot_efficiency','hot_loghefrac'];
+const hotRadiusMax={radius_primary:.45,radius_secondary:.33};
+const hotSettingKeys=[...Object.keys(hotLimits),...Object.keys(hotRadiusMax),'hot_efficiency','hot_loghefrac'];
 const captureHotSettings=p=>Object.fromEntries(hotSettingKeys.map(key=>[key,p[key]]));
 let hotSettingsSnapshot=null, standardStellarSettings=null;
 function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
@@ -32,11 +33,12 @@ function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
     if(isHot(p))snapshot=captureHotSettings(p);
     if(standardStellarSettings)Object.assign(p,standardStellarSettings);
     for(const [key,{min,max}] of controls)if(hotLimits[key]&&(p[key]<min||p[key]>max))p[key]=DEFAULTS[key];
+    if(p.radius_primary>.32)p.radius_primary=DEFAULTS.radius_primary;
     if(p.radius_secondary>.29)p.radius_secondary=DEFAULTS.radius_secondary;
     delete p.hot_atmosphere;delete p.hot_efficiency;delete p.hot_loghefrac;
   }else{
     if(!isHot(p)){
-      standardStellarSettings=Object.fromEntries([...Object.keys(hotLimits),'radius_secondary'].map(key=>[key,p[key]]));
+      standardStellarSettings=Object.fromEntries([...Object.keys(hotLimits),...Object.keys(hotRadiusMax)].map(key=>[key,p[key]]));
       if(snapshot)Object.assign(p,snapshot);
     }
     p.hot_atmosphere=value;
@@ -46,7 +48,7 @@ function switchPrimaryAtmosphere(parameters,value,snapshot,controls) {
   return {parameters:p,snapshot};
 }
 const isRadius=key=>key==='radius_primary'||key==='radius_secondary';
-const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,key==='radius_secondary' ? .33 : max]
+const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,hotRadiusMax[key]??max]
   : [min,p.semidetached&&isRadius(key) ? .50 : max];
 if(!applyColabRuntimeUI(document,colabNativeMode))
   applyBrowserWorkerDefaults(document,navigator.hardwareConcurrency);
@@ -1638,6 +1640,7 @@ function bindEvents() {
     if(!state.dataset)return null;
     const exact=!!currentExact(),record=parameterRecord();
     const notes=[];
+    if(state.dataset.model_passband_proxy)notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');
     if(dragView)notes.push('Displayed overlay: '+previewLabel()+'. Not a completed calculation for the displayed settings.');
     if(!$('previous-curve-key').hidden)notes.push('The dashed previous curve is a comparison, not a new calculation for the current settings.');
     if(!exact){
