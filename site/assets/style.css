@@ -451,7 +451,7 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .examples-actions button{flex:none}
 
 /* Keep frequently used actions together; the dataset header opens its complete notes. */
-#workbench .plot-pane-header{display:grid;gap:5px}
+#workbench .plot-pane-header{display:block}
 #workbench-mobile{display:none}
 .plot-action-bar,.plot-actions-left,.plot-actions-right{display:flex;align-items:center;gap:6px}
 .plot-action-bar{width:100%;justify-content:space-between;flex-wrap:wrap}

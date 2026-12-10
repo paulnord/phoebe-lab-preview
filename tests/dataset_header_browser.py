@@ -23,7 +23,7 @@ def main():
             expect(page.get_by_text("See the stars in the light.", exact=True)).to_have_count(0)
             ids = ("[data-open-orbit].workbench-stars", "#print-report-button", "#import-button", "#browse-examples")
             expect(page.locator("[data-jump-to]")).to_have_count(0)
-            for width in (1280, 390, 320):
+            for width in (1550, 1280, 390, 320):
                 page.set_viewport_size({"width": width, "height": 780})
                 expect(page.locator("#plot-action-bar")).to_be_visible()
                 page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -34,6 +34,14 @@ def main():
                 bar = page.locator("#plot-action-bar").bounding_box()
                 assert abs(boxes[0]["x"] - bar["x"]) <= 1, boxes
                 assert abs(boxes[-1]["x"] + boxes[-1]["width"] - bar["x"] - bar["width"]) <= 1, boxes
+                # Compare with the actual content edge, not just the toolbar's own width.
+                if width > 1100:
+                    content = page.locator(".dataset-strip").bounding_box()
+                    assert abs(bar["x"] - content["x"]) <= 1, (bar, content)
+                    assert abs(bar["x"] + bar["width"] - content["x"] - content["width"]) <= 1, (bar, content)
+                else:
+                    inset = page.locator("#mobile-plot-actions").evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)")
+                    assert abs(bar["x"] + bar["width"] - width + inset) <= 1, bar
                 assert [b["x"] for b in boxes] == sorted(b["x"] for b in boxes)
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             trigger = page.locator("#dataset-details-button")
