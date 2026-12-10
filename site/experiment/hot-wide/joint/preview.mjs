@@ -81,12 +81,11 @@ export function jointPreview(spec, policy) {
     if (f) {
       const correction=coefficients(f,point);
       flux=flux.map((v,j)=>v+correction.reduce((sum,c,k)=>sum+c*basis[mode][j][k],0));
-      if (flux.some(v=>!Number.isFinite(v)||v<=0)) return null;
-      const sorted=flux.slice(0,-1).sort((a,b)=>a-b);
-      const median=(sorted[127]+sorted[128])/2;
-      flux=flux.map(v=>v/median);
     }
-    return {phases:curve.phases,model:flux,hotWide:true,jointHot:true,previewConfidence:tier};
+    if (flux.some(v=>!Number.isFinite(v)||v<=0)) return null;
+    const sorted=flux.slice(0,-1).sort((a,b)=>a-b);
+    const median=(sorted[127]+sorted[128])/2;
+    return {phases:curve.phases,model:flux.map(v=>v/median),hotWide:true,jointHot:true,previewConfidence:tier};
   }
   return {predict,matchesTables,refused:key=>vetoed.has(key)};
 }

@@ -1,0 +1,7 @@
+{
+  "motivation": "The first pooled continuum used all 3600 eligible native curves. Its positive-only intermediate flux check removed 49 blackbody and 47 TMAP rows from the phase-residual fit.",
+  "change": "Use a smooth positive link on median-normalized intermediate flux before fitting the phase correction. Its scale is 0.01 of median flux, the existing curve RMS tolerance. Fit the phase correction on every eligible training curve. Check final flux positivity and retain all native atmosphere, geometry, table, support and confidence checks.",
+  "selection": "Repeat the same grouped working-development grid and source-balanced loss. Use no final or fresh validation outcomes for coefficient fitting, hyperparameter selection, confidence or code branches.",
+  "test": "Use the existing 160 independent paired physical designs with SHA-256 113d3a690ecc3cf3132a15a5db0108fea8f150a06543e4a69d6946760d500351, still unscored. Also replay the historical cases and the previously examined bridge and sweep sets as regression diagnostics.",
+  "release": "Keep the candidate disabled. Apply the same release gate to the completed fit."
+}

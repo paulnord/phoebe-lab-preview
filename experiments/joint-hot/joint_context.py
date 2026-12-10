@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(os.environ.get("JOINT_RESULTS", ROOT / ".qa/joint-hot"))
+OUT = Path(os.environ.get("JOINT_RESULTS", ROOT / ".qa/joint-hot-final"))
 WIDE = Path(os.environ.get("HOT_WIDE", Path.home() / "phoebe-hot-wide"))
 BRIDGE = Path(os.environ.get("M31_EXPERIMENT", Path.home() / "phoebe-m31-bridge/experiments/m31-bridge"))
 for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):

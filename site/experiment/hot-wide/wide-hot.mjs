@@ -58,13 +58,13 @@ export function wideHot(spec,d,p,hashes,grid){
  if(curve)curve.previewConfidence=tier(spec,d.atlas_id,p,co.x);
  return curve;
 }
-export function physicalHotCurve(spec,p,co,grid,measureDepth=false){
+export function physicalHotCurve(spec,p,co,grid,jointFit=false){
  const {r,s,q,ci,night,x}=co,[c,one,two]=spec.models[p.hot_atmosphere].map(f=>coefficients(f,x));
  const sr=r*(1-(1+4*q)*r**3/6),ss=s*(1-(1+4/q)*s**3/6);
  const a1=Math.max(.005,c.reduce((v,z)=>v+z,0)/(1+night));
  const a2=Math.max(.005,c.reduce((v,z,i)=>v+(i%2?-z:z),0)-a1);
  const phases=grid??Array.from({length:257},(_,i)=>-.5+i/256);
- const depths=measureDepth ? [0,0] : null;
+ const depths=jointFit ? [0,0] : null;
  const y=phases.map(ph=>{
   const a=2*Math.PI*ph,side=Math.cos(a),d=Math.hypot(Math.sin(a),ci*side);
   const [R,S,v,amp]=side>=0?[sr,ss,one,a1]:[ss,sr,two,a2];
@@ -74,10 +74,14 @@ export function physicalHotCurve(spec,p,co,grid,measureDepth=false){
   if(depths && (ph===0 || ph===-.5))depths[ph===0?0:1]=Math.max(0,loss);
   return continuum-loss;
  });
- if(y.some(v=>!Number.isFinite(v)||v<=0))return null;
+ if(y.some(v=>!Number.isFinite(v)||(!jointFit&&v<=0)))return null;
  const sorted=y.slice(0,-1).sort((a,b)=>a-b),n=sorted.length;
  const norm=(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2;
- const curve={phases,model:y.map(v=>v/norm),hotWide:true};
+ if(norm<=0)return null;
+ const flux=y.map(v=>v/norm);
+ // Stable softplus on normalized flux, matching the joint phase-residual training.
+ const positive=v=>Math.max(v,0)+.01*Math.log1p(Math.exp(-Math.abs(v)/.01));
+ const curve={phases,model:jointFit?flux.map(positive):flux,hotWide:true};
  if(depths)curve.estimatedDepths=depths.map(value=>value/norm);
  return curve;
 }

@@ -9,7 +9,7 @@ from evaluate import CALIBRATED, lock_check, summarize
 
 def csv_file(name,records):
     with (OUT/name).open("w",newline="") as f:
-        w=csv.DictWriter(f,fieldnames=list(records[0]));w.writeheader();w.writerows(records)
+        w=csv.DictWriter(f,fieldnames=list(records[0]),lineterminator="\n");w.writeheader();w.writerows(records)
 
 def ranges(training):
     groups=collections.defaultdict(list)
@@ -125,14 +125,18 @@ def make():
     n_ordinary=sum(v["identical"] for v in ordinary["ordinary"].values())
     rblind=summarize(blind);native=sum(r["ok"] for r in refs);refusal=rblind["refusals"]
     fresh_bridge=summarize([r for r in blind if r["zone"]!="wide"])
+    bridge_by_mode={m:summarize([r for r in blind if r["zone"]!="wide" and r["mode"]==m]) for m in MODES}
+    center={r["mode"]:r["joint"]["metric"] for r in replay if r["panel"]=="anchor" and r["design"]=="pilot-M31"}
     tmap=sweep["sweep-join-wide-target-000833/tmap_sdO/sweep"]["summary"]["joint"]
+    red_losses=sum(row["old_tier"]==row["joint_tier"]=="outside" for row in losses)
+    red_refusals=[r for r in blind if not r["native"] and r["joint"]["tier"]=="outside"]
     root_report=OUT/"REPORT.md"
     text=[
       "# Joint hot-primary Johnson V preview",
       "",
-      "The candidate fits all 2,400 original hot-wide training curves together with 1,200 new M 3-1 curves. The combined corpus has 2,024 blackbody and 1,576 TMAP sdO curves. Each atmosphere has one continuous fit across the full physical range. Both its Roche eclipse model and its smooth phase correction use the combined inputs. The example name selects neither the coefficients nor the confidence tier. Ordinary-binary prediction and native calculation continue through their existing code.",
+      "The candidate fits all 2,400 original hot-wide training curves together with 1,200 new M 3-1 curves. The combined corpus has 2,024 blackbody and 1,576 TMAP sdO curves. Each atmosphere has one continuous fit across the full physical range. Both its Roche eclipse model and its smooth phase correction use the combined inputs. The physical settings and chosen atmosphere determine the flux and confidence tier for each eligible example. Ordinary-binary prediction and native calculation continue through their existing code.",
       "",
-      f"**Release held.** The joint model retained {reg['still_passing']}/{reg['previously_passing']} historical numerical passes and gained {gained} others. {reg['now_failing']} former passes now fail a curve or eclipse tolerance and {reg['now_blank']} are blank. All {len(was_cal)} previously passing green/yellow cases still pass numerically, with {reg['still_calibrated_passing']} retaining a green/yellow tier. On the full set of 975 historical hot cases, the current preview has {hist['baseline']['all_numeric_pass']} numerical passes and the joint fit has {hist['joint']['all_numeric_pass']}. [Case-by-case losses](historical-regressions.csv)",
+      f"**Release held.** The joint model retained {reg['still_passing']}/{reg['previously_passing']} historical numerical passes and gained {gained} others. Of the former passes, {reg['now_failing']} failed a curve or eclipse tolerance and {reg['now_blank']} went blank. Both versions marked {red_losses} of the lost cases red. All {len(was_cal)} previously passing green/yellow cases still pass numerically, with {reg['still_calibrated_passing']} retaining a green/yellow tier. On the full set of 975 historical hot cases, the current preview has {hist['baseline']['all_numeric_pass']} numerical passes and the joint fit has {hist['joint']['all_numeric_pass']}. [Case-by-case losses](historical-regressions.csv)",
       "",
       "## Fresh native validation",
       "",
@@ -140,19 +144,23 @@ def make():
       "",
       "| Zone | Primary | Native / requested | Joint tiers | Pass / green + yellow | Missed / invented in green + yellow | Qualified |",
       "|---|---|---:|---:|---:|---:|---|",*zone_lines,"",
-      f"On the fresh bridge, {fresh_bridge['joint']['certified']}/{fresh_bridge['joint']['green_yellow']} calibrated predictions passed. Across all 320 fresh requests, the joint preview drew {rblind['joint']['any_on_refusal']} guides on native refusals, including {rblind['joint']['calibrated_on_refusal']} green or yellow. Native refusal counts were "+", ".join(f"{n} {k}" for k,n in refusal.items())+". [All tiers, eclipse errors and refusal counts](coverage.csv) · [Fresh physical designs](blind-designs.json) · [Native curves and refusal text](blind-native.jsonl.gz)",
+      f"On the fresh bridge, {fresh_bridge['joint']['certified']}/{fresh_bridge['joint']['green_yellow']} calibrated predictions passed. Across all 320 fresh requests, {refusal.get('atmosphere guard, secondary',0)} hit the secondary-atmosphere safeguard and {refusal.get('atmosphere guard, primary',0)} hit the primary-atmosphere safeguard. Among the refused cases, {len(red_refusals)} received a red guide (Ou 5, TMAP) and {rblind['joint']['calibrated_on_refusal']} received a green or yellow guide. [All tiers, eclipse errors and refusal counts](coverage.csv) · [Fresh physical designs](blind-designs.json) · [Native curves and refusal text](blind-native.jsonl.gz)",
+      "",
+      f"On those same 120 fresh bridge designs, the separate M 3-1 candidate gave {bridge_by_mode['tmap_sdO']['separate']['certified']} calibrated TMAP passes and zero blackbody guides. The shared fit gave {bridge_by_mode['tmap_sdO']['joint']['certified']} calibrated TMAP passes and {bridge_by_mode['blackbody']['joint']['certified']} calibrated blackbody passes. All {bridge_by_mode['tmap_sdO']['joint']['all_numeric_pass']} TMAP curves drawn passed numerically. Blackbody guides invented {bridge_by_mode['blackbody']['joint']['all_invented']} shallow eclipses, all in the red tier. The published dev preview was blank on all 240 requests.",
       "",
       "## Sweeps and regressions",
       "",
-      f"The same physical input produced identical flux samples, confidence and availability in {eq:,} cross-example comparisons. Evaluable cold Johnson V inputs share the model under the same atmosphere. The M 3-1 observational route requires its Johnson V proxy. Existing model/passband exclusions, the Hen 2-11 blackbody restriction and native refusals still apply. The historical native status cache is keyed by physics and atmosphere with both table hashes checked. The fresh physical designs had no match in that cache or in the training, development or earlier test sets.",
+      f"The same physical input produced identical flux samples, confidence and availability in {eq:,} cross-example comparisons. These comparisons used the same Johnson V tables and atmosphere with an empty live native-result history. The M 3-1 observational route requires its Johnson V proxy. Existing model/passband exclusions, the Hen 2-11 blackbody restriction and native refusals still apply. The historical native status cache is keyed by physics and atmosphere with both table hashes checked. The fresh physical designs had no match in that cache or in the training, development or earlier test sets.",
       "",
-      f"Across 150 independent slider settings per atmosphere, the joint candidate produced {sum(s['jump'] for s in steps)} jumps over the 0.02 native-referenced step tolerance and {sum(s['dropout'] for s in steps)} rendered-to-blank transitions. On the TMAP path toward PN G283.7 it drew {tmap['drawn']}/21 curves and {tmap['certified']}/21 were calibrated passes. Gray bands in the figure identify unvalidated red settings. Both examples give identical joint curves at each available setting including the common endpoint. [Example sweeps](joint-sweeps.png) · [All paths and dropouts](sweeps.csv)",
+      f"Across 150 independent slider settings per atmosphere, the joint candidate produced {sum(s['jump'] for s in steps)} jumps over the 0.02 native-referenced step tolerance and {sum(s['dropout'] for s in steps)} rendered-to-blank transitions. On the TMAP path toward PN G283.7 it drew {tmap['drawn']}/21 curves and {tmap['certified']}/21 were calibrated passes. In the lower panels, lines show native eclipse depths, dots show the joint estimates and gray bands identify unvalidated red settings. Both examples give identical joint curves at each available setting including the common endpoint. [Example sweeps](joint-sweeps.png) · [All paths and dropouts](sweeps.csv)",
+      "",
+      f"At the M 3-1 starting model both atmospheres recovered both eclipses. The normalized-flux RMS was {center['blackbody']['rms']*100:.4f}% for blackbody and {center['tmap_sdO']['rms']*100:.4f}% for TMAP.",
       "",
       f"All {n_ordinary:,} ordinary browser regression outputs agreed. All 600 browser sweep routes matched their numerical tiers. On 208 actual M 3-1 input events with a test native handoff, the input-to-draw p95 was {latency['current']:.1f} ms for the current preview and {latency['joint']:.1f} ms for the joint fit. The browser cleared its guide after a native refusal. [Real slider measurements](real-sliders.json) · [Browser regression results](browser/browser-results.json)",
       "",
       "## Training and scope",
       "",
-      "Original fit IDs and new fit IDs match the two earlier frozen manifests. Both atmosphere curves and all members of a slider sweep stayed together during model selection and calibration. The 2,400-curve total includes the original hot-wide working development curves, as in the original final fit. Group-held-out predictions and independent pilot neighborhoods calibrated confidence. Historical final sets, independent cases, the earlier sealed bridge and all 160 fresh designs contributed zero fitted light curves. Previously known native support is disclosed separately from curve training. The numerical tests were scored after the new weights, routing and thresholds were frozen.",
+      "Original fit IDs and new fit IDs match the two earlier frozen manifests. Every curve contributed to both the continuum and the phase correction. The eclipse-shape terms use the curves with measurable occultation. A smooth positive flux prior allowed the phase correction to use 96 curves skipped by the first joint fit. Both atmosphere curves and all members of a slider sweep stayed together during model selection and calibration. The 2,400-curve total includes the original hot-wide working development curves, as in the original final fit. Group-held-out predictions and independent pilot neighborhoods calibrated confidence. Historical final sets, independent cases, the earlier sealed bridge and all 160 fresh designs contributed zero fitted light curves. Historical panels were replayed as diagnostics. The fresh validation scores were opened after the complete-corpus correction, its weights, routing and thresholds were frozen.",
       "",
       f"All {len(protected)} protected input fingerprints, the frozen bridge artifacts, and the official Bolometric and Johnson V fingerprints matched. The comparison is synthetic Johnson V. The observed EFOSC2 #743 photometry was excluded from the fit. [Training ranges](training-ranges.csv) · [Combined training curves](training-curves.jsonl.gz) · [Fit provenance and table hashes](fit-lock.json) · [Fresh case scores](blind-scores.jsonl.gz) · [Historical and sweep scores](replay-scores.jsonl.gz)",
     ]
@@ -162,7 +170,7 @@ def make():
           fresh_attempts=len(refs),fresh_native=native,fresh_refusals=refusal,fresh_by_mode={m:summarize([r for r in blind if r["mode"]==m]) for m in MODES},
           fresh_bridge=fresh_bridge,fresh_wide=summarize(groups["wide"]),historical=hist,gained_historical=gained,
           formerly_calibrated_numerical_passes=sum(allgood(r["joint"]) for r in was_cal),ordinary_identical=n_ordinary,p95_ms=latency,
-          jumps=sum(s["jump"] for s in steps),dropouts=sum(s["dropout"] for s in steps),verified_protected_inputs=len(protected),promotable=False))
+          jumps=sum(s["jump"] for s in steps),dropouts=sum(s["dropout"] for s in steps),verified_protected_inputs=len(protected),promotable=bool(not losses and all(row["qualified"] for row in metrics) and not rblind["joint"]["any_on_refusal"] and latency["joint"]<=33)))
     print(root_report,flush=True)
 
 if __name__=="__main__":make()

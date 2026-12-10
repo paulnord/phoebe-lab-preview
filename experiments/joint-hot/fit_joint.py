@@ -55,15 +55,29 @@ def native_depths(r):
     delta=CubicSpline(np.linspace(-.5,.5,len(z)),z,bc_type="periodic")(grid)-np.array(r["relative_flux"])[:-1]
     return np.array([max(0.,np.max(delta[np.abs((grid-k+.5)%1-.5)<.11])) for k in (0.,.5)])
 
-def core_depths(core,p):
+def core_values(core,p):
     x,night=model.physical(p)
     values=[np.r_[1.,x]@b+np.exp(-.5*np.sum((a-x)**2,axis=1)/w**2)@alpha for a,b,alpha,w in core[p["hot_atmosphere"]]]
     c,one,two=values
     a1=max(.005,c.sum()/(1+night));a2=max(.005,c@((-1.)**np.arange(len(c)))-a1)
     h,e1,e2,_=model.terms(p,GRID)
     loss=a1*(e1@one)+a2*(e2@two)
-    median=np.median((h@c-loss)[:-1])
-    return [max(0.,loss[128]/median),max(0.,loss[0]/median)]
+    signed=h@c-loss
+    median=np.median(signed[:-1])
+    if not np.isfinite(median) or median<=0: raise ValueError("Unusable core median")
+    normalized=signed/median
+    # A smooth positive flux prior lets all native curves contribute to the residual.
+    positive=.01*np.logaddexp(0.,normalized/.01)
+    return positive,[max(0.,loss[128]/median),max(0.,loss[0]/median)]
+
+def residual_models(core,batch,widths):
+    estimates=np.array([core_values(core,r["parameters"])[0] for r in batch])
+    if not np.isfinite(estimates).all(): raise ValueError("Nonfinite work prediction")
+    delta=np.array([bridge.aligned(r) for r in batch])-estimates
+    targets=np.fft.rfft(delta[:,:-1],axis=1).real[:,:bridge.HARMONICS+1]*(2/256)
+    targets[:,0]*=.5
+    points=np.array([bridge.x_for(r["parameters"]) for r in batch])
+    return {w:model.fit_function(points,targets,w) for w in widths if w is not None}
 
 def batch_model(rows,mode,length):
     batch=[r for r in rows if r["parameters"]["hot_atmosphere"]==mode]
@@ -71,7 +85,9 @@ def batch_model(rows,mode,length):
     return spec,model.prepare(spec),batch
 
 def predict(core, residual, r):
-    return bridge.corrected(core,residual,r["parameters"])
+    p=r["parameters"]
+    y=core_values(core,p)[0]+bridge.residual(residual,bridge.x_for(p))
+    return y/np.median(y[:-1]) if np.isfinite(y).all() and min(y)>0 else None
 
 def select_model(training,tuning):
     choices={};trials={}
@@ -80,7 +96,7 @@ def select_model(training,tuning):
         cases=[r for r in tuning if r["parameters"]["hot_atmosphere"]==mode and "flux" in r.get("horizon",{})]
         for length in CORE_LENGTHS:
             _,core,batch=batch_model(training,mode,length)
-            residuals=bridge.residual_fits(core,batch,RESIDUAL_LENGTHS)
+            residuals=residual_models(core,batch,RESIDUAL_LENGTHS)
             for width in RESIDUAL_LENGTHS:
                 res=bridge.bake(residuals.get(width)); by=collections.defaultdict(list)
                 for r in cases:
@@ -100,7 +116,8 @@ def fit(rows,choices):
     for mode,(length,width) in choices.items():
         base,core,batch=batch_model(rows,mode,length)
         models[mode]=base["models"][mode]
-        correction[mode]=bridge.residual_fits(core,batch,(width,))[width] if width else None
+        correction[mode]=residual_models(core,batch,(width,))[width] if width else None
+        if width: assert len(correction[mode]["x"])==len(batch)
     return models,correction
 
 def calibration(cases,models,residuals):
@@ -114,7 +131,7 @@ def calibration(cases,models,residuals):
         good=bool(m and m["good"])
         records.append(dict(id=r["id"],source=r["source"],mode=mode,group=r["group"],cell=cell(p),regime=bridge.geom(p),
                      x=bridge.x_for(p).tolist(),good=good,strict=bool(good and m["rms"]<=.005 and m["depth"]<=.01 and (m["width"] or 0)<=.01),
-                     estimated=core_depths(core,p),true_depth=native_depths(r).tolist(),metrics=m))
+                     estimated=core_values(core,p)[1],true_depth=native_depths(r).tolist(),metrics=m))
     return records
 
 def depth_margins(cal):
@@ -191,7 +208,7 @@ def main():
           ids=[r["id"] for r in training],counts=dict(collections.Counter(r["source"]+"/"+r["parameters"]["hot_atmosphere"] for r in training)),
           source_locks={str(p):digest(p) for p in [WIDE/"runs/freeze.json",WIDE/"runs/curves.jsonl",WIDE/"runs/manifest.jsonl",
             BRIDGE/"results/candidate-lock.json",BRIDGE/"results/native-curves.jsonl.gz",BRIDGE/"results/sealed-designs.json",
-            WIDE/"dev-validation/manifest.json",HERE/"fit_joint.py",HERE/"joint_context.py",WIDE/"src/model.py",BRIDGE/"learn.py"]},
+            WIDE/"dev-validation/manifest.json",HERE/"fit_joint.py",HERE/"joint_context.py",HERE/"full-corpus-protocol.json",WIDE/"src/model.py",BRIDGE/"learn.py"]},
           blind=blind["sha256"],training_corpus=digest(OUT/"training-curves.jsonl.gz"),table_sha256=spec["tables"]))
     print("Frozen",weights_hash,policy_hash,"calibrators",len(cv),"threshold margins",margins,flush=True)
 
