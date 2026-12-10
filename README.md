@@ -20,6 +20,8 @@ same-origin. raw.githack shows a third-party-content notice on first open.
 
 See the [PHOEBE Lab design specification](docs/PHOEBE_LAB_DESIGN_SPEC.md) for the feature ledger, runtime contracts, scientific assumptions, and rebuild acceptance checks. Update the relevant feature IDs and checks when changing observable behavior.
 
+See [How Instant Preview works](docs/INSTANT_PREVIEW.md) for model architecture, training artifacts, validation, and rebuild steps.
+
 ## Use the lab
 
 Open the site in a recent desktop browser. The initial download is about 60 MB
