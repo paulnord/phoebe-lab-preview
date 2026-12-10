@@ -37,6 +37,26 @@ def main():
             };""")
             page.goto(url)
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
+            summary = page.locator("#orbit-summary")
+            expect(summary).to_contain_text("Relative semimajor axis")
+            expect(summary).to_contain_text("displayed RVs do not set the scale")
+            expect(summary).to_contain_text("Primary radius")
+            groups = page.locator("#parameter-controls > section")
+            assert groups.locator("h3").all_text_contents() == [
+                "Orbit & timing", "Size & shape", "Mass & temperature"]
+            def widths(width):
+                page.set_viewport_size({"width": width, "height": 780})
+                page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+                return page.locator("#light-curve").bounding_box()["width"], [
+                    group.bounding_box()["x"] for group in groups.all()]
+            narrow, desktop_columns = widths(1280)
+            wide, _ = widths(1550)
+            assert wide > narrow and len(set(desktop_columns)) == 3
+            assert len(set(widths(850)[1])) == 2
+            assert len(set(widths(400)[1])) == 1
+            widths(1280)
+            live_values = summary.locator("dd").all_text_contents()
             calls = list(kernel.calls)
             page.get_by_role("button", name="Print report", exact=True).click()
             report = page.locator("#print-report-content")
@@ -44,10 +64,25 @@ def main():
             expect(report).to_contain_text("Residual RMS: 0.0000")
             expect(report).to_contain_text("Radial velocities")
             expect(report).to_contain_text("Current model settings")
+            expect(report).to_contain_text("Orbit & stars")
+            derived = report.locator("table").first.locator("tbody tr td:nth-child(2)")
+            assert derived.all_text_contents() == live_values
             expect(report).to_contain_text("Standard (CK2004)")
             view_images = report.locator(".report-perspectives img")
             expect(view_images).to_have_count(2)
             assert view_images.nth(0).get_attribute("src") != view_images.nth(1).get_attribute("src")
+            assert view_images.nth(1).evaluate("""img => {
+                const c=document.createElement('canvas');
+                c.width=img.naturalWidth; c.height=img.naturalHeight;
+                const ctx=c.getContext('2d');
+                ctx.drawImage(img,0,0);
+                const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+                for(let i=0;i<pixels.length;i+=4){
+                    if(pixels[i]===73 && pixels[i+1]===54 && pixels[i+2]===121 && pixels[i+3]===255)return true;
+                }
+                return false;
+            }"""), "printed overhead orbit lost its dark opaque dash"
+
             expect(report).to_contain_text("Earth view")
             expect(report).to_contain_text("View from above")
             assert report.locator("img").count() >= 5
@@ -79,6 +114,13 @@ def main():
             expect(report).to_contain_text("no current exact PHOEBE result")
             expect(report).to_contain_text("No current exact fit statistics")
             expect(report).not_to_contain_text("Residual RMS: 0.0000")
+            page.get_by_role("button", name="Close print report").click()
+            mass=page.locator("#number-primary_mass")
+            mass.fill("2.5")
+            mass.dispatch_event("change")
+            expect(summary.locator("dt").filter(has_text="Primary mass").locator("xpath=following-sibling::dd[1]")).to_have_text("2.5 M☉")
+            expect(page.locator("#rv-mass-scale")).to_contain_text("2.5 M☉")
+
             kernel.hold.set()
             assert not errors, errors
             browser.close()

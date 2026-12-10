@@ -91,7 +91,7 @@ export function orthographicScale(width,height,radius,zoom=1) {
   return Math.min((width-24)/(2*radius),(height-54)/(2*radius))*factor;
 }
 
-function orbitPainter(p, view, surface) {
+function orbitPainter(p, view, surface, print=false) {
   const camera=orbitCamera(p,view),position=orbitProjection(p,view), paths=[[],[]], radii=[p.radius_primary,p.radius_secondary];
   const extents=surface?.extents??radii;
   for(let j=0;j<144;j++){
@@ -106,7 +106,8 @@ function orbitPainter(p, view, surface) {
     if(!(scale>0))return;
     const px=x=>w/2+x*scale,py=y=>cy+y*scale;
     paths.forEach((path,k)=>{
-      ctx.strokeStyle=colors[k]+'88';ctx.setLineDash([4,4]);ctx.beginPath();
+      ctx.strokeStyle=print?(k?'#493679':'#745018'):colors[k]+'88';
+      ctx.lineWidth=print?2:1;ctx.setLineDash(print?[7,4]:[4,4]);ctx.beginPath();
       path.forEach(({x,y},j)=>j?ctx.lineTo(px(x),py(y)):ctx.moveTo(px(x),py(y)));
       ctx.closePath();ctx.stroke();ctx.setLineDash([]);
     });
@@ -171,7 +172,7 @@ export function nativeOrbitRadius(mesh,p) {
   return Math.max(.01,...projected.triangles.flatMap(triangle=>triangle.points.map(point=>Math.hypot(...point))));
 }
 
-function nativeOrbitPainter(p,view,mesh) {
+function nativeOrbitPainter(p,view,mesh,print=false) {
   const camera=orbitCamera(p,view),position=orbitProjection(p,view),paths=[[],[]];
   for(let j=0;j<72;j++){
     const phase=j/72,pos=position(phase);
@@ -185,7 +186,8 @@ function nativeOrbitPainter(p,view,mesh) {
     const scale=orthographicScale(w,h,radius,zoom);
     const px=x=>w/2+x*scale,py=y=>cy+y*scale;
     paths.forEach((path,k)=>{
-      ctx.strokeStyle=colors[k]+'55';ctx.setLineDash([4,4]);ctx.beginPath();
+      ctx.strokeStyle=print?(k?'#493679':'#745018'):colors[k]+'55';
+      ctx.lineWidth=print?2:1;ctx.setLineDash(print?[7,4]:[4,4]);ctx.beginPath();
       path.forEach(({x,y},j)=>j?ctx.lineTo(px(x),py(y)):ctx.moveTo(px(x),py(y)));
       ctx.closePath();ctx.stroke();ctx.setLineDash([]);
     });
@@ -238,6 +240,29 @@ function drawCurve(canvas, curve, phase) {
   }
 }
 
+// Compare projected center separations; this is a geometric view selection,
+// not an eclipse-contact solver or a new native PHOEBE calculation.
+export function reportOrbitPhase(p){
+  if(!p.eccentricity)return .25;
+  const position=orbitProjection(p,'earth');
+  const separation=phase=>{
+    const [a,b]=position(phase).stars;
+    return (a.x-b.x)**2+(a.y-b.y)**2;
+  };
+  const count=256;
+  let best=0,value=separation(0);
+  for(let i=1;i<count;i++){
+    const phase=i/count,next=separation(phase);
+    if(next>value){best=phase;value=next;}
+  }
+  let lo=best-1/count,hi=best+1/count;
+  for(let i=0;i<24;i++){
+    const a=(2*lo+hi)/3,b=(lo+2*hi)/3;
+    if(separation(a)<separation(b))lo=a;else hi=b;
+  }
+  return ((lo+hi)/2+1)%1;
+}
+
 // Paint two static views without opening the viewer or requesting a fresh mesh.
 export function snapshotOrbitViews(parameters, mesh=null) {
   const constrained=parameters.contact||parameters.semidetached;
@@ -248,13 +273,13 @@ export function snapshotOrbitViews(parameters, mesh=null) {
   canvas.setAttribute('aria-hidden','true');
   document.body.append(canvas);
   try {
-    const phase=.25;
+    const phase=reportOrbitPhase(p);
     const shape=mesh?'Cached native PHOEBE surface':constrained?'Stellar centers only; no current native surface was cached':detachedSurface?'Detached Roche shape preview':'Round-disk geometry preview';
     return ['earth','above'].map(mode=>{
-      const paint=mesh?nativeOrbitPainter(p,mode,mesh):orbitPainter(p,mode,detachedSurface);
+      const paint=mesh?nativeOrbitPainter(p,mode,mesh,true):orbitPainter(p,mode,detachedSurface,true);
       paint(canvas,phase);
       return {title:mode==='earth'?'Earth view':'View from above', image:canvas.toDataURL('image/png'),
-              caption:shape+' · phase '+phase.toFixed(2)};
+              caption:shape+' · widest sky separation · phase '+phase.toFixed(3)};
     });
   } finally {canvas.remove();}
 }

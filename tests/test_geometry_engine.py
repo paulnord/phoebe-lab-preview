@@ -96,6 +96,11 @@ def test_native_semi_surface_mesh_has_two_lobed_components(donor):
     assert result["source"].startswith("native PHOEBE 2.5.4")
     assert result["geometry"]=="semi" and result["donor"]==donor
     assert result["frame"]=="component_local" and len(result["components"])==2
+    ratios=result["radius_over_sma"]
+    assert set(ratios)=={"primary","secondary"}
+    free="secondary" if donor=="primary" else "primary"
+    assert ratios[free]==pytest.approx(values(donor)[f"radius_{free}"])
+    assert ratios[donor]>0
     for component in result["components"]:
         triangles=np.asarray(component["triangles"])
         assert triangles.ndim==3 and triangles.shape[1:]==(3,3) and np.isfinite(triangles).all()
@@ -109,6 +114,8 @@ def test_native_contact_surface_is_connected_at_neck_and_cached():
     again=m.surface_mesh({"parameters":p,"triangles":500})
     assert result is again
     assert result["geometry"]=="contact" and result["frame"]=="primary_origin"
+    assert all(.1<r<.75 for r in result["radius_over_sma"].values())
+    assert set(result["radius_over_sma"])=={"primary","secondary"}
     neck=result["neck"];parts=[np.asarray(c["triangles"]) for c in result["components"]]
     assert .2<neck<.8
     assert parts[0][...,0].max()>=neck-0.06

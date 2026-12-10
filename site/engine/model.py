@@ -481,11 +481,17 @@ def _cached_orbit_surface(shape_values, requested_triangles):
         if triangles.ndim != 3 or triangles.shape[1:] != (3, 3) or not np.isfinite(triangles).all():
             raise ValueError("PHOEBE returned an incomplete orbit surface mesh.")
         components.append({"name": star, "triangles": np.round(triangles, 9).tolist()})
+    sma = float(b.get_value("sma", component="binary", context="component"))
+    radius_over_sma = {
+        star: float(b.get_value("requiv", component=star, context="component")) / sma
+        for star in b.hierarchy.get_stars()
+    }
     result = {"schema": 1, "source": f"native PHOEBE {phoebe.__version__}",
               "geometry": "contact" if p["contact"] else "semi", "donor": p["donor"],
               "frame": "primary_origin" if p["contact"] else "component_local",
               "phase": 0.0, "triangles_requested": int(requested_triangles),
-              "triangles_actual": actual, "components": components}
+              "triangles_actual": actual, "components": components,
+              "radius_over_sma": radius_over_sma}
     if p["contact"]:
         import libphoebe
         q = float(p["mass_ratio"])

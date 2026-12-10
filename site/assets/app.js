@@ -3,10 +3,10 @@ import {contactTemperaturePreview} from '../experiment/contact-temperature-previ
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
 import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=timing1';
-import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=print-report1';
+import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-summary1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
-import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=absolute-scale1';
+import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=print-contrast1';
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
@@ -14,7 +14,8 @@ import {applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNa
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=published2';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=absolute-scale1';
-import {bindPrintReport} from './print-report.mjs?v=1';
+import {bindPrintReport} from './print-report.mjs?v=2';
+import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 import {hotPreview} from './hot-local-preview.mjs';
@@ -52,25 +53,23 @@ const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
   eccentricity:.268,omega:329,temperature_ratio:.935,mass_ratio:.84,
   primary_mass:1.89,primary_teff:6300,distortion:true,irradiation:true};
 const GROUPS = [
-  {name:'Orbit',items:[
+  {name:'Orbit & timing',items:[
+    ['period','Orbital period',.1,100,.01,7,'d','Use the arrow keys on a zoomed slider to step by 0.0000001 day.'],
+    ['epoch','Primary-eclipse epoch',-1e9,1e9,.001,7,'d','Time of phase zero, in the same time system as your observations.'],
     ['inclination','Inclination',0,90,.1,1,'°','0° is face-on. At 90° the orbit is edge-on.'],
     ['eccentricity','Eccentricity',0,.50,.001,4,'','Zero is a circular orbit. Increasing eccentricity brings the stars closer together at periastron.'],
     ['omega','Periastron angle',0,360,1,0,'°','The orientation of an eccentric orbit.'],
   ]},
-  {name:'The stars',items:[
+  {name:'Size & shape',items:[
     ['radius_primary','Primary radius / separation',.015,.32,.002,3,'','Larger stars generally make broader eclipses.'],
     ['radius_secondary','Secondary radius / separation',.015,.29,.002,3,'','Compare the eclipse widths and depths.'],
     ['fillout_factor','Contact fill-out factor',.05,.67,.005,3,'','Sets the shared Roche-envelope potential in contact mode.'],
-    ['temperature_ratio','Temperature ratio T₂ / T₁',.40,1.40,.005,3,'','Watch the relative depths of the two eclipses.'],
-    ['mass_ratio','Mass ratio M₂ / M₁',.14,1.5,.01,2,'','At fixed fractional radii, changing mass ratio mainly shifts surface gravity in the spherical preview.'],
   ]},
-  {name:'Stellar scale',items:[
+  {name:'Mass & temperature',items:[
     ['primary_mass','Primary mass',.4,12,.01,2,'M☉','Enter a measured mass if available. Also sets the radial-velocity scale.'],
+    ['mass_ratio','Mass ratio M₂ / M₁',.14,1.5,.01,2,'','At fixed fractional radii, changing mass ratio mainly shifts surface gravity in the spherical preview.'],
     ['primary_teff','Primary temperature',3500,25000,10,0,'K','Changes both stars at fixed T₂/T₁. Tested examples have wider temperature previews; other systems can show a rough red preview after an exact run.'],
-  ]},
-  {name:'Timing',items:[
-    ['period','Orbital period',.1,100,.01,7,'d','Use the arrow keys on a zoomed slider to step by 0.0000001 day.'],
-    ['epoch','Primary-eclipse epoch',-1e9,1e9,.001,7,'d','Time of phase zero, in the same time system as your observations.'],
+    ['temperature_ratio','Temperature ratio T₂ / T₁',.40,1.40,.005,3,'','Watch the relative depths of the two eclipses.'],
   ]},
 ];
 const state = {parameters:{...DEFAULTS},quality:'preview',dataset:null,fileDefaults:null,result:null,revision:0,ready:false,busy:false,fitting:false,queued:false,worker:null,request:0,current:null};
@@ -592,7 +591,6 @@ function renderControls() {
   for (const group of GROUPS) {
     const section=document.createElement('section');section.className='parameter-group';
     const heading=document.createElement('h3');heading.textContent=group.name;section.append(heading);
-    if(group.name==='Timing') { section.classList.add('timing-group');heading.title='Timing values are in days.'; }
     for(const [key,label,min,max,step,digits,unit,help] of group.items) {
       const row=document.createElement('div');row.className='parameter';row.dataset.parameter=key;
       const top=document.createElement('div');top.className='parameter-label';
@@ -613,7 +611,9 @@ function renderControls() {
         hold.append(box,' Keep companion temperature fixed');
         wrap.append(hold);row.append(wrap);
       }
-      const hint=document.createElement('small');hint.className='parameter-help';hint.textContent=help;row.append(hint);section.append(row);
+      const hint=document.createElement('small');hint.className='parameter-help';hint.id='help-'+key;hint.textContent=help;
+      number.setAttribute('aria-describedby',hint.id);range.setAttribute('aria-describedby',hint.id);
+      row.title=help;row.append(hint);section.append(row);
       parameterInputs.set(key,{number,range,digits,min,max,title,hint});
       const update=(source)=>{
         const inTicks=zoom && source===range && $(key+'-span').value!=='full';
@@ -758,6 +758,7 @@ function updateControlValues() {
     const name=free ? `Free ${key==='radius_primary'?'primary':'secondary'} radius / separation` : ordinary;
     item.title.textContent=name;item.number.setAttribute('aria-label',name);item.range.setAttribute('aria-label',name+' slider');
     item.hint.textContent=free ? `At this mass ratio the free star reaches its Roche lobe at R/a = ${freeLobeRadius(state.parameters.mass_ratio,state.parameters.donor).toFixed(4)}.` : key==='radius_primary' ? 'Larger stars generally make broader eclipses.' : 'Compare the eclipse widths and depths.';
+    item.hint.parentElement.title=item.hint.textContent;
   }
   $('distortion').checked=state.parameters.distortion;$('irradiation').checked=state.parameters.irradiation;
   $('distortion').disabled=mode!=='detached' || state.fitting;
@@ -1035,7 +1036,7 @@ function startEngine() {
     if(data.type==='surface_result') {
       const geometryKey=surfaceGeometryKey(state.parameters),key=geometryKey?`${geometryKey}/${orbitDetail}`:null;
       if(data.id===orbitSurface.id && key===orbitSurface.key){
-        orbitSurface={...orbitSurface,status:'ready',mesh:data.value,displayDetail:orbitDetail,error:null};drawOrbitViewer();
+        orbitSurface={...orbitSurface,status:'ready',mesh:data.value,displayDetail:orbitDetail,error:null};drawOrbitViewer();renderOrbitSummary();
       }
       return;
     }
@@ -1235,7 +1236,7 @@ function drawTimeSeries() {
   const {period,epoch}=state.parameters;
   const first=Math.ceil((start-epoch)/period), last=Math.floor((end-epoch)/period);
   if(last-first<80) {
-    ctx.strokeStyle='#bdb3d8';ctx.setLineDash([3,4]);ctx.beginPath();
+    ctx.strokeStyle='#88809d';ctx.setLineDash([3,4]);ctx.beginPath();
     for(let cycle=first;cycle<=last;cycle++){
       const x=px(epoch+cycle*period);ctx.moveTo(x,top);ctx.lineTo(x,bottom);
     }
@@ -1256,7 +1257,27 @@ function updateGeometryCaution() {
     if(text.textContent!==issue[key])text.textContent=issue[key];
   }
 }
-function drawPlots() {updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
+function currentOrbitMesh(){
+  return orbitSurface.geometryKey===surfaceGeometryKey(state.parameters)?orbitSurface.mesh:null;
+}
+function currentOrbitSummary(){
+  return state.dataset ? orbitSummary(state.parameters,currentOrbitMesh(),!!unphysicalReason()||examplesOnly()) : null;
+}
+let orbitSummaryKey='';
+function renderOrbitSummary(){
+  const data=currentOrbitSummary(), key=JSON.stringify(data);
+  if(key===orbitSummaryKey)return;
+  orbitSummaryKey=key; $('orbit-summary').hidden=!data;
+  if(!data)return;
+  const terms=data.rows.flatMap(({name,value,role})=>{
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=name; dd.textContent=value; dd.title=role;
+    return [dt,dd];
+  });
+  $('orbit-summary-values').replaceChildren(...terms);
+  $('orbit-summary-note').textContent=data.note;
+}
+function drawPlots() {renderOrbitSummary();updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
 function signedLogFraction(fraction){
@@ -1342,14 +1363,14 @@ function drawChart(canvas,residual) {
   });
   for(const {value,label} of ticks) {
     const pos=py(value);
-    ctx.strokeStyle='#efedf3';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(L,pos);ctx.lineTo(w-R,pos);ctx.stroke();
+    ctx.strokeStyle='#afacb6';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(L,pos);ctx.lineTo(w-R,pos);ctx.stroke();
     ctx.fillStyle='#9a96a3';ctx.textAlign='right';ctx.fillText(label,L-9,pos+3);
   }
   for(const x of [-.5,-.25,0,.25,.5]) {
-    ctx.strokeStyle='#f1eff5';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),h-B);ctx.stroke();
+    ctx.strokeStyle='#afacb6';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),h-B);ctx.stroke();
     if(residual){ctx.fillStyle='#9a96a3';ctx.textAlign='center';ctx.fillText(x.toFixed(2),px(x),h-6);}
   }
-  if(residual){ctx.strokeStyle='#bcb4d3';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(L,py(0));ctx.lineTo(w-R,py(0));ctx.stroke();}
+  if(residual){ctx.strokeStyle='#787286';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(L,py(0));ctx.lineTo(w-R,py(0));ctx.stroke();}
   else{ctx.save();ctx.translate(12,T+ih/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#8c8796';ctx.textAlign='center';ctx.fillText('Normalized flux',0,0);ctx.restore();}
   ctx.save();ctx.beginPath();ctx.rect(L,T,iw,ih);ctx.clip();ctx.setLineDash([]);
   if(residual && previewPoints) {
@@ -1602,9 +1623,9 @@ function bindEvents() {
     const rows=parameterTable(record);
     const band=rows.find(row=>row.parameter==='passband');
     if(examplesOnly()){band.value='Not modeled';band.role='Observations only';}
-    const mesh=orbitSurface.geometryKey===surfaceGeometryKey(state.parameters)?orbitSurface.mesh:null;
+    const mesh=currentOrbitMesh();
     const views=unphysicalReason()?[]:snapshotOrbitViews(state.parameters,mesh);
-    return {exact,record,rows,notes,views,
+    return {exact,record,rows,notes,views,orbit:currentOrbitSummary(),
       atmosphere:$('hot-atmosphere').selectedOptions[0]?.textContent||'Standard (CK2004)',
       runtime:colabNativeMode?'Colab native Python':'Browser WebAssembly'};
   }});

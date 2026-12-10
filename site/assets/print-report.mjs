@@ -92,6 +92,18 @@ export function bindPrintReport({snapshot,download,toast}) {
     plot(report,'rv-curve','Radial velocities',[text(document.querySelector('#rv-panel .chart-toolbar .muted')),label('rv-summary'),visible($('rv-gamma-control'))?'Systemic velocity: '+$('rv-gamma').value+' km/s':''].filter(Boolean).join(' · '),document.querySelectorAll('.rv-legend > span'));
     const src=$('rv-source');if(visible(src)&&/^https?:$/.test(src.protocol))element('a','Radial-velocity source',element('p',null,report)).href=src.href;
     plot(report,'time-curve','Unfolded observations',label('time-origin'));
+    if(s.orbit){
+      element('h2','Orbit & stars',report);
+      element('p',s.orbit.note,report);
+      const derived=element('table',null,report);
+      const headings=element('tr',null,element('thead',null,derived));
+      for(const column of ['Quantity','Value','Basis'])element('th',column,headings).scope='col';
+      const values=element('tbody',null,derived);
+      for(const {name,value,role} of s.orbit.rows){
+        const row=element('tr',null,values);
+        for(const cell of [name,value,role])element('td',cell,row);
+      }
+    }
     element('h2','Orbit perspectives',report);
     if(s.views.length){
       const perspectives=element('div',null,report);perspectives.className='report-perspectives';

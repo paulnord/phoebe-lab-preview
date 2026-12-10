@@ -89,6 +89,8 @@ export function bindVelocityPlot(panel) {
     panel.querySelector('#rv-gamma-control').hidden=!observations;
     panel.querySelector('#rv-gamma').value=gamma;
     panel.querySelector('#rv-clock').textContent=dataset.time_system || (Number.isFinite(dataset.provenance?.epoch_bjd_minus_2400000)?'BJD − 2400000':'the photometry time system');
+    const scaleNote=panel.querySelector('#rv-mass-scale');
+    if(scaleNote)scaleNote.textContent='model primary mass '+Number(params.primary_mass??1.2).toPrecision(4).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' M☉';
     const rv=radialVelocities(params);
     primary.textContent=`Primary ${count ? "● " : ""}K₁ = ${rv.k1.toFixed(1)} km/s`;
     secondary.textContent=`Secondary ${count ? "▲ " : ""}K₂ = ${rv.k2.toFixed(1)} km/s`;
@@ -106,12 +108,12 @@ export function bindVelocityPlot(panel) {
     ctx.scale(dpr,dpr);ctx.font='10px system-ui, sans-serif';ctx.fillStyle='#625d70';
     ctx.textAlign='right';
     for(const y of [-limit,-limit/2,0,limit/2,limit]){
-      ctx.strokeStyle=y===0?'#a9a3b7':'#eeedf2';ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();
+      ctx.strokeStyle=y===0?'#787286':'#afacb6';ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();
       ctx.fillText(String(y),left-8,py(y)+3);
     }
     ctx.textAlign='center';
     for(const phase of [-.5,-.25,0,.25,.5]){
-      ctx.strokeStyle='#efedf3';ctx.beginPath();ctx.moveTo(px(phase),top);ctx.lineTo(px(phase),bottom);ctx.stroke();
+      ctx.strokeStyle='#afacb6';ctx.beginPath();ctx.moveTo(px(phase),top);ctx.lineTo(px(phase),bottom);ctx.stroke();
       ctx.fillText(String(phase),px(phase),bottom+15);
     }
     for(const [values,color,dashes] of [[rv.primary,'#5948bd',[]],[rv.secondary,'#087c83',[6,3]]]){
