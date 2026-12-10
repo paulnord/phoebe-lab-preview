@@ -22,7 +22,7 @@ import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 import {hotPreview} from './hot-local-preview.mjs';
-import {loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
+import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
 const isHot=p=>['blackbody','tmap_sdO'].includes(p?.hot_atmosphere);
 const hotLimits={primary_teff:[40000,140000],primary_mass:[.10,12],temperature_ratio:[.02,1.40],mass_ratio:[.03,1.50]};
 const hotRadiusMax={radius_primary:.45,radius_secondary:.33};
@@ -324,8 +324,9 @@ function shippedApproximateView() {
     const native=hotNativeHistory.get(key);
     if(atmosphereRefusalRevision===state.revision || native===false ||
        (hotWidePreview?.matchesTables(hashes) && hotWidePreview.refused(key)))return null;
-    const approximate=hotPreview(hotPreviewSpecs,state.dataset,p,hashes) ??
-      hotWidePreview?.predict(state.dataset,p,hashes,key,native);
+    const predictWide=()=>hotWidePreview?.predict(state.dataset,p,hashes,key,native);
+    const approximate=jointHotEnabled() ? predictWide() :
+      hotPreview(hotPreviewSpecs,state.dataset,p,hashes) ?? predictWide();
     return approximate ? {...approximate,...compareDisplayCurve(approximate,normalizedData()),omitted:[]} : null;
   }
   const grazing=state.dataset && inSliderRanges(p) && predictGrazing?.(p);

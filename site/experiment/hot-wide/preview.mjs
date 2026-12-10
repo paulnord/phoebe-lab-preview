@@ -3,7 +3,9 @@ import {regime, wideHot} from './wide-hot.mjs';
 const fields = ['inclination', 'period', 'primary_mass', 'mass_ratio', 'radius_primary',
   'radius_secondary', 'primary_teff', 'temperature_ratio', 'hot_efficiency'];
 
-export function supportKey(dataset, p) {
+export const jointHotEnabled = () => globalThis.PHOEBE_COLAB_NATIVE?.jointHot === true;
+
+export function supportKey(dataset, p, physical = jointHotEnabled()) {
   if (!dataset || dataset.model_disabled || dataset.native_passband !== 'Johnson:V' ||
       !dataset.atlas_id || !['blackbody', 'tmap_sdO'].includes(p.hot_atmosphere) ||
       p.contact || p.semidetached || p.eccentricity !== 0 || !p.distortion || !p.irradiation) return null;
@@ -11,7 +13,8 @@ export function supportKey(dataset, p) {
   if (!values.every(Number.isFinite) || !Number.isFinite(p.omega ?? 90)) return null;
   const helium = p.hot_atmosphere === 'tmap_sdO' ? p.hot_loghefrac : null;
   if (p.hot_atmosphere === 'tmap_sdO' && !Number.isFinite(helium)) return null;
-  return JSON.stringify([dataset.atlas_id, p.hot_atmosphere, ...values, helium, p.omega ?? 90]);
+  const coordinates = [p.hot_atmosphere, ...values, helium, p.omega ?? 90];
+  return JSON.stringify(physical ? coordinates : [dataset.atlas_id, ...coordinates]);
 }
 
 export function guardedPreview(spec, policy) {
@@ -45,6 +48,10 @@ async function unpack(name) {
 }
 
 export async function loadHotWidePreview() {
+  if (jointHotEnabled()) {
+    const {loadJointHotPreview} = await import('./joint/preview.mjs');
+    return loadJointHotPreview();
+  }
   const [model, policy] = await Promise.all([
     unpack('candidate.json.gz').then(response => response.arrayBuffer()),
     unpack('native-support.json.gz').then(response => response.json())
