@@ -389,8 +389,7 @@
 .plot-pane-header,.results-pane-header{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--line);margin-bottom:10px;padding:7px 0}
 .plot-pane-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .results-pane-header{font-weight:650;font-size:13px;padding:11px 0}
-.plot-jump-links{display:flex;gap:3px;flex-wrap:wrap}
-:is(.plot-jump-links,.workbench-tabs) button,.workbench-stars{font-size:11px;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 8px;white-space:nowrap}
+.workbench-tabs button,.workbench-stars{font-size:11px;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 8px;white-space:nowrap}
 :is(.plot-pane-header,.workbench-tabs) .workbench-stars{background:#5143a5;border-color:#5143a5;color:white;font-weight:650}
 :is(.plot-pane-header,.workbench-tabs) .workbench-stars:hover{background:#413387}
 .workbench-tabs button[aria-pressed="true"]{background:#efebff;color:#34247a;border-color:#b5a9e7;font-weight:650}
@@ -399,7 +398,7 @@
 #workbench .fit-rail{padding:0 12px 12px;margin:0}
 #workbench .fit-rail footer{display:block}
 #workbench .fit-rail footer span{display:block;margin-bottom:3px}
-:is(.plot-jump-links,.workbench-tabs) button:focus-visible,.workbench-stars:focus-visible,.workbench-divider:focus-visible{outline:2px solid #624dcc;outline-offset:2px}
+.workbench-tabs button:focus-visible,.workbench-stars:focus-visible,.workbench-divider:focus-visible{outline:2px solid #624dcc;outline-offset:2px}
 @media(min-width:1101px){
   #workbench{display:grid;grid-template-columns:var(--controls-width,clamp(375px,39vw,600px)) 9px minmax(0,1fr) 197px;
     height:calc(100dvh - var(--workbench-top,56px));min-height:0;align-items:stretch}
@@ -457,7 +456,8 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .plot-action-bar,.plot-actions-left,.plot-actions-right{display:flex;align-items:center;gap:6px}
 .plot-action-bar{width:100%;justify-content:space-between;flex-wrap:wrap}
 .plot-actions-right{margin-inline-start:auto}
-.plot-action-bar .button,.plot-action-bar .workbench-stars{font-size:11px;padding:6px 8px;white-space:nowrap}
+.plot-action-bar button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  height:32px;margin:0;font-size:11px;line-height:1;padding:0 8px;white-space:nowrap}
 .plot-action-bar .example-picker{display:block;min-width:0;margin:0}
 #native-button[hidden]{display:none}
 .dataset-strip #dataset-details-button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;appearance:none;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer}
@@ -475,6 +475,10 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 }
 @media(max-width:480px){
   .plot-action-bar,.plot-actions-left,.plot-actions-right{gap:4px}
-  .plot-action-bar .button,.plot-action-bar .workbench-stars{padding:6px}
+  .plot-action-bar button{padding-inline:6px}
   #import-button > span[aria-hidden]{display:none}
+}
+
+@media(max-width:365px){
+  .plot-action-bar button{font-size:10px;padding-inline:5px}
 }

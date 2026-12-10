@@ -21,13 +21,19 @@ def main():
             expect(page.locator("#export-button")).to_be_enabled(timeout=15000)
             expect(page.locator("#native-button")).to_be_hidden()
             expect(page.get_by_text("See the stars in the light.", exact=True)).to_have_count(0)
-            ids = ("#print-report-button", "[data-open-orbit].workbench-stars", "#import-button", "#browse-examples")
-            for width in (1280, 390):
+            ids = ("[data-open-orbit].workbench-stars", "#print-report-button", "#import-button", "#browse-examples")
+            expect(page.locator("[data-jump-to]")).to_have_count(0)
+            for width in (1280, 390, 320):
                 page.set_viewport_size({"width": width, "height": 780})
                 expect(page.locator("#plot-action-bar")).to_be_visible()
                 page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 boxes = [page.locator(selector).bounding_box() for selector in ids]
-                assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) < 8, boxes
+                assert len({b["y"] for b in boxes}) == 1, boxes
+                assert {b["height"] for b in boxes} == {32}, boxes
+                expect(page.locator("#plot-action-bar button:visible")).to_have_count(4)
+                bar = page.locator("#plot-action-bar").bounding_box()
+                assert abs(boxes[0]["x"] - bar["x"]) <= 1, boxes
+                assert abs(boxes[-1]["x"] + boxes[-1]["width"] - bar["x"] - bar["width"]) <= 1, boxes
                 assert [b["x"] for b in boxes] == sorted(b["x"] for b in boxes)
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             trigger = page.locator("#dataset-details-button")

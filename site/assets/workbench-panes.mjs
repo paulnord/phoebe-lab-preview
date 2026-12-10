@@ -49,18 +49,6 @@ export function bindWorkbenchPanes() {
     }
   }
   for (const button of tabsButtons) button.addEventListener('click', () => selectView(button.dataset.workbenchView));
-  for (const button of plotHeader.querySelectorAll('[data-jump-to]')) {
-    button.addEventListener('click', () => {
-      const heading = id(button.dataset.jumpTo);
-      if (!heading.getClientRects().length) return;
-      const gap = plotHeader.getBoundingClientRect().height + 10;
-      if (wide.matches) {
-        plots.scrollTop += heading.getBoundingClientRect().top - plots.getBoundingClientRect().top - gap;
-      } else {
-        window.scrollTo({top: heading.getBoundingClientRect().top + scrollY - mobile.getBoundingClientRect().height - gap});
-      }
-    });
-  }
   divider.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !wide.matches) return;
     drag = {id: event.pointerId, x: event.clientX, width: controls.getBoundingClientRect().width};

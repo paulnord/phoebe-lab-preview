@@ -6,7 +6,7 @@
   <meta name="description" content="Explore eclipsing binary stars with PHOEBE models calculated in your browser.">
   <title>PHOEBE Lab — Explore binary stars</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23e5af5b'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%239a90ec'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/style.css?v=dataset-header1">
+  <link rel="stylesheet" href="./assets/style.css?v=four-button-toolbar1">
 </head>
 <body>
   <header class="topbar">
@@ -50,16 +50,9 @@
     <section class="main-panel" id="workbench-plots" aria-label="Light curve and observations" tabindex="0">
       <div class="plot-pane-header">
         <div id="plot-action-bar" class="plot-action-bar" role="group" aria-label="Plot and data actions">
-          <div class="plot-actions-left"><button id="print-report-button" class="button subtle" type="button" aria-haspopup="dialog">Print report</button><button class="workbench-stars" type="button" data-open-orbit aria-haspopup="dialog">View stars &amp; orbit</button></div>
+          <div class="plot-actions-left"><button class="workbench-stars" type="button" data-open-orbit aria-haspopup="dialog">View stars &amp; orbit</button><button id="print-report-button" class="button subtle" type="button" aria-haspopup="dialog">Print report</button></div>
           <div class="plot-actions-right"><button type="button" class="button subtle" id="native-button">Advanced PHOEBE</button><button class="button primary" id="import-button" type="button"><span aria-hidden="true">↑</span> Load data</button><div class="example-picker"><button type="button" id="browse-examples" class="button subtle" aria-haspopup="dialog" disabled>Examples</button><select id="example-choice" hidden><optgroup label="Detached"><option value="example.json">Original binary</option><option value="examples/near-roche.json">Near Roche-lobe filling</option><option value="examples/grazing.json">Grazing eclipses</option><option value="examples/deep-primary.json">Deep primary eclipse</option><option value="examples/eccentric.json">Eccentric eclipse pair</option><option value="examples/non-eclipsing.json">Non-eclipsing · heating off (30°)</option><option value="examples/kepler-4544587.json">Kepler · KIC 4544587 (with RVs)</option><option value="examples/kepler-4544587-time.json">Kepler · KIC 4544587 (unfolded, with RVs)</option><option value="kepler-tuned">Kepler · KIC 4544587 (tuned, tides + irradiation, with RVs)</option></optgroup><optgroup label="Published Johnson V"><option value="observed-sz-her">Semi-detached · SZ Her (secondary donor)</option><option value="observed-v1128-tau">Contact · V1128 Tau</option><option value="examples/observed-v2612-oph.json">Contact · V2612 Oph (with RVs)</option></optgroup><optgroup id="hot-example-group" label="Hot compact stars · Native Colab" hidden><option value="examples/observed-g2837.json">PN G283.7−05.1 · V + RVs (published start)</option></optgroup><optgroup label="TESS"><option value="examples/observed-v693-cas-tess.json">Contact · V693 Cas (TESS)</option></optgroup></select></div></div>
         </div>
-        <nav aria-label="Jump to graph">
-        <div class="plot-jump-links">
-          <button type="button" data-jump-to="curve-title">Light curve</button>
-          <button type="button" data-jump-to="rv-title">RV</button>
-          <button type="button" data-jump-to="residual-title">Residuals</button>
-        </div>
-        </nav>
       </div>
       <div class="dataset-strip"><span class="dataset-icon" aria-hidden="true">▤</span>
         <button type="button" id="dataset-details-button" aria-haspopup="dialog" title="Read the full description and file comments" disabled>
@@ -213,6 +206,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=dataset-header1"></script>
+  <script type="module" src="./assets/app.js?v=four-button-toolbar1"></script>
 </body>
 </html>
