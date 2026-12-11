@@ -96,6 +96,27 @@ def main():
             count = len(kernel.calls)
             page.wait_for_timeout(200)
             assert len(kernel.calls) == count, "observations-only example triggered compute"
+            # Archived light curves are displayed independently without invoking
+            # a mismatched PHOEBE passband or populating fit results.
+            for slug, name, count in (
+                ("th315-ogle-i", "Th 3-15 · OGLE I", 396),
+                ("th315-k2-11a", "Th 3-15 · K2 Campaign 11a", 1043),
+                ("th315-k2-11b", "Th 3-15 · K2 Campaign 11b", 2012),
+                ("phr1040-gaia-g", "PHR J1040−5417 · Gaia DR3 G", 46),
+            ):
+                calls = len(kernel.calls)
+                load_example(page, "examples/observed-" + slug + ".json")
+                expect(page.locator("#dataset-name")).to_have_text(name)
+                expect(page.locator("#dataset-description")).to_contain_text(f"{count} points")
+                expect(page.locator("#time-panel")).to_be_visible()
+                expect(page.locator("#plot-placeholder")).to_be_hidden()
+                expect(page.locator("#fit-button")).to_be_disabled()
+                expect(export).to_be_disabled()
+                assert page.locator("#light-curve").evaluate("c => c.chart.data.phase.length") == count
+                assert len(kernel.calls) == calls
+            page.locator("#dataset-details-button").click()
+            expect(page.locator("#dataset-details-dialog")).to_contain_text("not a measured eclipse epoch")
+            page.get_by_role("button", name="Close dataset details").click()
             page.set_viewport_size({"width": 390, "height": 750})
             launch.click()
             expect(dialog).to_be_visible()

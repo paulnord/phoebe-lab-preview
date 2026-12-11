@@ -9,7 +9,7 @@ const observed={
   'examples/observed-v693-cas-tess.json':['TESS','V693 Cas','Contact · TESS photometry · Johnson V model proxy'],
 };
 const hotNames={
-  m31:'M 3-1',g2837:'PN G283.7−05.1',abell46:'Abell 46 / V477 Lyr',
+  m31:'M 3-1',th315:'Th 3-15',phr1040:'PHR J1040−5417',g2837:'PN G283.7−05.1',abell46:'Abell 46 / V477 Lyr',
   abell63:'Abell 63 / UU Sge',ou5:'Ou 5',hen211:'Hen 2-11',hen2155:'Hen 2-155',
 };
 const hotOrder=Object.keys(hotNames);

@@ -22,3 +22,10 @@ opened from existing direct links, but are not listed in the picker. The
 optional G283.7 preview preset still requires matching passband fingerprints.
 
 Browser integration: `python tests/grouped_examples_browser.py`.
+
+### Additional observed hot binaries
+
+- **Th 3-15:** [OGLE-IV Cousins I](https://www.astrouw.edu.pl/ogle/ogle4/OCVS/blg/short_period_ecl/phot/I/OGLE-BLG-ECL-000009.dat), 396 magnitudes and formal uncertainties, and two MAST Kepler/K2 PDCSAP time series (Campaign 11a: 1,043; 11b: 2,012) for EPIC 251248559. K2 uses the [Jacoby et al. orbital period](https://doi.org/10.1093/mnras/stab2045) and its own display epoch and normalization. K2 exposures are long relative to the period and the aperture is strongly diluted; these datasets are intentionally separate from OGLE.
+- **PHR J1040−5417:** 46 quality-selected [Gaia DR3 G epochs](https://www.cosmos.esa.int/web/gaia/dr3) for source 5353877945092382336. Phase zero is illustrative, not an observed eclipse time. The overlapping DR2 release is not a second independent light curve.
+
+These are observations only. No native passband, fitting, preview, or raw images or spectra were added for them.
