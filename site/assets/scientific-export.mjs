@@ -17,7 +17,7 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
     role:fitted.has(name)?'fitted':result?.fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value'}));
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
-            {name:'passband',value:'Johnson:V',unit:null,role:dataset?.model_passband_proxy?'Model proxy for '+dataset.band:'fixed by PHOEBE Lab'});
+            {name:'passband',value:result?.passband??dataset?.live_blackbody_passband??'Johnson:V',unit:null,role:dataset?.model_passband_proxy?'Model proxy for '+dataset.band:dataset?.live_blackbody_passband?'Matched to the observations':'fixed by PHOEBE Lab'});
   if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
     rows.push({name:'primary_atmosphere',value:parameters.hot_atmosphere,unit:null,role:'native hot-primary atmosphere'},
       {name:'companion_heating_efficiency',value:parameters.hot_efficiency,unit:null,role:'forward-model value'});
@@ -37,7 +37,7 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
       time_system:dataset?.time_system||null,provenance:dataset?.provenance||null,
       has_point_uncertainties:!!dataset?.sigma},
     computation:{quality,native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
-      engine_version:authoritative?'PHOEBE 2.5.4':null,model_phase_count:authoritative?result.phases.length:null},
+      engine_version:authoritative?'PHOEBE 2.5.4':null,passband_sha256:result?.passband_sha256??null,model_phase_count:authoritative?result.phases.length:null},
     fit:result?.fit?{parameters:[...result.fit.parameters],objective_phases:result.fit.objective_phases,
       evaluations:result.fit.evaluations,converged:result.fit.converged,
       message:result.fit.message||null,uncertainties:null,

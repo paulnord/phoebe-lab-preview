@@ -32,6 +32,13 @@ class CatalogProbe(ProbeKernel):
         self.inputs.append(payload)
         yield from super().stream(job_id, operation, payload)
 
+    @staticmethod
+    def result(payload, fit=False):
+        value = ProbeKernel.result(payload, fit)
+        if band := payload["dataset"].get("live_blackbody_passband"):
+            value.update(passband=band, hot_atmosphere="blackbody")
+        return value
+
 
 def main():
     old_manifest = os.environ.get("PHOEBE_HOT_PASSBAND_METADATA")
@@ -96,43 +103,46 @@ def main():
             count = len(kernel.calls)
             page.wait_for_timeout(200)
             assert len(kernel.calls) == count, "observations-only example triggered compute"
-            # Archived light curves are displayed independently without invoking
-            # a mismatched PHOEBE passband or populating fit results.
-            for slug, name, count in (
-                ("th315-ogle-i", "Th 3-15 · OGLE I", 396),
-                ("th315-k2-11a", "Th 3-15 · K2 Campaign 11a", 1043),
-                ("th315-k2-11b", "Th 3-15 · K2 Campaign 11b", 2012),
-                ("phr1040-gaia-g", "PHR J1040−5417 · Gaia DR3 G", 46),
+            # Matched-band targets compute on release. K2 sends no compute.
+            for slug, name, count, band in (
+                ("th315-ogle-i", "Th 3-15 · OGLE I", 396, "OGLE-IV:I"),
+                ("th315-k2-11a", "Th 3-15 · K2 Campaign 11a", 1043, None),
+                ("th315-k2-11b", "Th 3-15 · K2 Campaign 11b", 2012, None),
+                ("phr1040-gaia-g", "PHR J1040−5417 · Gaia DR3 G", 46, "GaiaDR3:G"),
             ):
-                calls = len(kernel.calls)
+                calls = len(kernel.inputs)
                 load_example(page, "examples/observed-" + slug + ".json")
                 expect(page.locator("#dataset-name")).to_have_text(name)
                 expect(page.locator("#dataset-description")).to_contain_text(f"{count} points")
                 expect(page.locator("#time-panel")).to_be_visible()
-                expect(page.locator("#plot-placeholder")).to_be_hidden()
                 expect(page.locator("#fit-button")).to_be_disabled()
-                expect(export).to_be_disabled()
-                chart = page.locator("#light-curve")
-                assert chart.evaluate("c => c.chart.data.phase.length") == count
-                saved = page.locator("#saved-starter-key")
-                if "k2" in slug:
-                    expect(saved).to_be_hidden()
-                    assert not chart.evaluate("c => !!c.chart.starter")
-                else:
-                    band, samples = ("OGLE-IV:I", 201) if "ogle" in slug else ("GaiaDR3:G", 241)
-                    expect(saved).to_contain_text(band)
-                    expect(saved).to_be_visible()
-                    assert chart.evaluate("c => c.chart.starter.model.length") == samples
-                    assert chart.evaluate("c => c.chart.starter.model.every(y=>Number.isFinite(y)&&y>0)")
-                    assert not page.locator("#residual-curve").evaluate("c => !!c.chart.starter")
-                    page.locator("#plot-settings summary").click()
-                    page.locator("#show-savedStarter").uncheck()
-                    expect(saved).to_be_hidden()
-                    assert not chart.evaluate("c => !!c.chart.starter")
-                    page.locator("#show-savedStarter").check()
-                    expect(saved).to_be_visible()
-                    page.locator("#plot-settings summary").click()
-                assert len(kernel.calls) == calls
+                if band is None:
+                    expect(export).to_be_disabled()
+                    expect(page.locator("#plot-placeholder")).to_be_hidden()
+                    assert page.locator("#light-curve").evaluate("c => c.chart.data.phase.length") == count
+                    assert len(kernel.inputs) == calls
+                    continue
+                expect(page.locator("#model-status-text")).to_contain_text(band, timeout=15000)
+                expect(export).to_be_enabled()
+                expect(page.locator("#saved-starter-key")).to_be_hidden()
+                expect(page.locator("#hot-atmosphere")).to_be_disabled()
+                expect(page.locator("#geometry-contact")).to_be_disabled()
+                first = kernel.inputs[-1]
+                assert first["dataset"]["native_passband"] == band
+                assert first["parameters"]["hot_atmosphere"] == "blackbody"
+                assert first["parameters"]["distortion"]
+                slider = page.locator("#range-inclination")
+                slider.dispatch_event("pointerdown")
+                slider.evaluate("el => {el.valueAsNumber -= 1; el.dispatchEvent(new Event('input',{bubbles:true}))}")
+                page.wait_for_timeout(550)
+                assert len(kernel.inputs) == calls + 1, "compute began mid-drag"
+                slider.dispatch_event("pointerup")
+                expect(page.locator("#model-status-text")).to_contain_text(band, timeout=15000)
+                expect(export).to_be_enabled()
+                expect(page.locator("#fit-button")).to_be_disabled()
+                assert len(kernel.inputs) == calls + 2
+                assert kernel.inputs[-1]["parameters"]["inclination"] != first["parameters"]["inclination"]
+                assert kernel.inputs[-1]["dataset"]["native_passband"] == band
             page.locator("#dataset-details-button").click()
             expect(page.locator("#dataset-details-dialog")).to_contain_text("not a measured eclipse epoch")
             page.get_by_role("button", name="Close dataset details").click()

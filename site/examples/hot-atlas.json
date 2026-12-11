@@ -10,7 +10,7 @@
       "id": "th315",
       "label": "Th 3-15 · OGLE I (396)",
       "path": "examples/observed-th315-ogle-i.json",
-      "detail": "Observations + saved matched-band PHOEBE starter"
+      "detail": "Live matched-band blackbody · no instant preview"
     },
     {
       "id": "th315",
@@ -26,7 +26,7 @@
       "id": "phr1040",
       "label": "PHR J1040−5417 · Gaia DR3 G (46)",
       "path": "examples/observed-phr1040-gaia-g.json",
-      "detail": "Observations + saved matched-band PHOEBE starter"
+      "detail": "Live matched-band blackbody · no instant preview"
     },
     {
       "id": "g2837",
