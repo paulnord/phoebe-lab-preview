@@ -29,3 +29,16 @@ Browser integration: `python tests/grouped_examples_browser.py`.
 - **PHR J1040−5417:** 46 quality-selected [Gaia DR3 G epochs](https://www.cosmos.esa.int/web/gaia/dr3) for source 5353877945092382336. Phase zero is illustrative, not an observed eclipse time. The overlapping DR2 release is not a second independent light curve.
 
 The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calculation when loaded and when a slider is released. Both stars are modeled as blackbodies with manual limb darkening in the observed band. PHOEBE fetches the two small official blackbody tables on first use, without changing the Johnson V startup. The trial parameters are in Dataset details. A saved starter can show while the first native run is pending; it is not a published solution. The Gaia points do not constrain the depth of the model eclipse. Automatic fitting and instant previews are not available in these bands. The K2 light curves remain observations only: no smearing/dilution model has been applied. No raw images or spectra are bundled.
+
+### Model and observed passbands
+
+**Surface physics → Model passband** changes the calculated filter, not the
+observations. Examples start with their supported matched band or their existing
+labeled proxy. Choose the observed filter separately when loading a text curve.
+If the chosen band cannot be calculated for the current atmosphere, no curve is
+substituted. Johnson V is available in the existing modes; OGLE I and Gaia DR3 G
+require a native detached two-blackbody preset (the two matched examples, or imported OGLE I/Gaia G data with hot blackbody selected). Switching filters keeps both stellar atmospheres and bolometric gravity brightening fixed; the trial limb-darkening coefficient can depend on filter. The header and printout label cross-filter
+comparisons. The band-specific blackbody settings use trial manual limb
+darkening; they are not measurements for newly imported binaries. The K2
+examples remain observations-only until exposure averaging and dilution are
+modeled.

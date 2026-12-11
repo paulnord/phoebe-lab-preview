@@ -192,6 +192,11 @@ def free_lobe_radius(q, donor):
 
 def parameters(values):
     result = dict(DEFAULTS)
+    if "model_passband" in values:
+        band = values["model_passband"]
+        if band not in ("Johnson:V", *MATCHED_BANDS.values()):
+            raise ValueError("Choose an available PHOEBE Lab model passband.")
+        result["model_passband"] = band
     atm = values.get("hot_atmosphere", "standard")
     if atm not in ("standard", "blackbody", "tmap_sdO"):
         raise ValueError("Choose a supported native hot-primary atmosphere.")
@@ -409,7 +414,8 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
     # Separate bundle, so the usual CK2004 model and its cached state are untouched.
     atm = p["hot_atmosphere"]
     band = p.get("_matched_passband", "Johnson:V")
-    key = (atm, band)
+    pair_gravity = p.get("_paired_blackbody_gravity")
+    key = (atm, band, pair_gravity)
     if band != "Johnson:V":
         _ensure_matched_band(band)
     if key not in _hot_bundles:
@@ -424,9 +430,9 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
             b.set_value("ld_mode", component="primary", dataset="observed_lc", value="manual")
             b.set_value("ld_func", component="primary", dataset="observed_lc", value="linear")
             b.set_value("ld_coeffs", component="primary", dataset="observed_lc", value=[.03])
-        if band != "Johnson:V":
-            # Replicate the matched-filter starters' two blackbody photospheres
-            # and manual limb darkening, instead of V's CK2004 secondary.
+        if pair_gravity is not None:
+            # This is a stellar preset, not a property of the passband.
+            # Only the passband and its trial limb darkening change on switching.
             ld = .25 if band == "OGLE-IV:I" else .30
             b.set_value_all("atm", context="compute", value="blackbody")
             b.set_value_all("ld_mode", dataset="observed_lc", value="manual")
@@ -435,7 +441,7 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
             b.set_value_all("ld_mode_bol", value="manual")
             b.set_value_all("ld_func_bol", value="linear")
             b.set_value_all("ld_coeffs_bol", value=[.30])
-            b.set_value("gravb_bol", component="secondary", value=1. if band == "OGLE-IV:I" else .32)
+            b.set_value("gravb_bol", component="secondary", value=pair_gravity)
         _hot_bundles[key] = b
     b = _hot_bundles[key]
     b.set_value("period", component="binary", value=p["period"])
@@ -604,16 +610,27 @@ def _geometry(p, quality):
 def _check_native_passband(dataset, p):
     if dataset.get("model_disabled") or dataset.get("native_preview_blocked"):
         raise ValueError("This atlas entry has observations only. A matched native passband or detached geometry is required.")
-    if dataset.get("live_blackbody_passband") is not None:
-        band = dataset["live_blackbody_passband"]
-        if band != MATCHED_BANDS.get(dataset.get("atlas_id")) or band != dataset.get("native_passband"):
-            raise ValueError("This light curve does not have that matched native passband.")
-        if sys.platform == "emscripten" or p.get("hot_atmosphere") != "blackbody" or p.get("contact") or p.get("semidetached"):
-            raise ValueError("This matched passband supports only native detached blackbody forward models.")
-        p["_matched_passband"] = band
-        return
-    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO") and (dataset.get("atlas_id") == "hen2155" or dataset.get("native_passband") != "Johnson:V"):
-        raise ValueError("Hot-star forward models require an explicitly matched Johnson V passband and supported detached geometry.")
+    inferred = dataset.get("live_blackbody_passband")
+    if inferred is not None and (inferred != MATCHED_BANDS.get(dataset.get("atlas_id")) or
+                                  inferred != dataset.get("native_passband")):
+        raise ValueError("This light curve does not have that matched native passband.")
+    observed = dataset.get("observed_passband")
+    if observed and observed not in ("Johnson:V", *MATCHED_BANDS.values()) and "model_passband" not in p:
+        raise ValueError("Choose a model passband explicitly for these observations.")
+    selected = p.get("model_passband", inferred or observed or "Johnson:V")
+    paired = inferred is not None or observed in MATCHED_BANDS.values()
+    if paired and p.get("hot_atmosphere") == "blackbody":
+        p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
+    if selected != "Johnson:V":
+        if selected not in MATCHED_BANDS.values():
+            raise ValueError("Choose an available PHOEBE Lab model passband.")
+        if sys.platform == "emscripten" or "_paired_blackbody_gravity" not in p or p.get("contact") or p.get("semidetached"):
+            raise ValueError("This passband requires a native detached blackbody forward model.")
+        p["_matched_passband"] = selected
+    elif ("model_passband" not in p and
+          p.get("hot_atmosphere") in ("blackbody", "tmap_sdO") and
+          (dataset.get("atlas_id") == "hen2155" or dataset.get("native_passband") != "Johnson:V")):
+        raise ValueError("Select Johnson V explicitly for a hot-star comparison in that band.")
 
 
 def compute(payload):
@@ -628,7 +645,9 @@ def compute(payload):
 def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
     comparison = _comparison(phases, flux, dataset, p, fitted_count)
     return {
-        "parameters": {k: v for k, v in p.items() if k != "_matched_passband"},
+        "parameters": {k: v for k, v in p.items() if not k.startswith("_")},
+        **({"secondary_atmosphere": "blackbody", "secondary_gravb_bol": p["_paired_blackbody_gravity"]}
+           if "_paired_blackbody_gravity" in p else {}),
         "passband": p.get("_matched_passband", "Johnson:V"),
         **({"passband_sha256": _ensure_matched_band(p["_matched_passband"])} if "_matched_passband" in p else {}),
         "quality": quality, "phases": phases.tolist(),
@@ -924,8 +943,12 @@ def _fit_parameters(payload):
 
 
 def progressive_fit(payload):
-    _check_native_passband(payload.get("dataset", {}), payload.get("parameters", {}))
-    if payload.get("parameters", {}).get("hot_atmosphere", "standard") != "standard":
+    dataset = payload.get("dataset", {})
+    p = parameters(payload.get("parameters", {}))
+    _check_native_passband(dataset, p)
+    if dataset.get("observed_passband") and dataset["observed_passband"] != p.get("model_passband", "Johnson:V"):
+        raise ValueError("Automatic fitting requires the observed passband.")
+    if p.get("hot_atmosphere", "standard") != "standard":
         raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     started = time.perf_counter()
     best, info, seed = _fit_parameters(payload)

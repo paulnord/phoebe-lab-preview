@@ -1,3 +1,4 @@
+import {bandLabel,observedBand,modelBand} from './passband.mjs';
 const units={inclination:'deg',radius_primary:'separation',radius_secondary:'separation',
   fillout_factor:'dimensionless',temperature_ratio:'T2/T1',mass_ratio:'M2/M1',
   eccentricity:'dimensionless',omega:'deg',period:'day',epoch:'dataset time unit'};
@@ -17,10 +18,12 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
     role:fitted.has(name)?'fitted':result?.fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value'}));
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
-            {name:'passband',value:result?.passband??dataset?.live_blackbody_passband??'Johnson:V',unit:null,role:dataset?.model_passband_proxy?'Model proxy for '+dataset.band:dataset?.live_blackbody_passband?'Matched to the observations':'fixed by PHOEBE Lab'});
+            {name:'passband',value:result?.passband??modelBand(dataset,parameters),unit:null,role:observedBand(dataset)?(observedBand(dataset)===(result?.passband??modelBand(dataset,parameters))?'Matched to the observations':'Comparison over '+bandLabel(observedBand(dataset))+' observations'):'Observed filter not specified'});
   if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
     rows.push({name:'primary_atmosphere',value:parameters.hot_atmosphere,unit:null,role:'native hot-primary atmosphere'},
       {name:'companion_heating_efficiency',value:parameters.hot_efficiency,unit:null,role:'forward-model value'});
+    if(result?.secondary_atmosphere)rows.push({name:'secondary_atmosphere',value:result.secondary_atmosphere,unit:null,role:'native model atmosphere'},
+      {name:'secondary_gravity_brightening',value:result.secondary_gravb_bol,unit:null,role:'fixed bolometric coefficient'});
     if(parameters.hot_atmosphere==='tmap_sdO')rows.push({name:'primary_log_He_H',value:parameters.hot_loghefrac,unit:null,role:'trial abundance, not a measurement'});
   }
   const comparison=result?.comparison;
@@ -33,7 +36,7 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
       mass_ratio_definition:'q = Msecondary / Mprimary',phase_zero_definition:'epoch / PHOEBE t0_supconj',
       parameters:rows,surface_physics:{distortion:parameters.distortion,irradiation:parameters.irradiation}},
     observations:{name:dataset?.name||null,count:dataset?.x?.length||0,
-      coordinate:dataset?.x_kind||null,brightness:dataset?.y_kind||null,
+      coordinate:dataset?.x_kind||null,brightness:dataset?.y_kind||null,passband:observedBand(dataset),
       time_system:dataset?.time_system||null,provenance:dataset?.provenance||null,
       has_point_uncertainties:!!dataset?.sigma},
     computation:{quality,native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,

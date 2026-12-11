@@ -35,8 +35,9 @@ class CatalogProbe(ProbeKernel):
     @staticmethod
     def result(payload, fit=False):
         value = ProbeKernel.result(payload, fit)
-        if band := payload["dataset"].get("live_blackbody_passband"):
-            value.update(passband=band, hot_atmosphere="blackbody")
+        band = payload["parameters"].get("model_passband") or payload["dataset"].get("live_blackbody_passband")
+        if band:
+            value.update(passband=band, hot_atmosphere=payload["parameters"].get("hot_atmosphere"))
         return value
 
 
@@ -143,6 +144,23 @@ def main():
                 assert len(kernel.inputs) == calls + 2
                 assert kernel.inputs[-1]["parameters"]["inclination"] != first["parameters"]["inclination"]
                 assert kernel.inputs[-1]["dataset"]["native_passband"] == band
+            # Changing the model band must not change the observed filter or
+            # restore a cached curve from the wrong band.
+            page.locator("#effects summary").click()
+            picker = page.locator("#model-passband")
+            expect(picker).to_have_value("GaiaDR3:G")
+            expect(page.locator("#passband-comparison")).to_have_text("Observed: Gaia DR3 G · Model: Gaia DR3 G")
+            picker.select_option("Johnson:V")
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["parameters"]["model_passband"] == "Johnson:V"
+            assert kernel.inputs[-1]["dataset"]["native_passband"] == "GaiaDR3:G"
+            expect(page.locator("#passband-comparison")).to_have_text("Observed: Gaia DR3 G · Model: Johnson V (different filter)")
+            page.get_by_role("button", name="Print report", exact=True).click()
+            expect(page.locator("#print-report-content")).to_contain_text("comparison across filters")
+            page.get_by_role("button",name="Close print report").click()
+            picker.select_option("GaiaDR3:G")
+            expect(export).to_be_enabled(timeout=15000)
+            expect(page.locator("#passband-comparison")).to_have_text("Observed: Gaia DR3 G · Model: Gaia DR3 G")
             page.locator("#dataset-details-button").click()
             expect(page.locator("#dataset-details-dialog")).to_contain_text("not a measured eclipse epoch")
             page.get_by_role("button", name="Close dataset details").click()

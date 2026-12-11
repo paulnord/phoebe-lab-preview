@@ -30,6 +30,17 @@ def main():
                 try: k.run("bad", "compute", bad)
                 except ValueError: pass
                 else: raise AssertionError("Unsupported band/atmosphere did not fail closed")
+            if slug in ("phr1040-gaia-g", "th315-ogle-i"):
+                v = k.run(slug + "-v-model", "compute", dict(payload, parameters=dict(
+                    payload["parameters"], model_passband="Johnson:V")))["result"]
+                assert v["passband"] == "Johnson:V" and np.all(np.isfinite(v["model"]))
+                assert max(abs(np.array(start["model"]) - v["model"])) > 1e-6
+                restored = k.run(slug + "-matched-model", "compute", dict(payload, parameters=dict(
+                    payload["parameters"], model_passband=band)))["result"]
+                assert restored["passband"] == band
+                assert v["secondary_atmosphere"] == start["secondary_atmosphere"] == "blackbody"
+                assert v["secondary_gravb_bol"] == restored["secondary_gravb_bol"] == start["secondary_gravb_bol"]
+                np.testing.assert_allclose(restored["model"], start["model"], rtol=1e-9)
             print(slug, band, "two native curves", start["passband_sha256"], flush=True)
     finally:
         k.close()
