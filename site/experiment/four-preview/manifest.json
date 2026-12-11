@@ -8,7 +8,7 @@
   "runner": "34f043e00500eaf7151ae4c8aa8e0ad504c5e6a4",
   "training_manifest_sha256": "6f95393e1a8fbaebb2a1222fb2cdd321db4e18beed378576971f89cbe048ed01",
   "features_sha256": "33c939931461c9ea7be16a542d651d0e56598d9ff740f0d08290dd1268af206f",
-  "classic_workbench_commit": "084cb75438aa479a5407630ec4a3be5fbe4f50c0",
+  "classic_workbench_commit": "e0086a3c913610a0473468096a45c13714c55d59",
   "models": {
     "dense": {
       "file": "dense.npz",

@@ -21,7 +21,7 @@ def export(run, out):
                 "passband": "Johnson:V", "normalization": "native whole-orbit median",
                 "corpus": config["batch_commit"], "runner": config["kit"],
                 "training_manifest_sha256": inputs_hash, "features_sha256": digest(schema),
-                "classic_workbench_commit": "084cb75438aa479a5407630ec4a3be5fbe4f50c0",
+                "classic_workbench_commit": "e0086a3c913610a0473468096a45c13714c55d59",
                 "models": {}}
     (out / schema.name).write_bytes(schema.read_bytes())
     scaler = None
