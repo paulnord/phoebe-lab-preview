@@ -65,11 +65,12 @@
         <canvas id="time-curve" aria-label="Observed brightness in chronological order" role="img"></canvas>
       </section>
       <section class="chart-card" aria-labelledby="curve-title">
-        <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
+        <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span id="saved-starter-key" hidden><i class="legend-line"></i>Saved PHOEBE starter</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
         <details id="plot-settings"><summary>Plot settings</summary><div>
           <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
           <small>Before your first fit, the dashed line shows your last completed model.</small>
           <label><input type="checkbox" id="show-shiftedPhase" checked> Phase zero at 25% (−0.25 to +0.75)</label>
+          <label id="saved-starter-setting" hidden><input type="checkbox" id="show-savedStarter" checked> Show saved PHOEBE starter</label>
           <label><input type="checkbox" id="show-signedLog"> Show brightness difference as % of model (signed-log scale)</label>
           <small>Percent difference relative to the model. The signed-log scale is 0.01%.</small>
         </div></details>
@@ -224,6 +225,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=instant-preview-guide1"></script>
+  <script type="module" src="./assets/app.js?v=saved-starter1"></script>
 </body>
 </html>

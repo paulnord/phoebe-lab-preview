@@ -1,4 +1,4 @@
-import {bindExamplesPicker} from './examples-picker.mjs?v=hot-observations1';
+import {bindExamplesPicker} from './examples-picker.mjs?v=saved-starter1';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -136,7 +136,7 @@ function stepModel(direction) {
 
 let latestCompleted=null, latestFit=null, previousReference=null;
 let currentCurveLabel='PHOEBE model';
-const plotSettings={previous:true,signedLog:false,shiftedPhase:true};
+const plotSettings={previous:true,signedLog:false,shiftedPhase:true,savedStarter:true};
 try {
   const saved=JSON.parse(localStorage.getItem('phoebe.plot.settings')||'{}');
   for(const key of Object.keys(plotSettings)) if(typeof saved?.[key]==='boolean')plotSettings[key]=saved[key];
@@ -245,7 +245,7 @@ function labelCurve(text) {
   const swatch=legend.querySelector('i');
   const partial=exactPartial?.revision===state.revision;
   const faint=!!dragView && !partial;
-  legend.hidden=text==='Previous-period PHOEBE curve' || (!dragView && !partial && text.startsWith('Previous PHOEBE curve'));
+  legend.hidden=!!state.dataset?.saved_starter || text==='Previous-period PHOEBE curve' || (!dragView && !partial && text.startsWith('Previous PHOEBE curve'));
   const key=$('preview-overlay-key');
   key.hidden=!(dragView && partial);
   if (!key.hidden) {
@@ -938,7 +938,7 @@ async function loadActivePreview() {
 }
 
 function unavailableReason() {
-  if(examplesOnly())return 'Published observations only · no matched native passband for this example';
+  if(examplesOnly())return state.dataset?.saved_starter ? 'Saved starter · live calculations unavailable' : 'Published observations only · no matched native passband for this example';
   if(isHot(state.parameters))return 'No validated instant preview for these settings · release for native PHOEBE';
   const invalid=unphysicalReason();if(invalid)return invalid;
   if(state.parameters.primary_mass!==1.2 || state.parameters.primary_teff!==6300)
@@ -1207,7 +1207,7 @@ function startEngine() {
 
 function requestModel(type='compute',fit=[]) {
   clearTimeout(computeTimer);
-  if(examplesOnly()){labelCurve(unavailableReason());status('Published observations only.','ready');return;}
+  if(examplesOnly()){labelCurve(unavailableReason());status(state.dataset?.saved_starter?'Saved PHOEBE starter · not a live fit.':'Published observations only.','ready');return;}
   if(isHot(state.parameters) && type!=='compute'){toast('Hot-primary mode uses manual forward models.');return;}
   const invalid=unphysicalReason();
   if(invalid){state.current=null;state.queued=false;setBusy(false);clearDisplay();$('plot-placeholder').hidden=true;labelCurve(invalid);status(invalid,'error');drawPlots();updateStats();return;}
@@ -1240,6 +1240,17 @@ function requestModel(type='compute',fit=[]) {
     },1000);
   }
   state.worker.postMessage({type,id,progressive:true,payload:{parameters:{...state.parameters},dataset:state.dataset,quality:state.quality,plot_phases:plotCount,workers:Number($('surface-workers').value),fit_phases:Number($('fit-phases').value),fit}});
+}
+
+// Keep the saved fit's brightness offset; put it on the same median flux
+// scale as the observations without doing any new calibration or refit.
+function savedStarter() {
+  const d=state.dataset, curve=d?.saved_starter;
+  if(!curve || !plotSettings.savedStarter || !examplesOnly())return null;
+  if(state.parameters.period!==d.period || state.parameters.epoch!==d.epoch)return null;
+  const mag=median(d.y), toFlux=m=>10**(-.4*(m-mag));
+  const norm=median(d.y.map(toFlux));
+  return {phases:curve.phase,model:curve.magnitude.map(m=>toFlux(m)/norm)};
 }
 
 function normalizedData() {
@@ -1415,7 +1426,13 @@ function drawChart(canvas,residual,dimensions=null) {
   }
   const ys=residual ? plottedResiduals(visible?.comparison,signedLog) : comparison.flux;
   const previewY=residual ? plottedResiduals(previewPoints,signedLog) : [];
-  const model=residual?[]:[...(visible?.model||[]),...(faintPreview?.model||[]),...(reference?.model||[])];
+  const starter=residual?null:savedStarter();
+  if(!residual && !dimensions){
+    const key=$('saved-starter-key');
+    key.hidden=!starter;
+    if(starter)key.lastChild.textContent='Saved PHOEBE starter · '+state.dataset.saved_starter.passband;
+  }
+  const model=residual?[]:[...(starter?.model||[]),...(visible?.model||[]),...(faintPreview?.model||[]),...(reference?.model||[])];
   let min,max;
   if(residual){
     if(signedLog){
@@ -1484,7 +1501,7 @@ function drawChart(canvas,residual,dimensions=null) {
     ctx.fill();
   }
   if(!residual) {
-    for (const curve of [faintPreview,reference,visible]) {
+    for (const curve of [faintPreview,reference,visible,starter]) {
       if (!curve) continue;
       const faint=curve===faintPreview;
       const dashed=curve===reference || curve.prior;
@@ -1503,7 +1520,7 @@ function drawChart(canvas,residual,dimensions=null) {
       ctx.stroke();ctx.restore();
     }
   }
-  ctx.restore();canvas.chart={L,R,T,B,px,phaseX,start,py,min,max,w,h,data:comparison};
+  ctx.restore();canvas.chart={L,R,T,B,px,phaseX,start,py,min,max,w,h,data:comparison,starter};
 }
 
 function updateStats() {
@@ -1546,6 +1563,7 @@ function installDataset(dataset,parameters=null,session=null) {
     (typeof dataset.description==='string' && dataset.description.trim()?dataset.description:
       dataset.y_kind==='magnitude'?'magnitudes converted to flux':'normalized flux');
   $('dataset-details-button').disabled=false;
+  $('saved-starter-setting').hidden=!dataset.saved_starter;
   loadActivePreview();
   $('fit-button').disabled=true;updateExportButtons();refreshPreview();
   if(examplesOnly()){$('plot-placeholder').hidden=true;labelCurve(unavailableReason());drawPlots();}
@@ -1563,6 +1581,17 @@ function validateDataset(d) {
   if(!['time','phase'].includes(d.x_kind)||!['flux','magnitude'].includes(d.y_kind))throw Error('Choose the coordinate and brightness formats.');
   if(!d.x.every(Number.isFinite)||!d.y.every(Number.isFinite))throw Error('Some selected data values are missing or non-numeric.');
   if(d.y_kind==='flux'&&d.y.some(v=>v<=0))throw Error('Flux values must be greater than zero.');
+  if(d.saved_starter){
+    const c=d.saved_starter;
+    if(d.model_disabled!==true || d.y_kind!=='magnitude' || d.x_kind!=='time' ||
+       !['OGLE-IV:I','GaiaDR3:G'].includes(c.passband) ||
+       !Array.isArray(c.phase) || !Array.isArray(c.magnitude) ||
+       c.phase.length!==c.magnitude.length || c.phase.length<3 || c.phase.length>1025 ||
+       c.phase[0]!==-.5 || c.phase.at(-1)!==.5 ||
+       !c.phase.every((x,i)=>Number.isFinite(x)&&(!i||x>c.phase[i-1])) ||
+       !c.magnitude.every(m=>Number.isFinite(m)&&Math.abs(m)<100))
+      throw Error('Invalid saved PHOEBE starter curve.');
+  }
   if(d.sigma&&(!Array.isArray(d.sigma)||d.sigma.length!==d.x.length||d.sigma.some(v=>!Number.isFinite(v)||v<=0)))throw Error('Uncertainties must be finite and greater than zero.');
   if(d.x_kind==='time'&&(!Number.isFinite(d.period)||d.period<=0||!Number.isFinite(d.epoch)))throw Error('Time-series data need a positive period and a finite epoch, both in days.');
 }
@@ -1720,6 +1749,7 @@ function bindEvents() {
     if(!state.dataset)return null;
     const exact=!!currentExact(),record=parameterRecord();
     const notes=[];
+    if(savedStarter())notes.push('Saved matched-band PHOEBE starter; not a live fit. '+(state.dataset.provenance?.model_note??""));
     if(state.dataset.model_passband_proxy)notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');
     if(dragView)notes.push('Displayed overlay: '+previewLabel()+'. Not a completed calculation for the displayed settings.');
     if(!$('previous-curve-key').hidden)notes.push('The dashed previous curve is a comparison, not a new calculation for the current settings.');
@@ -1730,7 +1760,7 @@ function bindEvents() {
     }
     const rows=parameterTable(record);
     const band=rows.find(row=>row.parameter==='passband');
-    if(examplesOnly()){band.value='Not modeled';band.role='Observations only';}
+    if(examplesOnly()){band.value=savedStarter()?state.dataset.saved_starter.passband:'Not modeled';band.role=savedStarter()?'Saved starter only':'Observations only';}
     const mesh=currentOrbitMesh();
     const views=unphysicalReason()?[]:snapshotOrbitViews(state.parameters,mesh);
     return {exact,record,rows,notes,views,phasePlots:reportPhasePlots(),orbit:currentOrbitSummary(),phaseWindow:plotSettings.shiftedPhase?'−0.25 to +0.75':'−0.50 to +0.50',
@@ -2071,6 +2101,7 @@ if(colabNativeMode){
     for(const item of atlas.examples??[]){
       const option=new Option(item.label,item.path);
       option.dataset.target=item.id;
+      if(item.detail)option.dataset.detail=item.detail;
       group.append(option);
     }
   }catch(error){console.warn('Hot-star atlas extras unavailable',error);}

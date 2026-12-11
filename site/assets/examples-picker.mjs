@@ -37,7 +37,7 @@ export function exampleEntry(option) {
     const target=option.dataset.target || (key.includes('m31')?'m31':'g2837');
     const group=hotNames[target]||target;
     let title=label.split(' · ').slice(1).join(' · ')||label;
-    let detail='Observations only';
+    let detail=option.dataset.detail || 'Observations only';
     if(target==='m31'){
       title='Hβ continuum + primary RVs';
       detail='Johnson V model proxy';

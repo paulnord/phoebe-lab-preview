@@ -112,7 +112,26 @@ def main():
                 expect(page.locator("#plot-placeholder")).to_be_hidden()
                 expect(page.locator("#fit-button")).to_be_disabled()
                 expect(export).to_be_disabled()
-                assert page.locator("#light-curve").evaluate("c => c.chart.data.phase.length") == count
+                chart = page.locator("#light-curve")
+                assert chart.evaluate("c => c.chart.data.phase.length") == count
+                saved = page.locator("#saved-starter-key")
+                if "k2" in slug:
+                    expect(saved).to_be_hidden()
+                    assert not chart.evaluate("c => !!c.chart.starter")
+                else:
+                    band, samples = ("OGLE-IV:I", 201) if "ogle" in slug else ("GaiaDR3:G", 241)
+                    expect(saved).to_contain_text(band)
+                    expect(saved).to_be_visible()
+                    assert chart.evaluate("c => c.chart.starter.model.length") == samples
+                    assert chart.evaluate("c => c.chart.starter.model.every(y=>Number.isFinite(y)&&y>0)")
+                    assert not page.locator("#residual-curve").evaluate("c => !!c.chart.starter")
+                    page.locator("#plot-settings summary").click()
+                    page.locator("#show-savedStarter").uncheck()
+                    expect(saved).to_be_hidden()
+                    assert not chart.evaluate("c => !!c.chart.starter")
+                    page.locator("#show-savedStarter").check()
+                    expect(saved).to_be_visible()
+                    page.locator("#plot-settings summary").click()
                 assert len(kernel.calls) == calls
             page.locator("#dataset-details-button").click()
             expect(page.locator("#dataset-details-dialog")).to_contain_text("not a measured eclipse epoch")
