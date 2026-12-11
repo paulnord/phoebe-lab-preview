@@ -1,6 +1,6 @@
 # PHOEBE Lab
 
-**[Open the five-model v0.3.0-dev workbench in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/f35e4e3da598e89302ce76589f457be8aef315f2/notebooks/PHOEBE-Lab-Preview-Models-Dev.ipynb)**
+**[Open the five-model v0.3.0-dev workbench in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/b959d8133a9d620ebe0f3fa9523b0b08094c13ef/notebooks/PHOEBE-Lab-Preview-Models-Dev.ipynb)**
 
 Choose **Runtime → Run all**, then use **Preview model** above the light curve. Classic opens with the v0.2.0 behavior. Dense, Wide, Deep and Circular each add a dashed orange Johnson V prediction for the same physical settings. The solid purple curve, fit statistics and scientific exports come from native PHOEBE. [Model descriptions and development checks](docs/FOUR_MODEL_PREVIEWS.md)
 
