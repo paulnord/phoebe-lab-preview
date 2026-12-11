@@ -1,3 +1,4 @@
+import {createForwardPreview} from './forward-preview.mjs';
 import {bindExamplesPicker} from './examples-picker.mjs?v=hot-observations1';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
@@ -289,7 +290,55 @@ const unphysicalReason=(p=state.parameters)=>geometryPhysicalReason(p);
 const previewTier=curve=>curve?.previewConfidence || (curve?.exploratory?'caution':'good');
 const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})[previewTier(curve)]||'#c39b0b';
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
+const modelChooser=$('forward-model');
+const forwardPreview=nativeKernelConfig?.previewModels
+  ? createForwardPreview(nativeKernelConfig.endpoint, ()=>drawPlots()) : null;
+let learnedDisplay=null, learnedRaw=null, learnedDataset=null, learnedEpoch=null;
+
+function usingLearnedPreview() {
+  return Boolean(forwardPreview && modelChooser.value!=='classic');
+}
+
+function hotAtmosphereRefused(p) {
+  const key=supportKey(state.dataset,p);
+  return hotNativeHistory.get(key)===false ||
+    (hotWidePreview?.matchesTables(globalThis.PHOEBE_COLAB_NATIVE?.table_sha256) && hotWidePreview.refused(key));
+}
+
+function syncForwardPreview() {
+  if (!forwardPreview) return;
+  const selected=usingLearnedPreview();
+  const name=modelChooser.selectedOptions[0].textContent.split(' · ')[0];
+  const p=state.parameters;
+  let reason='';
+  if (selected && state.dataset) {
+    if (examplesOnly()) reason='This example has no matched native model.';
+    else if ((state.dataset.native_passband??'Johnson:V')!=='Johnson:V') reason='These previews require Johnson V.';
+    else if (atmosphereRefusalRevision===state.revision || (isHot(p) && hotAtmosphereRefused(p)))
+      reason='Native PHOEBE refused this atmosphere.';
+    else reason=unphysicalReason() || '';
+  }
+  const payload=selected && state.dataset && !reason ? {
+    model:modelChooser.value, parameters:{...p,epoch:0}, quality:state.quality,
+    passband:state.dataset.native_passband??'Johnson:V'
+  } : null;
+  const {curve,error}=forwardPreview.update(payload);
+  if (curve!==learnedRaw || learnedDataset!==state.dataset || learnedEpoch!==p.epoch) {
+    learnedRaw=curve;learnedDataset=state.dataset;learnedEpoch=p.epoch;
+    learnedDisplay=curve ? {...curve,...compareDisplayCurve(curve,normalizedData(),false)} : null;
+  }
+  const message=reason || error;
+  const display=$('forward-model-status');
+  if (learnedDisplay) $('plot-placeholder').hidden=true;
+  const text=!selected ? '' : message ? name+' unavailable · '+message
+    : learnedDisplay ? name+' preview · Johnson V · 512 phases'
+    : state.dataset ? 'Updating '+name+'…' : 'Load an example or dataset.';
+  if (display.textContent!==text) display.textContent=text;
+  display.classList.toggle('has-model',selected && Boolean(learnedDisplay));
+}
+
 function approximateView() {
+  if (usingLearnedPreview()) return null;
   if(examplesOnly() || isHot(state.parameters))return shippedApproximateView();
   let shipped;
   try {
@@ -322,8 +371,7 @@ function shippedApproximateView() {
     const hashes=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
     const key=supportKey(state.dataset,p);
     const native=hotNativeHistory.get(key);
-    if(atmosphereRefusalRevision===state.revision || native===false ||
-       (hotWidePreview?.matchesTables(hashes) && hotWidePreview.refused(key)))return null;
+    if(atmosphereRefusalRevision===state.revision || hotAtmosphereRefused(p))return null;
     const predictWide=()=>hotWidePreview?.predict(state.dataset,p,hashes,key,native);
     const approximate=jointHotEnabled() ? predictWide() :
       hotPreview(hotPreviewSpecs,state.dataset,p,hashes) ?? predictWide();
@@ -939,6 +987,7 @@ async function loadActivePreview() {
 
 function unavailableReason() {
   if(examplesOnly())return 'Published observations only · no matched native passband for this example';
+  if(usingLearnedPreview())return 'Waiting for native PHOEBE';
   if(isHot(state.parameters))return 'No validated instant preview for these settings · release for native PHOEBE';
   const invalid=unphysicalReason();if(invalid)return invalid;
   if(state.parameters.primary_mass!==1.2 || state.parameters.primary_teff!==6300)
@@ -1328,7 +1377,7 @@ function renderOrbitSummary(){
   $('orbit-summary-values').replaceChildren(...terms);
   $('orbit-summary-note').textContent=data.note;
 }
-function drawPlots() {renderOrbitSummary();updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
+function drawPlots() {syncForwardPreview();renderOrbitSummary();updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
 let linearResidualLimit=null;
@@ -1394,13 +1443,13 @@ function drawChart(canvas,residual,dimensions=null) {
   const showTiming=timingRevision===state.revision && (!liveTiming?.prior || showPrior);
   const live=!current && showTiming ? liveTiming : null;
   const partial=exactPartial?.revision===state.revision ? exactPartial : null;
-  const visible=partial || (dragView ? null : current||live);
-  const faintPreview=dragView;
+  const faintPreview=usingLearnedPreview() ? learnedDisplay : dragView;
+  const visible=partial || (usingLearnedPreview() || !dragView ? current||live : null);
   const comparison=visible?.comparison||faintPreview?.comparison||normalizedData();
   const previewPoints=faintPreview?.comparison;
   if(residual) {
     const sources=[];
-    if(previewPoints) sources.push('Preview halo');
+    if(previewPoints) sources.push(faintPreview?.learnedModel ? modelChooser.selectedOptions[0].textContent.split(' · ')[0]+' preview' : 'Preview halo');
     if(partial) sources.push('PHOEBE · '+partial.phases.length+' phases');
     else if(current) sources.push('PHOEBE');
     else if(visible?.label) sources.push(visible.label);
@@ -1489,16 +1538,15 @@ function drawChart(canvas,residual,dimensions=null) {
       const faint=curve===faintPreview;
       const dashed=curve===reference || curve.prior;
       ctx.save();
-      ctx.strokeStyle=dashed ? '#27716e' : faint ? previewColor(curve) : '#6a59da';
-      ctx.lineWidth=faint ? 12 : dashed ? 1.8 : 2.2;
-      if(faint) {
+      ctx.strokeStyle=curve.learnedModel ? '#b85b1c' : dashed ? '#27716e' : faint ? previewColor(curve) : '#6a59da';
+      ctx.lineWidth=curve.learnedModel ? 2.6 : faint ? 12 : dashed ? 1.8 : 2.2;
+      if(faint && !curve.learnedModel) {
         ctx.globalAlpha=.30;
         ctx.lineJoin='round';
         ctx.lineCap='round';
         if('filter' in ctx) ctx.filter=`blur(${2*dpr}px)`;
       }
-      // Confidence changes the preview color. Only the prior model uses a dash.
-      ctx.setLineDash(dashed ? [6,4] : []);ctx.beginPath();
+      ctx.setLineDash(curve.learnedModel ? [7,3] : dashed ? [6,4] : []);ctx.beginPath();
       tracePhaseCurve(ctx,curve.phases,curve.model,px,py,start);
       ctx.stroke();ctx.restore();
     }
@@ -1634,6 +1682,20 @@ async function loadExample(notify=true) {
   }catch(e){if(id===exampleRequest)toast(cleanError(e));}
 }
 function bindEvents() {
+  if (forwardPreview) {
+    $('forward-model-row').hidden=false;
+    const subtitle=document.querySelector('#curve-title + span');
+    const classicSubtitle=subtitle.textContent;
+    modelChooser.onchange=()=>{
+      clearDisplay();
+      subtitle.textContent=usingLearnedPreview() ? 'Dashed orange preview · solid purple native PHOEBE' : classicSubtitle;
+      if (usingLearnedPreview()) {
+        if (exactPartial?.revision===state.revision) labelCurve('PHOEBE model · '+exactPartial.phases.length+' points');
+        else if (!currentExact()) labelCurve('Native PHOEBE');
+      } else if (!currentExact()) redrawPreview();
+      drawPlots();
+    };
+  }
   $('fullscreen-button').onclick=toggleFullscreen;
   $('window-button').onclick=openFullWindow;
   document.addEventListener('fullscreenchange',syncFullscreenButton);
@@ -1721,6 +1783,7 @@ function bindEvents() {
     const exact=!!currentExact(),record=parameterRecord();
     const notes=[];
     if(state.dataset.model_passband_proxy)notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');
+    if(usingLearnedPreview() && learnedDisplay) notes.push(modelChooser.selectedOptions[0].textContent+' experimental Johnson V preview overlay.');
     if(dragView)notes.push('Displayed overlay: '+previewLabel()+'. Not a completed calculation for the displayed settings.');
     if(!$('previous-curve-key').hidden)notes.push('The dashed previous curve is a comparison, not a new calculation for the current settings.');
     if(!exact){

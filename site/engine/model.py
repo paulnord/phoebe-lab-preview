@@ -275,11 +275,9 @@ def _reset_curve_bundle(p):
         _bundle = None
 
 
-def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=True):
-    global _bundle, _contact_bundle, _semi_bundles, _last_invalid_diagnostic
-    _last_invalid_diagnostic = None
-    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO"):
-        return _hot_primary_flux(p, quality, phases=phases, ntriangles=ntriangles)
+def _ordinary_settings(p, quality, phases=None, ntriangles=None):
+    """Prepare a native bundle and resolve its constraints without calculating flux."""
+    global _bundle, _contact_bundle, _semi_bundles
     if p["contact"] and _contact_bundle is None:
         _stage("Building the native contact-envelope system…")
         _contact_bundle = phoebe.default_contact_binary()
@@ -336,6 +334,15 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     b.set_value("compute_phases", dataset="observed_lc", context="dataset", value=phases)
     default_triangles = 1500 if refined else (800 if p["contact"] or p["semidetached"] else 400)
     b.set_value_all("ntriangles", value=ntriangles if ntriangles is not None else default_triangles)
+    return b, phases
+
+
+def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=True):
+    global _last_invalid_diagnostic
+    _last_invalid_diagnostic = None
+    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO"):
+        return _hot_primary_flux(p, quality, phases=phases, ntriangles=ntriangles)
+    b, phases = _ordinary_settings(p, quality, phases, ntriangles)
     try:
         _stage("Calculating the stellar surfaces and light curve…")
         b.run_compute(model="ui_model", overwrite=True, progressbar=False)
@@ -369,7 +376,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     return phases, flux
 
 
-def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
+def _hot_settings(p, quality, phases=None, ntriangles=None):
     # Separate bundle, so the usual CK2004 model and its cached state are untouched.
     atm = p["hot_atmosphere"]
     if atm not in _hot_bundles:
@@ -404,6 +411,12 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
     phases = np.array(phases if phases is not None else np.linspace(-.5,.5,129))
     b.set_value("compute_phases", dataset="observed_lc", context="dataset", value=phases)
     b.set_value_all("ntriangles", value=ntriangles or (1500 if quality=="refined" else 600))
+    return b, phases
+
+
+def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
+    atm = p["hot_atmosphere"]
+    b, phases = _hot_settings(p, quality, phases, ntriangles)
     _stage("Calculating the hot primary with native PHOEBE…")
     try:
         b.run_compute(model="ui_model", overwrite=True, progressbar=False)

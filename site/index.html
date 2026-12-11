@@ -66,6 +66,17 @@
       </section>
       <section class="chart-card" aria-labelledby="curve-title">
         <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
+        <div class="forward-model-row" id="forward-model-row" hidden>
+          <label for="forward-model">Preview model</label>
+          <select id="forward-model">
+            <option value="classic" selected>Classic PHOEBE · v0.2.0</option>
+            <option value="dense">Dense · Fourier</option>
+            <option value="wide">Wide · Fourier</option>
+            <option value="deep">Deep · Fourier</option>
+            <option value="circular">Circular · direct flux</option>
+          </select>
+          <span id="forward-model-status" role="status"></span>
+        </div>
         <details id="plot-settings"><summary>Plot settings</summary><div>
           <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
           <small>Before your first fit, the dashed line shows your last completed model.</small>

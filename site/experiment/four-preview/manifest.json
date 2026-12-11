@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "phases": 512,
+  "phase_zero": "t0_supconj",
+  "passband": "Johnson:V",
+  "normalization": "native whole-orbit median",
+  "corpus": "025ceb9ba5ae3dd75df7f15bdc7f09eaa7f976f7",
+  "runner": "34f043e00500eaf7151ae4c8aa8e0ad504c5e6a4",
+  "training_manifest_sha256": "6f95393e1a8fbaebb2a1222fb2cdd321db4e18beed378576971f89cbe048ed01",
+  "features_sha256": "33c939931461c9ea7be16a542d651d0e56598d9ff740f0d08290dd1268af206f",
+  "classic_workbench_commit": "084cb75438aa479a5407630ec4a3be5fbe4f50c0",
+  "models": {
+    "dense": {
+      "file": "dense.npz",
+      "sha256": "7669744a3b6a82954e1d0c68509ce7a876705814e57050f82b9620ed73f8b165",
+      "checkpoint_sha256": "0db395b62dc15f742070bf8e96f1c36ee4710d9063e73df01307a292f9e8d913",
+      "epoch": 26,
+      "harmonics": 63
+    },
+    "wide": {
+      "file": "wide.npz",
+      "sha256": "365bcc8ddc6adbe29ca35cd8a4cba99900a5bc2463456d95f79cda347fd8579e",
+      "checkpoint_sha256": "84c1cb6305da27c346ef24e4c190b528e332c3a086ac810ac257db3e7f8e4343",
+      "epoch": 37,
+      "harmonics": 63
+    },
+    "deep": {
+      "file": "deep.npz",
+      "sha256": "ebe3116fad3306c3cd959b03c0d140d2ccaecc492eee5ca5cb018146b7d8699a",
+      "checkpoint_sha256": "042bd151d175c8a8ce87f2086fe42f1efeba67f1d4441c9743150c5a314e2afa",
+      "epoch": 34,
+      "harmonics": 63
+    },
+    "circular": {
+      "file": "circular.npz",
+      "sha256": "bce4b8a3fe5db01bd91a5dfc9a80b8f021241a1e2a7539661a8e7bd2df2eb112",
+      "checkpoint_sha256": "03ae992cf579437b62fd7d7b2713f3497f0eddd45ff73c000b4522811788742f",
+      "epoch": 41,
+      "harmonics": null
+    }
+  },
+  "scaling_sha256": "22389e1cd39ba2b4781f6a7be90cf5a57f6a7e465fefdde8a220fa3b04505147"
+}

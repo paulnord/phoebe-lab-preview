@@ -358,6 +358,7 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
     published_base = PUBLISHED_BASE
     native_kernel = None
     joint_hot = False
+    learned_previews = None
 
     def log_message(self, format, *args):
         pass
@@ -414,7 +415,8 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
         passbands=json.loads(os.environ.get("PHOEBE_HOT_PASSBAND_METADATA","{}"))
         manifest=json.dumps(passbands,ensure_ascii=True).replace("<","\\u003c")
         joint_hot=json.dumps(bool(self.joint_hot))
-        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,passbands:'+manifest+',table_sha256:Object.fromEntries(Object.entries('+manifest+').map(([name,pb])=>[name,pb.sha256])),jointHot:'+joint_hot+'};</script>'
+        preview_models=json.dumps(self.learned_previews is not None)
+        config='<meta name="phoebe-compute-backend" content="colab-native-required"><script>globalThis.PHOEBE_COLAB_NATIVE_REQUIRED=true;globalThis.PHOEBE_COLAB_NATIVE={endpoint:new URL("./_phoebe_native/",location.href).href,passbands:'+manifest+',table_sha256:Object.fromEntries(Object.entries('+manifest+').map(([name,pb])=>[name,pb.sha256])),jointHot:'+joint_hot+',previewModels:'+preview_models+'};</script>'
         data=text.replace("</head>",config+"\n</head>").encode()
         self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8")
         self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store")
@@ -431,12 +433,15 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path=urllib.parse.urlsplit(self.path).path
-        if not self.native_kernel or path not in ("/_phoebe_native/run","/_phoebe_native/stream","/_phoebe_native/cancel"):
+        preview = path == "/_phoebe_native/preview" and self.learned_previews is not None
+        if not self.native_kernel or not (preview or path in ("/_phoebe_native/run","/_phoebe_native/stream","/_phoebe_native/cancel")):
             return self._json({"error":"Native Colab backend is unavailable."},404)
         try:
             length=int(self.headers.get("Content-Length","0"))
-            if length<2 or length>10_000_000:raise ValueError("Invalid request size.")
+            if length<2 or length>(8192 if preview else 10_000_000):raise ValueError("Invalid request size.")
             message=json.loads(self.rfile.read(length))
+            if preview:
+                return self._json(self.learned_previews.predict(message))
             if path.endswith("/cancel"):
                 self.native_kernel.cancel(message.get("id"));return self._json({"cancelled":True})
             if path.endswith("/stream"):
@@ -455,7 +460,7 @@ class LabOverlayHandler(SimpleHTTPRequestHandler):
         return self._proxy(True)
 
 
-def start_lab(site=None, kernel=None, *, joint_hot=False):
+def start_lab(site=None, kernel=None, *, joint_hot=False, preview_models=False):
     """Start or restart the loopback server and return it."""
     global _server, _thread, _kernel
     if _server is not None:
@@ -467,7 +472,13 @@ def start_lab(site=None, kernel=None, *, joint_hot=False):
         site = download_feature_site()
     if kernel is None:kernel=NativeKernel(site)
     _kernel=kernel
-    handler_class=type("BoundLabOverlayHandler",(LabOverlayHandler,),{"native_kernel":kernel,"joint_hot":joint_hot})
+    learned = None
+    if preview_models:
+        spec = importlib.util.spec_from_file_location("phoebe_learned_previews", site / "engine" / "learned_preview.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        learned = module.FourPreviews(site)
+    handler_class=type("BoundLabOverlayHandler",(LabOverlayHandler,),{"native_kernel":kernel,"joint_hot":joint_hot,"learned_previews":learned})
     handler = partial(handler_class, directory=str(site.resolve()))
     _server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     _thread = threading.Thread(target=_server.serve_forever, name="phoebe-lab", daemon=True)
@@ -475,9 +486,9 @@ def start_lab(site=None, kernel=None, *, joint_hot=False):
     return _server
 
 
-def show_lab(height=1050, site=None, *, joint_hot=False):
+def show_lab(height=1050, site=None, *, joint_hot=False, preview_models=False):
     """Display the PHOEBE Lab workbench served by this notebook kernel."""
-    server = start_lab(site,joint_hot=joint_hot)
+    server = start_lab(site,joint_hot=joint_hot,preview_models=preview_models)
     port = server.server_address[1]
     try:
         from google.colab import output

@@ -95,8 +95,8 @@ def test_generated_notebook_exposes_full_lab_and_native_runtime():
 def test_colab_launch_uses_supported_kernel_port_iframe(monkeypatch):
     calls=[]
     server=types.SimpleNamespace(server_address=("127.0.0.1",43210))
-    def start(site=None, *, joint_hot=False):
-        calls.append(("joint hot",joint_hot))
+    def start(site=None, *, joint_hot=False, preview_models=False):
+        calls.append((joint_hot,preview_models))
         return server
     monkeypatch.setattr(launcher,"start_lab",start)
     output=types.SimpleNamespace(
@@ -108,9 +108,11 @@ def test_colab_launch_uses_supported_kernel_port_iframe(monkeypatch):
     monkeypatch.setitem(sys.modules,"google.colab",colab)
 
     assert launcher.show_lab(height=777,site=ROOT/"site") is server
-    assert calls==[("joint hot",False),(43210,777)]
+    assert calls==[(False,False),(43210,777)]
     assert launcher.show_lab(height=888,site=ROOT/"site",joint_hot=True) is server
-    assert calls[-2:]==[("joint hot",True),(43210,888)]
+    assert calls[-2:]==[(True,False),(43210,888)]
+    assert launcher.show_lab(height=900,site=ROOT/"site",joint_hot=True,preview_models=True) is server
+    assert calls[-2:]==[(True,True),(43210,900)]
 
 
 def test_hot_primary_dev_notebook_enables_joint_preview_with_an_opt_out():
