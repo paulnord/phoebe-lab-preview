@@ -292,7 +292,7 @@ const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 const modelChooser=$('forward-model');
 const forwardPreview=nativeKernelConfig?.previewModels
-  ? createForwardPreview(nativeKernelConfig.endpoint, ()=>drawPlots()) : null;
+  ? createForwardPreview(()=>drawPlots()) : null;
 let learnedDisplay=null, learnedRaw=null, learnedDataset=null, learnedEpoch=null;
 
 function usingLearnedPreview() {

@@ -1,52 +1,56 @@
-// A single in-flight request coalesces slider edits. Only the current physical design may be drawn.
-export function createForwardPreview(endpoint, onReady) {
-  const cache = new Map();
-  let desired = null, timer = null, busy = false, result = null, failure = '';
+const phases=Array.from({length:513},(_,i)=>i/512-.5);
 
-  async function run() {
-    if (busy || !desired || result || failure) return;
-    const request = desired;
-    busy = true;
-    try {
-      const response = await fetch(new URL('preview', endpoint), {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(request.payload), signal: AbortSignal.timeout(30000)
-      });
-      const data = await response.json();
-      if (!response.ok) throw Error(data.error || 'The preview request failed.');
-      if (data.model !== request.payload.model || data.passband !== 'Johnson:V' ||
-          data.phase_zero !== 't0_supconj' || data.phases?.length !== 512 || data.flux?.length !== 512 ||
-          !data.phases.every((v,i)=>v===i/512-.5) || !data.flux.every(v=>Number.isFinite(v)&&v>0))
-        throw Error('The selected model returned an invalid phase curve.');
-      // Add a closing point only to the display polyline for the existing chart and residual evaluator.
-      const curve = {phases:[...data.phases,.5], model:[...data.flux,data.flux[0]],
-                     learnedModel:data.model, previewConfidence:'caution'};
-      cache.set(request.key, curve);
-      if (cache.size>24) cache.delete(cache.keys().next().value);
-      if (desired?.key === request.key) result=curve;
-    } catch (error) {
-      if (desired?.key === request.key) failure=error.message || 'The preview request failed.';
-    } finally {
-      busy=false;
-      onReady();
-      if (desired && !result && !failure) schedule();
+// Only the first asset load is asynchronous. A warm slider event draws its own prediction in the same frame as Classic.
+export function createForwardPreview(onReady) {
+  const curves=new Map(), loads=new Map();
+  let runtime, opening, awaiting, selected=null, key=null, curve=null, error='';
+  function prepare(model) {
+    if (!opening) {
+      opening=import('../experiment/four-preview/network.mjs').then(m=>m.openPreviews()).then(r=>runtime=r)
+        .catch(e=>{opening=null;throw e;});
     }
+    if (!loads.has(model)) {
+      const task=opening.then(r=>r.load(model)).catch(e=>{loads.delete(model);throw e;});
+      loads.set(model,task);
+    }
+    return loads.get(model);
   }
-  function schedule() {
-    clearTimeout(timer);
-    timer=setTimeout(run,70);
+  function warm() {
+    for (const model of ['dense','wide','deep','circular']) prepare(model).catch(()=>{});
+  }
+  if (typeof requestIdleCallback==='function') requestIdleCallback(warm,{timeout:2500});
+  else setTimeout(warm,250);
+
+  function evaluate(payload) {
+    const x=runtime.encode(payload.parameters,payload.quality,payload.passband);
+    const flux=runtime.forward(payload.model,x);
+    if (flux.length!==512 || !flux.every(v=>Number.isFinite(v)&&v>0)) throw Error('Invalid normalized flux for these settings.');
+    // Index 256 of the model grid is −0.5 on the display. Repeat the endpoint only to close the chart.
+    const values=phases.map((_,i)=>flux[(i+256)%512]);
+    curve={phases,model:values,learnedModel:payload.model,previewConfidence:'caution'};
+    curves.set(key,curve);
+    if (curves.size>24) curves.delete(curves.keys().next().value);
   }
   return {
     update(payload) {
-      const key=payload && JSON.stringify(payload);
-      if (key !== (desired?.key ?? null)) {
-        desired=payload ? {key,payload} : null;
-        result=cache.get(key) || null;
-        failure='';
-        clearTimeout(timer);
-        if (desired && !result && !busy) schedule();
+      const next=payload && JSON.stringify(payload);
+      if (next!==key) {
+        key=next; selected=payload?.model??null; curve=curves.get(key)??null; error='';
+        if (payload && !curve && !runtime?.models.has(selected)) {
+          const model=selected;
+          const task=prepare(model);
+          if (awaiting!==task) {
+            awaiting=task;
+            task.then(()=>{if (awaiting===task && selected===model) onReady();},err=>{
+              if (awaiting===task && selected===model) {error=err.message;onReady();}
+            });
+          }
+        }
       }
-      return {curve:result, error:failure};
+      if (payload && !curve && !error && runtime?.models.has(selected)) {
+        try {evaluate(payload);} catch(err) {error=err.message;}
+      }
+      return {curve,error};
     }
   };
 }

@@ -39,5 +39,9 @@
       "harmonics": null
     }
   },
-  "scaling_sha256": "22389e1cd39ba2b4781f6a7be90cf5a57f6a7e465fefdde8a220fa3b04505147"
+  "scaling_sha256": "22389e1cd39ba2b4781f6a7be90cf5a57f6a7e465fefdde8a220fa3b04505147",
+  "browser": {
+    "settings_sha256": "9648036e95ed624e51aa6f978be429f53f981594b7026998d36668b012bb0dd9",
+    "kernel_sha256": "3cf9999c247eed353ada5f9b9d3fdfeb910c21ba204bacaf2683274ece2a59cb"
+  }
 }
