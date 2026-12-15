@@ -30,6 +30,23 @@ def render(block):
     return out+[""]
 
 
+def native_coverage(attempts):
+    out=["## Native coverage on fresh proposals","",
+         "Each row follows the frozen proposal order until 40 complete four-filter systems were available. Native refusals are recorded before scoring any preview. A failed joint calculation was retried one filter at a time, beginning with Johnson V. The first failure identifies where that diagnostic stopped. It does not imply that any remaining filters would have failed.","",
+         "| Geometry and atmosphere | Attempted | Complete | Refused | Native coverage |",
+         "|---|---:|---:|---:|---:|"]
+    for k in sorted({r["stratum"] for r in attempts})+["All"]:
+        rows=[r for r in attempts if k=="All" or r["stratum"]==k]
+        returned=sum(int(r["accepted"]) for r in rows)
+        out.append(f"| {k} | {len(rows)} | {returned} | {len(rows)-returned} | {returned/len(rows):.1%} |")
+    reasons=Counter((r["failed_band"] or "Joint only", r["reason"] or "See raw record")
+                    for r in attempts if not int(r["accepted"]))
+    if reasons:
+        out.extend(["","| First diagnostic failure | Reason | Systems |","|---|---|---:|"])
+        out.extend(f"| {band} | {why} | {n} |" for (band,why),n in reasons.most_common())
+    return out+[""]
+
+
 def build():
     verify()
     corpus=read(RESULTS/"corpus.json")["commit"]
@@ -61,6 +78,7 @@ def build():
                 block=[r for r in rows if r["region"]==region and r["family"]==group and r["cohort"]==cohort]
                 assert len(block)==9
                 detail += [f"**{cohort.title()} cohort**",""]+render(block)
+    summary += native_coverage(attempts)
     (RESULTS/"SUMMARY.md").write_text("\n".join(summary).rstrip()+"\n")
     (RESULTS/"by-geometry.md").write_text("\n".join(detail).rstrip()+"\n")
     dump(RESULTS/"headline.json",headline)
