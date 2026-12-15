@@ -41,6 +41,10 @@ filter table from the PHOEBE service and calculates the selected band.
 The exact result records the table fingerprint. A failed calculation leaves
 scientific exports disabled. The new survey filters require verified full CK2004, blackbody and TMAP-sdO tables.
 
+### Direct for irradiated hot primaries
+
+[The heating experiment](DIRECT_HEATING.md) covers OGLE-IV I, Gaia DR3 G and Kepler/K2 with a CK2004 companion. Direct uses a phase-dependent heating correction for strongly irradiated systems. The correction has separate checksums and is retained when repackaging the original archives.
+
 ### Survey examples
 
 [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)

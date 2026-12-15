@@ -50,6 +50,9 @@ def check(page):
             with np.load(MODELS / model_name(group, band)) as model:
                 for method in (["direct", "corrected"] if band != "Johnson:V" else ["direct"]):
                     expected = prediction(model, x, prior, classic, method)
+                    if experiment.name=="survey3" and method=="direct" and group in ("blackbody", "tmap_sdO"):
+                        from survey_heating_reference import heated_prediction
+                        expected = heated_prediction(group, band, rows, x, prior, expected, bands().index(band))
                     actual = page.evaluate("payload => batch(payload)", dict(
                         group=group, band=band, method=method, rows=rows))
                     for i, (out, truth) in enumerate(zip(actual, expected, strict=True)):

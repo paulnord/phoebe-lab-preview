@@ -87,7 +87,15 @@ export async function openRuntime() {
       const start = ((family === 'blackbody' || family === 'tmap_sdO' ? manifest.bands.length : 0) + i) * logT.length;
       return logI.subarray(start, start + logT.length);
     };
-    return {centers, gamma, order, bias, weights, count, cosine, method, band,
+    let heating;
+    const extra = name.replace('.npz', '-heating.json');
+    if (method === 'direct' && manifest.sha256[extra]) {
+      heating = JSON.parse(decoder.decode(await verified(extra, manifest)));
+      if (heating.family !== family || heating.band !== band || heating.centers.length !== 72 ||
+          heating.centers.some(row => row.length !== 13) || heating.weights.length !== 86 ||
+          heating.weights.some(row => row.length !== 12)) throw Error('Invalid Direct heating model');
+    }
+    return {centers, gamma, order, bias, weights, count, cosine, method, band, heating,
             logT, v:table(0), target:table(index), constrain};
   }
   return {load};

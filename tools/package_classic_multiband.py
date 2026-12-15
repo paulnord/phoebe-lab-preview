@@ -50,9 +50,17 @@ def package():
     payloads = {**original, **survey, "brightness.npz":buffer.getvalue(),
                 "roche.wasm":read(CLASSIC, "site/experiment/four-preview/kernel.wasm")}
     OUT.mkdir(parents=True, exist_ok=True)
+    # Retain this revision's six separately trained Direct heating models.
+    expected = json.loads((OUT / "manifest.json").read_bytes())
+    extra = {name: checksum for name, checksum in expected["sha256"].items() if name.endswith("-heating.json")}
+    assert len(extra) == 6
+    for name, checksum in extra.items():
+        data = (OUT / name).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == checksum
+        payloads[name] = data
     for name, data in payloads.items():
         (OUT / name).write_bytes(data)
-    manifest = dict(review=REVIEW, survey_review=SURVEY, classic=CLASSIC, bands=bands,
+    manifest = dict(heating_selection=expected["heating_selection"], review=REVIEW, survey_review=SURVEY, classic=CLASSIC, bands=bands,
                     sha256={name:hashlib.sha256(data).hexdigest() for name,data in payloads.items()})
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
