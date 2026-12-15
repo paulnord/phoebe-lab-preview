@@ -1,0 +1,19 @@
+{
+  "contact": false,
+  "distortion": true,
+  "donor": "primary",
+  "eccentricity": 0.4764623282663524,
+  "epoch": 0.0,
+  "fillout_factor": 0.25,
+  "inclination": 85.31168121823,
+  "irradiation": true,
+  "mass_ratio": 0.2023359396171239,
+  "omega": 122.70297054201365,
+  "period": 15.324295302855079,
+  "primary_mass": 2.041743812638135,
+  "primary_teff": 4898.291760307762,
+  "radius_primary": 0.0347358886463967,
+  "radius_secondary": 0.06505814437433807,
+  "semidetached": false,
+  "temperature_ratio": 0.9295856401652554
+}

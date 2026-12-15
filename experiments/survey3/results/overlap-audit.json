@@ -1,0 +1,83 @@
+{
+  "additional_reference_rows": {
+    "broad-blackbody-preview.json": 144,
+    "cabbage-range-model.json.gz": 267,
+    "joint hot runs": 3600,
+    "long-contact-blackbody.json": 104,
+    "observed-range proposals": 1760,
+    "previous blind proposal stream": 1760,
+    "primary-donor-neighborhood.json": 127,
+    "primary-temperature-model.json": 79,
+    "semi-radius.json": 3
+  },
+  "archive_sha256": {
+    "batches/v1.2.0-batch/manifests/parameters.csv.gz": "3aab8d1592a750d7caab33d76ffc8141981214d3fad15a11bde3c3dc496aeace",
+    "manifests/curves.csv.gz": "7f111abd4ec6463d785099253a102b2b424e94af4afeabfdbb682b94cc2d79da"
+  },
+  "by_geometry_split": {
+    "contact/test": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.0581972737957352,
+      "min_three_control_log_distance": 0.010892209454218538,
+      "n": 240
+    },
+    "contact/validation": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.0570421106634882,
+      "min_three_control_log_distance": 0.002853555143535469,
+      "n": 300
+    },
+    "detached/test": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.0005804761777533,
+      "min_three_control_log_distance": 0.0014798272395406542,
+      "n": 1680
+    },
+    "detached/validation": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 0.6935761703876953,
+      "min_three_control_log_distance": 0.0016739856545547882,
+      "n": 1100
+    },
+    "semi_primary/test": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.2074305500090787,
+      "min_three_control_log_distance": 0.005088477106999112,
+      "n": 240
+    },
+    "semi_primary/validation": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.1418707255208358,
+      "min_three_control_log_distance": 0.012446115799369273,
+      "n": 300
+    },
+    "semi_secondary/test": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.329698175077084,
+      "min_three_control_log_distance": 0.006917707610774482,
+      "n": 240
+    },
+    "semi_secondary/validation": {
+      "archive_matches": 0,
+      "candidate_sweep_matches": 0,
+      "min_archive_linf": 1.0669995184816052,
+      "min_three_control_log_distance": 0.00613267565087483,
+      "n": 300
+    }
+  },
+  "historical_index_rows": {
+    "batches/v1.2.0-batch/manifests/parameters.csv.gz": 2610,
+    "manifests/curves.csv.gz": 52660
+  },
+  "physical_index_radii_tolerance": 0.03,
+  "related_settings_cross_role": 0,
+  "test_scope": "entire frozen fresh candidate and reserve pool, before PHOEBE execution",
+  "three_control_log_tolerance": 1e-05
+}
