@@ -2,9 +2,11 @@
 
 **[Open PHOEBE Lab v0.2.0 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
 
-Run all cells, then open **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
+Run all cells, then open **Examples → Compare filters**. See both eclipses of one simulated binary in all 13 filters. Try Johnson U and Johnson J, then choose **Load example** to run the selected band. For measured light curves, open **Observed binaries → SZ Herculis** and choose Johnson B, Johnson V or Cousins I. [How the examples work](docs/EXAMPLES_PICKER.md#compare-filters)
 
-[Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/aee81bd4e7238b7038e2a4a7273ea326b7b0186e/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
+To change just the model filter, use **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
+
+[Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/b45c97e32a123cee60790f6fa1a54ead88f53882/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
 
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
@@ -124,7 +126,7 @@ fits the current pair of curves.
 
 ## Example curves
 
-Choose a curve in **Examples** above the chart and click **Load**. The original
+Choose a curve in **Examples** above the chart and click **Load example**. The original
 synthetic example starts at the lab defaults for fitting practice. Four additional
 synthetic datasets start at the generating parameters. The grazing and deep
 primary examples use the wide-study 512-phase, 1,500-triangle reference curves.
