@@ -1,0 +1,22 @@
+{
+  "classic_coverage": {
+    "test": "119/360",
+    "validation": "597/2000"
+  },
+  "native_fresh_attempted": 924,
+  "native_fresh_complete": 360,
+  "pooled_corrected_wins": {
+    "test": {
+      "classic": 8,
+      "direct": 8
+    },
+    "validation": {
+      "classic": 9,
+      "direct": 0
+    }
+  },
+  "validation_verdicts": {
+    "insufficient paired coverage": 45,
+    "no demonstrated gain over both controls": 36
+  }
+}

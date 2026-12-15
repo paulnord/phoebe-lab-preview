@@ -1,0 +1,14 @@
+{
+  "regression_python": "3.14.4",
+  "regression_scipy": "1.16.3",
+  "regression_numpy": {"cabbage": "2.5.5", "boole": "2.3.5", "ada": "2.3.5", "somerville": "2.3.5"},
+  "independent_refit_numpy": "2.3.5",
+  "threads_per_fit": 1,
+  "table_extraction_astropy": "7.2.0",
+  "classic_playwright": "1.65.2",
+  "classic_chrome_for_testing": "159.0.8154.6",
+  "native_phoebe": "2.5.4",
+  "native_python": "3.13.18",
+  "native_sampling_numpy": "2.5.5",
+  "native_sampling_scipy": "1.18.1"
+}

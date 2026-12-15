@@ -1,0 +1,925 @@
+id,region,stratum,sequence,host,accepted,failed_band,reason
+blind-20261215-broad-detached-ordinary-0000,broad-detached,broad-detached/ordinary,0,boole,1,,
+blind-20261215-broad-detached-ordinary-0001,broad-detached,broad-detached/ordinary,1,ada,1,,
+blind-20261215-broad-detached-ordinary-0002,broad-detached,broad-detached/ordinary,2,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0003,broad-detached,broad-detached/ordinary,3,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0004,broad-detached,broad-detached/ordinary,4,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0005,broad-detached,broad-detached/ordinary,5,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0006,broad-detached,broad-detached/ordinary,6,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0007,broad-detached,broad-detached/ordinary,7,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0008,broad-detached,broad-detached/ordinary,8,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0009,broad-detached,broad-detached/ordinary,9,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0010,broad-detached,broad-detached/ordinary,10,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0011,broad-detached,broad-detached/ordinary,11,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0012,broad-detached,broad-detached/ordinary,12,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0013,broad-detached,broad-detached/ordinary,13,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0014,broad-detached,broad-detached/ordinary,14,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0015,broad-detached,broad-detached/ordinary,15,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0016,broad-detached,broad-detached/ordinary,16,somerville,1,,
+blind-20261215-broad-detached-ordinary-0017,broad-detached,broad-detached/ordinary,17,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0018,broad-detached,broad-detached/ordinary,18,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0019,broad-detached,broad-detached/ordinary,19,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0020,broad-detached,broad-detached/ordinary,20,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0021,broad-detached,broad-detached/ordinary,21,somerville,1,,
+blind-20261215-broad-detached-ordinary-0022,broad-detached,broad-detached/ordinary,22,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0023,broad-detached,broad-detached/ordinary,23,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0024,broad-detached,broad-detached/ordinary,24,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0025,broad-detached,broad-detached/ordinary,25,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0026,broad-detached,broad-detached/ordinary,26,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0027,broad-detached,broad-detached/ordinary,27,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0028,broad-detached,broad-detached/ordinary,28,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0029,broad-detached,broad-detached/ordinary,29,ada,1,,
+blind-20261215-broad-detached-ordinary-0030,broad-detached,broad-detached/ordinary,30,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0031,broad-detached,broad-detached/ordinary,31,ada,1,,
+blind-20261215-broad-detached-ordinary-0032,broad-detached,broad-detached/ordinary,32,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0033,broad-detached,broad-detached/ordinary,33,boole,1,,
+blind-20261215-broad-detached-ordinary-0034,broad-detached,broad-detached/ordinary,34,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0035,broad-detached,broad-detached/ordinary,35,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0036,broad-detached,broad-detached/ordinary,36,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0037,broad-detached,broad-detached/ordinary,37,boole,1,,
+blind-20261215-broad-detached-ordinary-0038,broad-detached,broad-detached/ordinary,38,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0039,broad-detached,broad-detached/ordinary,39,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0040,broad-detached,broad-detached/ordinary,40,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0041,broad-detached,broad-detached/ordinary,41,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0042,broad-detached,broad-detached/ordinary,42,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0043,broad-detached,broad-detached/ordinary,43,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0044,broad-detached,broad-detached/ordinary,44,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0045,broad-detached,broad-detached/ordinary,45,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0046,broad-detached,broad-detached/ordinary,46,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0047,broad-detached,broad-detached/ordinary,47,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0048,broad-detached,broad-detached/ordinary,48,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0049,broad-detached,broad-detached/ordinary,49,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0050,broad-detached,broad-detached/ordinary,50,boole,1,,
+blind-20261215-broad-detached-ordinary-0051,broad-detached,broad-detached/ordinary,51,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0052,broad-detached,broad-detached/ordinary,52,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0053,broad-detached,broad-detached/ordinary,53,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0054,broad-detached,broad-detached/ordinary,54,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0055,broad-detached,broad-detached/ordinary,55,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0056,broad-detached,broad-detached/ordinary,56,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0057,broad-detached,broad-detached/ordinary,57,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0058,broad-detached,broad-detached/ordinary,58,boole,1,,
+blind-20261215-broad-detached-ordinary-0059,broad-detached,broad-detached/ordinary,59,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0060,broad-detached,broad-detached/ordinary,60,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0061,broad-detached,broad-detached/ordinary,61,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0062,broad-detached,broad-detached/ordinary,62,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0063,broad-detached,broad-detached/ordinary,63,boole,1,,
+blind-20261215-broad-detached-ordinary-0064,broad-detached,broad-detached/ordinary,64,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0065,broad-detached,broad-detached/ordinary,65,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0066,broad-detached,broad-detached/ordinary,66,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0067,broad-detached,broad-detached/ordinary,67,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0068,broad-detached,broad-detached/ordinary,68,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0069,broad-detached,broad-detached/ordinary,69,somerville,1,,
+blind-20261215-broad-detached-ordinary-0070,broad-detached,broad-detached/ordinary,70,ada,1,,
+blind-20261215-broad-detached-ordinary-0071,broad-detached,broad-detached/ordinary,71,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0072,broad-detached,broad-detached/ordinary,72,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0073,broad-detached,broad-detached/ordinary,73,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0074,broad-detached,broad-detached/ordinary,74,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0075,broad-detached,broad-detached/ordinary,75,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0076,broad-detached,broad-detached/ordinary,76,boole,1,,
+blind-20261215-broad-detached-ordinary-0077,broad-detached,broad-detached/ordinary,77,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0078,broad-detached,broad-detached/ordinary,78,cabbage,1,,
+blind-20261215-broad-detached-ordinary-0079,broad-detached,broad-detached/ordinary,79,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0080,broad-detached,broad-detached/ordinary,80,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0081,broad-detached,broad-detached/ordinary,81,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0082,broad-detached,broad-detached/ordinary,82,somerville,1,,
+blind-20261215-broad-detached-ordinary-0083,broad-detached,broad-detached/ordinary,83,boole,1,,
+blind-20261215-broad-detached-ordinary-0084,broad-detached,broad-detached/ordinary,84,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0085,broad-detached,broad-detached/ordinary,85,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0086,broad-detached,broad-detached/ordinary,86,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0087,broad-detached,broad-detached/ordinary,87,boole,1,,
+blind-20261215-broad-detached-ordinary-0088,broad-detached,broad-detached/ordinary,88,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0089,broad-detached,broad-detached/ordinary,89,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0090,broad-detached,broad-detached/ordinary,90,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0091,broad-detached,broad-detached/ordinary,91,ada,1,,
+blind-20261215-broad-detached-ordinary-0092,broad-detached,broad-detached/ordinary,92,ada,1,,
+blind-20261215-broad-detached-ordinary-0093,broad-detached,broad-detached/ordinary,93,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0094,broad-detached,broad-detached/ordinary,94,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0095,broad-detached,broad-detached/ordinary,95,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0096,broad-detached,broad-detached/ordinary,96,somerville,1,,
+blind-20261215-broad-detached-ordinary-0097,broad-detached,broad-detached/ordinary,97,somerville,1,,
+blind-20261215-broad-detached-ordinary-0098,broad-detached,broad-detached/ordinary,98,boole,1,,
+blind-20261215-broad-detached-ordinary-0099,broad-detached,broad-detached/ordinary,99,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0100,broad-detached,broad-detached/ordinary,100,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0101,broad-detached,broad-detached/ordinary,101,somerville,1,,
+blind-20261215-broad-detached-ordinary-0102,broad-detached,broad-detached/ordinary,102,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0103,broad-detached,broad-detached/ordinary,103,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0104,broad-detached,broad-detached/ordinary,104,somerville,1,,
+blind-20261215-broad-detached-ordinary-0105,broad-detached,broad-detached/ordinary,105,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0106,broad-detached,broad-detached/ordinary,106,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0107,broad-detached,broad-detached/ordinary,107,ada,1,,
+blind-20261215-broad-detached-ordinary-0108,broad-detached,broad-detached/ordinary,108,boole,1,,
+blind-20261215-broad-detached-ordinary-0109,broad-detached,broad-detached/ordinary,109,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0110,broad-detached,broad-detached/ordinary,110,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0111,broad-detached,broad-detached/ordinary,111,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0112,broad-detached,broad-detached/ordinary,112,boole,1,,
+blind-20261215-broad-detached-ordinary-0113,broad-detached,broad-detached/ordinary,113,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0114,broad-detached,broad-detached/ordinary,114,ada,1,,
+blind-20261215-broad-detached-ordinary-0115,broad-detached,broad-detached/ordinary,115,boole,1,,
+blind-20261215-broad-detached-ordinary-0116,broad-detached,broad-detached/ordinary,116,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0117,broad-detached,broad-detached/ordinary,117,boole,1,,
+blind-20261215-broad-detached-ordinary-0118,broad-detached,broad-detached/ordinary,118,somerville,1,,
+blind-20261215-broad-detached-ordinary-0119,broad-detached,broad-detached/ordinary,119,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0120,broad-detached,broad-detached/ordinary,120,somerville,1,,
+blind-20261215-broad-detached-ordinary-0121,broad-detached,broad-detached/ordinary,121,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0122,broad-detached,broad-detached/ordinary,122,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-detached-ordinary-0123,broad-detached,broad-detached/ordinary,123,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0000,broad-contact,broad-contact/ordinary,0,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0001,broad-contact,broad-contact/ordinary,1,boole,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0002,broad-contact,broad-contact/ordinary,2,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0003,broad-contact,broad-contact/ordinary,3,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0004,broad-contact,broad-contact/ordinary,4,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0005,broad-contact,broad-contact/ordinary,5,somerville,1,,
+blind-20261215-broad-contact-ordinary-0006,broad-contact,broad-contact/ordinary,6,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0007,broad-contact,broad-contact/ordinary,7,ada,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0008,broad-contact,broad-contact/ordinary,8,ada,1,,
+blind-20261215-broad-contact-ordinary-0009,broad-contact,broad-contact/ordinary,9,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0010,broad-contact,broad-contact/ordinary,10,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0011,broad-contact,broad-contact/ordinary,11,ada,1,,
+blind-20261215-broad-contact-ordinary-0012,broad-contact,broad-contact/ordinary,12,boole,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0013,broad-contact,broad-contact/ordinary,13,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0014,broad-contact,broad-contact/ordinary,14,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0015,broad-contact,broad-contact/ordinary,15,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0016,broad-contact,broad-contact/ordinary,16,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0017,broad-contact,broad-contact/ordinary,17,boole,1,,
+blind-20261215-broad-contact-ordinary-0018,broad-contact,broad-contact/ordinary,18,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0019,broad-contact,broad-contact/ordinary,19,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0020,broad-contact,broad-contact/ordinary,20,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0021,broad-contact,broad-contact/ordinary,21,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0022,broad-contact,broad-contact/ordinary,22,ada,1,,
+blind-20261215-broad-contact-ordinary-0023,broad-contact,broad-contact/ordinary,23,boole,1,,
+blind-20261215-broad-contact-ordinary-0024,broad-contact,broad-contact/ordinary,24,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0025,broad-contact,broad-contact/ordinary,25,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0026,broad-contact,broad-contact/ordinary,26,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0027,broad-contact,broad-contact/ordinary,27,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0028,broad-contact,broad-contact/ordinary,28,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0029,broad-contact,broad-contact/ordinary,29,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0030,broad-contact,broad-contact/ordinary,30,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0031,broad-contact,broad-contact/ordinary,31,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0032,broad-contact,broad-contact/ordinary,32,somerville,1,,
+blind-20261215-broad-contact-ordinary-0033,broad-contact,broad-contact/ordinary,33,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0034,broad-contact,broad-contact/ordinary,34,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0035,broad-contact,broad-contact/ordinary,35,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0036,broad-contact,broad-contact/ordinary,36,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0037,broad-contact,broad-contact/ordinary,37,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0038,broad-contact,broad-contact/ordinary,38,ada,1,,
+blind-20261215-broad-contact-ordinary-0039,broad-contact,broad-contact/ordinary,39,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0040,broad-contact,broad-contact/ordinary,40,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0041,broad-contact,broad-contact/ordinary,41,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0042,broad-contact,broad-contact/ordinary,42,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0043,broad-contact,broad-contact/ordinary,43,somerville,1,,
+blind-20261215-broad-contact-ordinary-0044,broad-contact,broad-contact/ordinary,44,somerville,1,,
+blind-20261215-broad-contact-ordinary-0045,broad-contact,broad-contact/ordinary,45,somerville,1,,
+blind-20261215-broad-contact-ordinary-0046,broad-contact,broad-contact/ordinary,46,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0047,broad-contact,broad-contact/ordinary,47,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0048,broad-contact,broad-contact/ordinary,48,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0049,broad-contact,broad-contact/ordinary,49,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0050,broad-contact,broad-contact/ordinary,50,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0051,broad-contact,broad-contact/ordinary,51,ada,1,,
+blind-20261215-broad-contact-ordinary-0052,broad-contact,broad-contact/ordinary,52,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0053,broad-contact,broad-contact/ordinary,53,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0054,broad-contact,broad-contact/ordinary,54,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0055,broad-contact,broad-contact/ordinary,55,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0056,broad-contact,broad-contact/ordinary,56,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0057,broad-contact,broad-contact/ordinary,57,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0058,broad-contact,broad-contact/ordinary,58,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0059,broad-contact,broad-contact/ordinary,59,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0060,broad-contact,broad-contact/ordinary,60,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0061,broad-contact,broad-contact/ordinary,61,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0062,broad-contact,broad-contact/ordinary,62,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0063,broad-contact,broad-contact/ordinary,63,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0064,broad-contact,broad-contact/ordinary,64,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0065,broad-contact,broad-contact/ordinary,65,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0066,broad-contact,broad-contact/ordinary,66,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0067,broad-contact,broad-contact/ordinary,67,ada,1,,
+blind-20261215-broad-contact-ordinary-0068,broad-contact,broad-contact/ordinary,68,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0069,broad-contact,broad-contact/ordinary,69,ada,1,,
+blind-20261215-broad-contact-ordinary-0070,broad-contact,broad-contact/ordinary,70,boole,1,,
+blind-20261215-broad-contact-ordinary-0071,broad-contact,broad-contact/ordinary,71,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0072,broad-contact,broad-contact/ordinary,72,somerville,1,,
+blind-20261215-broad-contact-ordinary-0073,broad-contact,broad-contact/ordinary,73,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0074,broad-contact,broad-contact/ordinary,74,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0075,broad-contact,broad-contact/ordinary,75,boole,1,,
+blind-20261215-broad-contact-ordinary-0076,broad-contact,broad-contact/ordinary,76,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0077,broad-contact,broad-contact/ordinary,77,somerville,1,,
+blind-20261215-broad-contact-ordinary-0078,broad-contact,broad-contact/ordinary,78,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0079,broad-contact,broad-contact/ordinary,79,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0080,broad-contact,broad-contact/ordinary,80,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0081,broad-contact,broad-contact/ordinary,81,boole,1,,
+blind-20261215-broad-contact-ordinary-0082,broad-contact,broad-contact/ordinary,82,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0083,broad-contact,broad-contact/ordinary,83,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0084,broad-contact,broad-contact/ordinary,84,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0085,broad-contact,broad-contact/ordinary,85,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0086,broad-contact,broad-contact/ordinary,86,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0087,broad-contact,broad-contact/ordinary,87,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0088,broad-contact,broad-contact/ordinary,88,boole,0,Johnson:V,surface mesh
+blind-20261215-broad-contact-ordinary-0089,broad-contact,broad-contact/ordinary,89,boole,1,,
+blind-20261215-broad-contact-ordinary-0090,broad-contact,broad-contact/ordinary,90,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0091,broad-contact,broad-contact/ordinary,91,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0092,broad-contact,broad-contact/ordinary,92,boole,1,,
+blind-20261215-broad-contact-ordinary-0093,broad-contact,broad-contact/ordinary,93,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0094,broad-contact,broad-contact/ordinary,94,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0095,broad-contact,broad-contact/ordinary,95,ada,1,,
+blind-20261215-broad-contact-ordinary-0096,broad-contact,broad-contact/ordinary,96,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0097,broad-contact,broad-contact/ordinary,97,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-contact-ordinary-0098,broad-contact,broad-contact/ordinary,98,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0099,broad-contact,broad-contact/ordinary,99,somerville,1,,
+blind-20261215-broad-contact-ordinary-0100,broad-contact,broad-contact/ordinary,100,somerville,1,,
+blind-20261215-broad-contact-ordinary-0101,broad-contact,broad-contact/ordinary,101,somerville,1,,
+blind-20261215-broad-contact-ordinary-0102,broad-contact,broad-contact/ordinary,102,cabbage,1,,
+blind-20261215-broad-contact-ordinary-0103,broad-contact,broad-contact/ordinary,103,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0000,broad-semi-primary,broad-semi-primary/ordinary,0,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0001,broad-semi-primary,broad-semi-primary/ordinary,1,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0002,broad-semi-primary,broad-semi-primary/ordinary,2,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0003,broad-semi-primary,broad-semi-primary/ordinary,3,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0004,broad-semi-primary,broad-semi-primary/ordinary,4,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0005,broad-semi-primary,broad-semi-primary/ordinary,5,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0006,broad-semi-primary,broad-semi-primary/ordinary,6,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0007,broad-semi-primary,broad-semi-primary/ordinary,7,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0008,broad-semi-primary,broad-semi-primary/ordinary,8,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0009,broad-semi-primary,broad-semi-primary/ordinary,9,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0010,broad-semi-primary,broad-semi-primary/ordinary,10,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0011,broad-semi-primary,broad-semi-primary/ordinary,11,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0012,broad-semi-primary,broad-semi-primary/ordinary,12,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0013,broad-semi-primary,broad-semi-primary/ordinary,13,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0014,broad-semi-primary,broad-semi-primary/ordinary,14,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0015,broad-semi-primary,broad-semi-primary/ordinary,15,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0016,broad-semi-primary,broad-semi-primary/ordinary,16,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0017,broad-semi-primary,broad-semi-primary/ordinary,17,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0018,broad-semi-primary,broad-semi-primary/ordinary,18,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0019,broad-semi-primary,broad-semi-primary/ordinary,19,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0020,broad-semi-primary,broad-semi-primary/ordinary,20,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0021,broad-semi-primary,broad-semi-primary/ordinary,21,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0022,broad-semi-primary,broad-semi-primary/ordinary,22,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0023,broad-semi-primary,broad-semi-primary/ordinary,23,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0024,broad-semi-primary,broad-semi-primary/ordinary,24,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0025,broad-semi-primary,broad-semi-primary/ordinary,25,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0026,broad-semi-primary,broad-semi-primary/ordinary,26,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0027,broad-semi-primary,broad-semi-primary/ordinary,27,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0028,broad-semi-primary,broad-semi-primary/ordinary,28,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0029,broad-semi-primary,broad-semi-primary/ordinary,29,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0030,broad-semi-primary,broad-semi-primary/ordinary,30,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0031,broad-semi-primary,broad-semi-primary/ordinary,31,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0032,broad-semi-primary,broad-semi-primary/ordinary,32,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0033,broad-semi-primary,broad-semi-primary/ordinary,33,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0034,broad-semi-primary,broad-semi-primary/ordinary,34,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0035,broad-semi-primary,broad-semi-primary/ordinary,35,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0036,broad-semi-primary,broad-semi-primary/ordinary,36,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0037,broad-semi-primary,broad-semi-primary/ordinary,37,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0038,broad-semi-primary,broad-semi-primary/ordinary,38,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0039,broad-semi-primary,broad-semi-primary/ordinary,39,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0040,broad-semi-primary,broad-semi-primary/ordinary,40,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0041,broad-semi-primary,broad-semi-primary/ordinary,41,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0042,broad-semi-primary,broad-semi-primary/ordinary,42,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0043,broad-semi-primary,broad-semi-primary/ordinary,43,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0044,broad-semi-primary,broad-semi-primary/ordinary,44,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0045,broad-semi-primary,broad-semi-primary/ordinary,45,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0046,broad-semi-primary,broad-semi-primary/ordinary,46,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0047,broad-semi-primary,broad-semi-primary/ordinary,47,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0048,broad-semi-primary,broad-semi-primary/ordinary,48,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0049,broad-semi-primary,broad-semi-primary/ordinary,49,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0050,broad-semi-primary,broad-semi-primary/ordinary,50,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0051,broad-semi-primary,broad-semi-primary/ordinary,51,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0052,broad-semi-primary,broad-semi-primary/ordinary,52,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0053,broad-semi-primary,broad-semi-primary/ordinary,53,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0054,broad-semi-primary,broad-semi-primary/ordinary,54,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0055,broad-semi-primary,broad-semi-primary/ordinary,55,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0056,broad-semi-primary,broad-semi-primary/ordinary,56,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0057,broad-semi-primary,broad-semi-primary/ordinary,57,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0058,broad-semi-primary,broad-semi-primary/ordinary,58,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0059,broad-semi-primary,broad-semi-primary/ordinary,59,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0060,broad-semi-primary,broad-semi-primary/ordinary,60,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0061,broad-semi-primary,broad-semi-primary/ordinary,61,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0062,broad-semi-primary,broad-semi-primary/ordinary,62,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0063,broad-semi-primary,broad-semi-primary/ordinary,63,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0064,broad-semi-primary,broad-semi-primary/ordinary,64,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0065,broad-semi-primary,broad-semi-primary/ordinary,65,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0066,broad-semi-primary,broad-semi-primary/ordinary,66,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0067,broad-semi-primary,broad-semi-primary/ordinary,67,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0068,broad-semi-primary,broad-semi-primary/ordinary,68,somerville,1,,
+blind-20261215-broad-semi-primary-ordinary-0069,broad-semi-primary,broad-semi-primary/ordinary,69,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0070,broad-semi-primary,broad-semi-primary/ordinary,70,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0071,broad-semi-primary,broad-semi-primary/ordinary,71,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0072,broad-semi-primary,broad-semi-primary/ordinary,72,ada,1,,
+blind-20261215-broad-semi-primary-ordinary-0073,broad-semi-primary,broad-semi-primary/ordinary,73,cabbage,1,,
+blind-20261215-broad-semi-primary-ordinary-0074,broad-semi-primary,broad-semi-primary/ordinary,74,boole,1,,
+blind-20261215-broad-semi-primary-ordinary-0075,broad-semi-primary,broad-semi-primary/ordinary,75,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-primary-ordinary-0076,broad-semi-primary,broad-semi-primary/ordinary,76,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0000,broad-semi-secondary,broad-semi-secondary/ordinary,0,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0001,broad-semi-secondary,broad-semi-secondary/ordinary,1,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0002,broad-semi-secondary,broad-semi-secondary/ordinary,2,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0003,broad-semi-secondary,broad-semi-secondary/ordinary,3,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0004,broad-semi-secondary,broad-semi-secondary/ordinary,4,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0005,broad-semi-secondary,broad-semi-secondary/ordinary,5,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0006,broad-semi-secondary,broad-semi-secondary/ordinary,6,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0007,broad-semi-secondary,broad-semi-secondary/ordinary,7,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0008,broad-semi-secondary,broad-semi-secondary/ordinary,8,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0009,broad-semi-secondary,broad-semi-secondary/ordinary,9,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0010,broad-semi-secondary,broad-semi-secondary/ordinary,10,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0011,broad-semi-secondary,broad-semi-secondary/ordinary,11,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0012,broad-semi-secondary,broad-semi-secondary/ordinary,12,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0013,broad-semi-secondary,broad-semi-secondary/ordinary,13,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0014,broad-semi-secondary,broad-semi-secondary/ordinary,14,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0015,broad-semi-secondary,broad-semi-secondary/ordinary,15,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0016,broad-semi-secondary,broad-semi-secondary/ordinary,16,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0017,broad-semi-secondary,broad-semi-secondary/ordinary,17,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0018,broad-semi-secondary,broad-semi-secondary/ordinary,18,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0019,broad-semi-secondary,broad-semi-secondary/ordinary,19,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0020,broad-semi-secondary,broad-semi-secondary/ordinary,20,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0021,broad-semi-secondary,broad-semi-secondary/ordinary,21,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0022,broad-semi-secondary,broad-semi-secondary/ordinary,22,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0023,broad-semi-secondary,broad-semi-secondary/ordinary,23,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0024,broad-semi-secondary,broad-semi-secondary/ordinary,24,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0025,broad-semi-secondary,broad-semi-secondary/ordinary,25,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0026,broad-semi-secondary,broad-semi-secondary/ordinary,26,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0027,broad-semi-secondary,broad-semi-secondary/ordinary,27,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0028,broad-semi-secondary,broad-semi-secondary/ordinary,28,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0029,broad-semi-secondary,broad-semi-secondary/ordinary,29,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0030,broad-semi-secondary,broad-semi-secondary/ordinary,30,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0031,broad-semi-secondary,broad-semi-secondary/ordinary,31,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0032,broad-semi-secondary,broad-semi-secondary/ordinary,32,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0033,broad-semi-secondary,broad-semi-secondary/ordinary,33,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0034,broad-semi-secondary,broad-semi-secondary/ordinary,34,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0035,broad-semi-secondary,broad-semi-secondary/ordinary,35,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0036,broad-semi-secondary,broad-semi-secondary/ordinary,36,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0037,broad-semi-secondary,broad-semi-secondary/ordinary,37,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0038,broad-semi-secondary,broad-semi-secondary/ordinary,38,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0039,broad-semi-secondary,broad-semi-secondary/ordinary,39,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0040,broad-semi-secondary,broad-semi-secondary/ordinary,40,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0041,broad-semi-secondary,broad-semi-secondary/ordinary,41,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0042,broad-semi-secondary,broad-semi-secondary/ordinary,42,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0043,broad-semi-secondary,broad-semi-secondary/ordinary,43,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0044,broad-semi-secondary,broad-semi-secondary/ordinary,44,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0045,broad-semi-secondary,broad-semi-secondary/ordinary,45,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0046,broad-semi-secondary,broad-semi-secondary/ordinary,46,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0047,broad-semi-secondary,broad-semi-secondary/ordinary,47,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0048,broad-semi-secondary,broad-semi-secondary/ordinary,48,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0049,broad-semi-secondary,broad-semi-secondary/ordinary,49,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0050,broad-semi-secondary,broad-semi-secondary/ordinary,50,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0051,broad-semi-secondary,broad-semi-secondary/ordinary,51,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0052,broad-semi-secondary,broad-semi-secondary/ordinary,52,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0053,broad-semi-secondary,broad-semi-secondary/ordinary,53,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0054,broad-semi-secondary,broad-semi-secondary/ordinary,54,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0055,broad-semi-secondary,broad-semi-secondary/ordinary,55,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0056,broad-semi-secondary,broad-semi-secondary/ordinary,56,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0057,broad-semi-secondary,broad-semi-secondary/ordinary,57,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0058,broad-semi-secondary,broad-semi-secondary/ordinary,58,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0059,broad-semi-secondary,broad-semi-secondary/ordinary,59,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0060,broad-semi-secondary,broad-semi-secondary/ordinary,60,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0061,broad-semi-secondary,broad-semi-secondary/ordinary,61,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0062,broad-semi-secondary,broad-semi-secondary/ordinary,62,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0063,broad-semi-secondary,broad-semi-secondary/ordinary,63,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0064,broad-semi-secondary,broad-semi-secondary/ordinary,64,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0065,broad-semi-secondary,broad-semi-secondary/ordinary,65,ada,1,,
+blind-20261215-broad-semi-secondary-ordinary-0066,broad-semi-secondary,broad-semi-secondary/ordinary,66,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0067,broad-semi-secondary,broad-semi-secondary/ordinary,67,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0068,broad-semi-secondary,broad-semi-secondary/ordinary,68,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0069,broad-semi-secondary,broad-semi-secondary/ordinary,69,boole,1,,
+blind-20261215-broad-semi-secondary-ordinary-0070,broad-semi-secondary,broad-semi-secondary/ordinary,70,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0071,broad-semi-secondary,broad-semi-secondary/ordinary,71,somerville,1,,
+blind-20261215-broad-semi-secondary-ordinary-0072,broad-semi-secondary,broad-semi-secondary/ordinary,72,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0073,broad-semi-secondary,broad-semi-secondary/ordinary,73,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0074,broad-semi-secondary,broad-semi-secondary/ordinary,74,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0075,broad-semi-secondary,broad-semi-secondary/ordinary,75,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0076,broad-semi-secondary,broad-semi-secondary/ordinary,76,cabbage,0,Johnson:V,surface mesh
+blind-20261215-broad-semi-secondary-ordinary-0077,broad-semi-secondary,broad-semi-secondary/ordinary,77,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0078,broad-semi-secondary,broad-semi-secondary/ordinary,78,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-semi-secondary-ordinary-0079,broad-semi-secondary,broad-semi-secondary/ordinary,79,cabbage,1,,
+blind-20261215-broad-semi-secondary-ordinary-0080,broad-semi-secondary,broad-semi-secondary/ordinary,80,somerville,1,,
+blind-20261215-broad-hot-blackbody-0000,broad-hot,broad-hot/blackbody,0,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0001,broad-hot,broad-hot/blackbody,1,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0002,broad-hot,broad-hot/blackbody,2,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0003,broad-hot,broad-hot/blackbody,3,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0004,broad-hot,broad-hot/blackbody,4,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0005,broad-hot,broad-hot/blackbody,5,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0006,broad-hot,broad-hot/blackbody,6,boole,1,,
+blind-20261215-broad-hot-blackbody-0007,broad-hot,broad-hot/blackbody,7,ada,1,,
+blind-20261215-broad-hot-blackbody-0008,broad-hot,broad-hot/blackbody,8,ada,1,,
+blind-20261215-broad-hot-blackbody-0009,broad-hot,broad-hot/blackbody,9,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0010,broad-hot,broad-hot/blackbody,10,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0011,broad-hot,broad-hot/blackbody,11,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0012,broad-hot,broad-hot/blackbody,12,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0013,broad-hot,broad-hot/blackbody,13,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0014,broad-hot,broad-hot/blackbody,14,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0015,broad-hot,broad-hot/blackbody,15,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0016,broad-hot,broad-hot/blackbody,16,boole,1,,
+blind-20261215-broad-hot-blackbody-0017,broad-hot,broad-hot/blackbody,17,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0018,broad-hot,broad-hot/blackbody,18,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0019,broad-hot,broad-hot/blackbody,19,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0020,broad-hot,broad-hot/blackbody,20,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0021,broad-hot,broad-hot/blackbody,21,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0022,broad-hot,broad-hot/blackbody,22,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0023,broad-hot,broad-hot/blackbody,23,boole,1,,
+blind-20261215-broad-hot-blackbody-0024,broad-hot,broad-hot/blackbody,24,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0025,broad-hot,broad-hot/blackbody,25,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0026,broad-hot,broad-hot/blackbody,26,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0027,broad-hot,broad-hot/blackbody,27,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0028,broad-hot,broad-hot/blackbody,28,somerville,1,,
+blind-20261215-broad-hot-blackbody-0029,broad-hot,broad-hot/blackbody,29,somerville,1,,
+blind-20261215-broad-hot-blackbody-0030,broad-hot,broad-hot/blackbody,30,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0031,broad-hot,broad-hot/blackbody,31,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0032,broad-hot,broad-hot/blackbody,32,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0033,broad-hot,broad-hot/blackbody,33,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0034,broad-hot,broad-hot/blackbody,34,somerville,1,,
+blind-20261215-broad-hot-blackbody-0035,broad-hot,broad-hot/blackbody,35,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0036,broad-hot,broad-hot/blackbody,36,ada,1,,
+blind-20261215-broad-hot-blackbody-0037,broad-hot,broad-hot/blackbody,37,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0038,broad-hot,broad-hot/blackbody,38,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0039,broad-hot,broad-hot/blackbody,39,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0040,broad-hot,broad-hot/blackbody,40,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0041,broad-hot,broad-hot/blackbody,41,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0042,broad-hot,broad-hot/blackbody,42,ada,1,,
+blind-20261215-broad-hot-blackbody-0043,broad-hot,broad-hot/blackbody,43,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0044,broad-hot,broad-hot/blackbody,44,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0045,broad-hot,broad-hot/blackbody,45,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0046,broad-hot,broad-hot/blackbody,46,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0047,broad-hot,broad-hot/blackbody,47,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0048,broad-hot,broad-hot/blackbody,48,somerville,1,,
+blind-20261215-broad-hot-blackbody-0049,broad-hot,broad-hot/blackbody,49,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0050,broad-hot,broad-hot/blackbody,50,boole,1,,
+blind-20261215-broad-hot-blackbody-0051,broad-hot,broad-hot/blackbody,51,somerville,1,,
+blind-20261215-broad-hot-blackbody-0052,broad-hot,broad-hot/blackbody,52,boole,1,,
+blind-20261215-broad-hot-blackbody-0053,broad-hot,broad-hot/blackbody,53,somerville,1,,
+blind-20261215-broad-hot-blackbody-0054,broad-hot,broad-hot/blackbody,54,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0055,broad-hot,broad-hot/blackbody,55,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0056,broad-hot,broad-hot/blackbody,56,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0057,broad-hot,broad-hot/blackbody,57,somerville,1,,
+blind-20261215-broad-hot-blackbody-0058,broad-hot,broad-hot/blackbody,58,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0059,broad-hot,broad-hot/blackbody,59,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0060,broad-hot,broad-hot/blackbody,60,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0061,broad-hot,broad-hot/blackbody,61,somerville,1,,
+blind-20261215-broad-hot-blackbody-0062,broad-hot,broad-hot/blackbody,62,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0063,broad-hot,broad-hot/blackbody,63,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0064,broad-hot,broad-hot/blackbody,64,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0065,broad-hot,broad-hot/blackbody,65,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0066,broad-hot,broad-hot/blackbody,66,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0067,broad-hot,broad-hot/blackbody,67,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0068,broad-hot,broad-hot/blackbody,68,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0069,broad-hot,broad-hot/blackbody,69,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0070,broad-hot,broad-hot/blackbody,70,ada,1,,
+blind-20261215-broad-hot-blackbody-0071,broad-hot,broad-hot/blackbody,71,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0072,broad-hot,broad-hot/blackbody,72,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0073,broad-hot,broad-hot/blackbody,73,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0074,broad-hot,broad-hot/blackbody,74,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0075,broad-hot,broad-hot/blackbody,75,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0076,broad-hot,broad-hot/blackbody,76,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0077,broad-hot,broad-hot/blackbody,77,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0078,broad-hot,broad-hot/blackbody,78,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0079,broad-hot,broad-hot/blackbody,79,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0080,broad-hot,broad-hot/blackbody,80,ada,1,,
+blind-20261215-broad-hot-blackbody-0081,broad-hot,broad-hot/blackbody,81,somerville,1,,
+blind-20261215-broad-hot-blackbody-0082,broad-hot,broad-hot/blackbody,82,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0083,broad-hot,broad-hot/blackbody,83,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0084,broad-hot,broad-hot/blackbody,84,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0085,broad-hot,broad-hot/blackbody,85,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0086,broad-hot,broad-hot/blackbody,86,ada,1,,
+blind-20261215-broad-hot-blackbody-0087,broad-hot,broad-hot/blackbody,87,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0088,broad-hot,broad-hot/blackbody,88,somerville,1,,
+blind-20261215-broad-hot-blackbody-0089,broad-hot,broad-hot/blackbody,89,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0090,broad-hot,broad-hot/blackbody,90,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0091,broad-hot,broad-hot/blackbody,91,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0092,broad-hot,broad-hot/blackbody,92,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0093,broad-hot,broad-hot/blackbody,93,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0094,broad-hot,broad-hot/blackbody,94,ada,1,,
+blind-20261215-broad-hot-blackbody-0095,broad-hot,broad-hot/blackbody,95,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0096,broad-hot,broad-hot/blackbody,96,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0097,broad-hot,broad-hot/blackbody,97,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0098,broad-hot,broad-hot/blackbody,98,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0099,broad-hot,broad-hot/blackbody,99,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0100,broad-hot,broad-hot/blackbody,100,somerville,1,,
+blind-20261215-broad-hot-blackbody-0101,broad-hot,broad-hot/blackbody,101,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0102,broad-hot,broad-hot/blackbody,102,somerville,1,,
+blind-20261215-broad-hot-blackbody-0103,broad-hot,broad-hot/blackbody,103,somerville,1,,
+blind-20261215-broad-hot-blackbody-0104,broad-hot,broad-hot/blackbody,104,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0105,broad-hot,broad-hot/blackbody,105,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0106,broad-hot,broad-hot/blackbody,106,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0107,broad-hot,broad-hot/blackbody,107,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0108,broad-hot,broad-hot/blackbody,108,cabbage,1,,
+blind-20261215-broad-hot-blackbody-0109,broad-hot,broad-hot/blackbody,109,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0110,broad-hot,broad-hot/blackbody,110,ada,1,,
+blind-20261215-broad-hot-blackbody-0111,broad-hot,broad-hot/blackbody,111,boole,1,,
+blind-20261215-broad-hot-blackbody-0112,broad-hot,broad-hot/blackbody,112,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0113,broad-hot,broad-hot/blackbody,113,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0114,broad-hot,broad-hot/blackbody,114,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0115,broad-hot,broad-hot/blackbody,115,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0116,broad-hot,broad-hot/blackbody,116,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0117,broad-hot,broad-hot/blackbody,117,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0118,broad-hot,broad-hot/blackbody,118,ada,1,,
+blind-20261215-broad-hot-blackbody-0119,broad-hot,broad-hot/blackbody,119,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0120,broad-hot,broad-hot/blackbody,120,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-blackbody-0121,broad-hot,broad-hot/blackbody,121,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0000,broad-hot,broad-hot/tmap_sdO,0,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0001,broad-hot,broad-hot/tmap_sdO,1,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0002,broad-hot,broad-hot/tmap_sdO,2,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0003,broad-hot,broad-hot/tmap_sdO,3,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0004,broad-hot,broad-hot/tmap_sdO,4,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0005,broad-hot,broad-hot/tmap_sdO,5,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0006,broad-hot,broad-hot/tmap_sdO,6,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0007,broad-hot,broad-hot/tmap_sdO,7,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0008,broad-hot,broad-hot/tmap_sdO,8,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0009,broad-hot,broad-hot/tmap_sdO,9,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0010,broad-hot,broad-hot/tmap_sdO,10,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0011,broad-hot,broad-hot/tmap_sdO,11,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0012,broad-hot,broad-hot/tmap_sdO,12,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0013,broad-hot,broad-hot/tmap_sdO,13,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0014,broad-hot,broad-hot/tmap_sdO,14,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0015,broad-hot,broad-hot/tmap_sdO,15,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0016,broad-hot,broad-hot/tmap_sdO,16,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0017,broad-hot,broad-hot/tmap_sdO,17,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0018,broad-hot,broad-hot/tmap_sdO,18,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0019,broad-hot,broad-hot/tmap_sdO,19,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0020,broad-hot,broad-hot/tmap_sdO,20,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0021,broad-hot,broad-hot/tmap_sdO,21,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0022,broad-hot,broad-hot/tmap_sdO,22,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0023,broad-hot,broad-hot/tmap_sdO,23,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0024,broad-hot,broad-hot/tmap_sdO,24,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0025,broad-hot,broad-hot/tmap_sdO,25,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0026,broad-hot,broad-hot/tmap_sdO,26,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0027,broad-hot,broad-hot/tmap_sdO,27,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0028,broad-hot,broad-hot/tmap_sdO,28,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0029,broad-hot,broad-hot/tmap_sdO,29,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0030,broad-hot,broad-hot/tmap_sdO,30,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0031,broad-hot,broad-hot/tmap_sdO,31,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0032,broad-hot,broad-hot/tmap_sdO,32,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0033,broad-hot,broad-hot/tmap_sdO,33,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0034,broad-hot,broad-hot/tmap_sdO,34,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0035,broad-hot,broad-hot/tmap_sdO,35,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0036,broad-hot,broad-hot/tmap_sdO,36,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0037,broad-hot,broad-hot/tmap_sdO,37,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0038,broad-hot,broad-hot/tmap_sdO,38,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0039,broad-hot,broad-hot/tmap_sdO,39,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0040,broad-hot,broad-hot/tmap_sdO,40,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0041,broad-hot,broad-hot/tmap_sdO,41,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0042,broad-hot,broad-hot/tmap_sdO,42,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0043,broad-hot,broad-hot/tmap_sdO,43,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0044,broad-hot,broad-hot/tmap_sdO,44,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0045,broad-hot,broad-hot/tmap_sdO,45,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0046,broad-hot,broad-hot/tmap_sdO,46,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0047,broad-hot,broad-hot/tmap_sdO,47,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0048,broad-hot,broad-hot/tmap_sdO,48,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0049,broad-hot,broad-hot/tmap_sdO,49,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0050,broad-hot,broad-hot/tmap_sdO,50,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0051,broad-hot,broad-hot/tmap_sdO,51,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0052,broad-hot,broad-hot/tmap_sdO,52,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0053,broad-hot,broad-hot/tmap_sdO,53,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0054,broad-hot,broad-hot/tmap_sdO,54,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0055,broad-hot,broad-hot/tmap_sdO,55,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0056,broad-hot,broad-hot/tmap_sdO,56,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0057,broad-hot,broad-hot/tmap_sdO,57,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0058,broad-hot,broad-hot/tmap_sdO,58,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0059,broad-hot,broad-hot/tmap_sdO,59,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0060,broad-hot,broad-hot/tmap_sdO,60,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0061,broad-hot,broad-hot/tmap_sdO,61,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0062,broad-hot,broad-hot/tmap_sdO,62,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0063,broad-hot,broad-hot/tmap_sdO,63,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0064,broad-hot,broad-hot/tmap_sdO,64,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0065,broad-hot,broad-hot/tmap_sdO,65,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0066,broad-hot,broad-hot/tmap_sdO,66,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0067,broad-hot,broad-hot/tmap_sdO,67,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0068,broad-hot,broad-hot/tmap_sdO,68,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0069,broad-hot,broad-hot/tmap_sdO,69,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0070,broad-hot,broad-hot/tmap_sdO,70,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0071,broad-hot,broad-hot/tmap_sdO,71,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0072,broad-hot,broad-hot/tmap_sdO,72,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0073,broad-hot,broad-hot/tmap_sdO,73,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0074,broad-hot,broad-hot/tmap_sdO,74,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0075,broad-hot,broad-hot/tmap_sdO,75,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0076,broad-hot,broad-hot/tmap_sdO,76,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0077,broad-hot,broad-hot/tmap_sdO,77,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0078,broad-hot,broad-hot/tmap_sdO,78,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0079,broad-hot,broad-hot/tmap_sdO,79,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0080,broad-hot,broad-hot/tmap_sdO,80,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0081,broad-hot,broad-hot/tmap_sdO,81,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0082,broad-hot,broad-hot/tmap_sdO,82,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0083,broad-hot,broad-hot/tmap_sdO,83,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0084,broad-hot,broad-hot/tmap_sdO,84,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0085,broad-hot,broad-hot/tmap_sdO,85,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0086,broad-hot,broad-hot/tmap_sdO,86,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0087,broad-hot,broad-hot/tmap_sdO,87,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0088,broad-hot,broad-hot/tmap_sdO,88,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0089,broad-hot,broad-hot/tmap_sdO,89,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0090,broad-hot,broad-hot/tmap_sdO,90,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0091,broad-hot,broad-hot/tmap_sdO,91,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0092,broad-hot,broad-hot/tmap_sdO,92,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0093,broad-hot,broad-hot/tmap_sdO,93,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0094,broad-hot,broad-hot/tmap_sdO,94,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0095,broad-hot,broad-hot/tmap_sdO,95,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0096,broad-hot,broad-hot/tmap_sdO,96,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0097,broad-hot,broad-hot/tmap_sdO,97,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0098,broad-hot,broad-hot/tmap_sdO,98,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0099,broad-hot,broad-hot/tmap_sdO,99,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0100,broad-hot,broad-hot/tmap_sdO,100,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0101,broad-hot,broad-hot/tmap_sdO,101,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0102,broad-hot,broad-hot/tmap_sdO,102,boole,1,,
+blind-20261215-broad-hot-tmap_sdO-0103,broad-hot,broad-hot/tmap_sdO,103,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0104,broad-hot,broad-hot/tmap_sdO,104,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0105,broad-hot,broad-hot/tmap_sdO,105,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0106,broad-hot,broad-hot/tmap_sdO,106,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0107,broad-hot,broad-hot/tmap_sdO,107,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0108,broad-hot,broad-hot/tmap_sdO,108,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0109,broad-hot,broad-hot/tmap_sdO,109,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0110,broad-hot,broad-hot/tmap_sdO,110,cabbage,1,,
+blind-20261215-broad-hot-tmap_sdO-0111,broad-hot,broad-hot/tmap_sdO,111,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0112,broad-hot,broad-hot/tmap_sdO,112,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0113,broad-hot,broad-hot/tmap_sdO,113,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0114,broad-hot,broad-hot/tmap_sdO,114,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0115,broad-hot,broad-hot/tmap_sdO,115,ada,1,,
+blind-20261215-broad-hot-tmap_sdO-0116,broad-hot,broad-hot/tmap_sdO,116,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0117,broad-hot,broad-hot/tmap_sdO,117,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0118,broad-hot,broad-hot/tmap_sdO,118,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0119,broad-hot,broad-hot/tmap_sdO,119,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0120,broad-hot,broad-hot/tmap_sdO,120,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0121,broad-hot,broad-hot/tmap_sdO,121,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-broad-hot-tmap_sdO-0122,broad-hot,broad-hot/tmap_sdO,122,somerville,1,,
+blind-20261215-broad-hot-tmap_sdO-0123,broad-hot,broad-hot/tmap_sdO,123,ada,1,,
+blind-20261215-m31-overlap-blackbody-0000,m31-overlap,m31-overlap/blackbody,0,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0001,m31-overlap,m31-overlap/blackbody,1,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0002,m31-overlap,m31-overlap/blackbody,2,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0003,m31-overlap,m31-overlap/blackbody,3,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0004,m31-overlap,m31-overlap/blackbody,4,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0005,m31-overlap,m31-overlap/blackbody,5,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0006,m31-overlap,m31-overlap/blackbody,6,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0007,m31-overlap,m31-overlap/blackbody,7,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0008,m31-overlap,m31-overlap/blackbody,8,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0009,m31-overlap,m31-overlap/blackbody,9,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0010,m31-overlap,m31-overlap/blackbody,10,ada,1,,
+blind-20261215-m31-overlap-blackbody-0011,m31-overlap,m31-overlap/blackbody,11,boole,1,,
+blind-20261215-m31-overlap-blackbody-0012,m31-overlap,m31-overlap/blackbody,12,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0013,m31-overlap,m31-overlap/blackbody,13,ada,1,,
+blind-20261215-m31-overlap-blackbody-0014,m31-overlap,m31-overlap/blackbody,14,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0015,m31-overlap,m31-overlap/blackbody,15,boole,1,,
+blind-20261215-m31-overlap-blackbody-0016,m31-overlap,m31-overlap/blackbody,16,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0017,m31-overlap,m31-overlap/blackbody,17,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0018,m31-overlap,m31-overlap/blackbody,18,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0019,m31-overlap,m31-overlap/blackbody,19,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0020,m31-overlap,m31-overlap/blackbody,20,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0021,m31-overlap,m31-overlap/blackbody,21,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0022,m31-overlap,m31-overlap/blackbody,22,boole,1,,
+blind-20261215-m31-overlap-blackbody-0023,m31-overlap,m31-overlap/blackbody,23,ada,1,,
+blind-20261215-m31-overlap-blackbody-0024,m31-overlap,m31-overlap/blackbody,24,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0025,m31-overlap,m31-overlap/blackbody,25,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0026,m31-overlap,m31-overlap/blackbody,26,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0027,m31-overlap,m31-overlap/blackbody,27,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0028,m31-overlap,m31-overlap/blackbody,28,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0029,m31-overlap,m31-overlap/blackbody,29,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0030,m31-overlap,m31-overlap/blackbody,30,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0031,m31-overlap,m31-overlap/blackbody,31,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0032,m31-overlap,m31-overlap/blackbody,32,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0033,m31-overlap,m31-overlap/blackbody,33,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0034,m31-overlap,m31-overlap/blackbody,34,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0035,m31-overlap,m31-overlap/blackbody,35,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0036,m31-overlap,m31-overlap/blackbody,36,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0037,m31-overlap,m31-overlap/blackbody,37,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0038,m31-overlap,m31-overlap/blackbody,38,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0039,m31-overlap,m31-overlap/blackbody,39,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0040,m31-overlap,m31-overlap/blackbody,40,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0041,m31-overlap,m31-overlap/blackbody,41,boole,1,,
+blind-20261215-m31-overlap-blackbody-0042,m31-overlap,m31-overlap/blackbody,42,boole,1,,
+blind-20261215-m31-overlap-blackbody-0043,m31-overlap,m31-overlap/blackbody,43,boole,1,,
+blind-20261215-m31-overlap-blackbody-0044,m31-overlap,m31-overlap/blackbody,44,boole,1,,
+blind-20261215-m31-overlap-blackbody-0045,m31-overlap,m31-overlap/blackbody,45,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0046,m31-overlap,m31-overlap/blackbody,46,boole,1,,
+blind-20261215-m31-overlap-blackbody-0047,m31-overlap,m31-overlap/blackbody,47,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0048,m31-overlap,m31-overlap/blackbody,48,ada,1,,
+blind-20261215-m31-overlap-blackbody-0049,m31-overlap,m31-overlap/blackbody,49,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0050,m31-overlap,m31-overlap/blackbody,50,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0051,m31-overlap,m31-overlap/blackbody,51,ada,1,,
+blind-20261215-m31-overlap-blackbody-0052,m31-overlap,m31-overlap/blackbody,52,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0053,m31-overlap,m31-overlap/blackbody,53,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0054,m31-overlap,m31-overlap/blackbody,54,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0055,m31-overlap,m31-overlap/blackbody,55,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0056,m31-overlap,m31-overlap/blackbody,56,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0057,m31-overlap,m31-overlap/blackbody,57,boole,1,,
+blind-20261215-m31-overlap-blackbody-0058,m31-overlap,m31-overlap/blackbody,58,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0059,m31-overlap,m31-overlap/blackbody,59,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0060,m31-overlap,m31-overlap/blackbody,60,ada,1,,
+blind-20261215-m31-overlap-blackbody-0061,m31-overlap,m31-overlap/blackbody,61,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0062,m31-overlap,m31-overlap/blackbody,62,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0063,m31-overlap,m31-overlap/blackbody,63,boole,1,,
+blind-20261215-m31-overlap-blackbody-0064,m31-overlap,m31-overlap/blackbody,64,cabbage,1,,
+blind-20261215-m31-overlap-blackbody-0065,m31-overlap,m31-overlap/blackbody,65,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0066,m31-overlap,m31-overlap/blackbody,66,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0067,m31-overlap,m31-overlap/blackbody,67,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0068,m31-overlap,m31-overlap/blackbody,68,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0069,m31-overlap,m31-overlap/blackbody,69,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0070,m31-overlap,m31-overlap/blackbody,70,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0071,m31-overlap,m31-overlap/blackbody,71,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0072,m31-overlap,m31-overlap/blackbody,72,boole,1,,
+blind-20261215-m31-overlap-blackbody-0073,m31-overlap,m31-overlap/blackbody,73,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0074,m31-overlap,m31-overlap/blackbody,74,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0075,m31-overlap,m31-overlap/blackbody,75,somerville,1,,
+blind-20261215-m31-overlap-blackbody-0076,m31-overlap,m31-overlap/blackbody,76,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0077,m31-overlap,m31-overlap/blackbody,77,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-blackbody-0078,m31-overlap,m31-overlap/blackbody,78,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0000,m31-overlap,m31-overlap/tmap_sdO,0,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0001,m31-overlap,m31-overlap/tmap_sdO,1,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0002,m31-overlap,m31-overlap/tmap_sdO,2,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0003,m31-overlap,m31-overlap/tmap_sdO,3,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0004,m31-overlap,m31-overlap/tmap_sdO,4,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0005,m31-overlap,m31-overlap/tmap_sdO,5,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0006,m31-overlap,m31-overlap/tmap_sdO,6,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0007,m31-overlap,m31-overlap/tmap_sdO,7,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0008,m31-overlap,m31-overlap/tmap_sdO,8,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0009,m31-overlap,m31-overlap/tmap_sdO,9,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0010,m31-overlap,m31-overlap/tmap_sdO,10,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0011,m31-overlap,m31-overlap/tmap_sdO,11,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0012,m31-overlap,m31-overlap/tmap_sdO,12,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0013,m31-overlap,m31-overlap/tmap_sdO,13,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0014,m31-overlap,m31-overlap/tmap_sdO,14,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0015,m31-overlap,m31-overlap/tmap_sdO,15,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0016,m31-overlap,m31-overlap/tmap_sdO,16,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0017,m31-overlap,m31-overlap/tmap_sdO,17,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0018,m31-overlap,m31-overlap/tmap_sdO,18,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0019,m31-overlap,m31-overlap/tmap_sdO,19,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0020,m31-overlap,m31-overlap/tmap_sdO,20,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0021,m31-overlap,m31-overlap/tmap_sdO,21,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0022,m31-overlap,m31-overlap/tmap_sdO,22,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0023,m31-overlap,m31-overlap/tmap_sdO,23,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0024,m31-overlap,m31-overlap/tmap_sdO,24,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0025,m31-overlap,m31-overlap/tmap_sdO,25,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0026,m31-overlap,m31-overlap/tmap_sdO,26,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0027,m31-overlap,m31-overlap/tmap_sdO,27,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0028,m31-overlap,m31-overlap/tmap_sdO,28,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0029,m31-overlap,m31-overlap/tmap_sdO,29,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0030,m31-overlap,m31-overlap/tmap_sdO,30,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0031,m31-overlap,m31-overlap/tmap_sdO,31,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0032,m31-overlap,m31-overlap/tmap_sdO,32,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0033,m31-overlap,m31-overlap/tmap_sdO,33,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0034,m31-overlap,m31-overlap/tmap_sdO,34,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0035,m31-overlap,m31-overlap/tmap_sdO,35,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0036,m31-overlap,m31-overlap/tmap_sdO,36,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0037,m31-overlap,m31-overlap/tmap_sdO,37,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0038,m31-overlap,m31-overlap/tmap_sdO,38,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0039,m31-overlap,m31-overlap/tmap_sdO,39,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0040,m31-overlap,m31-overlap/tmap_sdO,40,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0041,m31-overlap,m31-overlap/tmap_sdO,41,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0042,m31-overlap,m31-overlap/tmap_sdO,42,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0043,m31-overlap,m31-overlap/tmap_sdO,43,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0044,m31-overlap,m31-overlap/tmap_sdO,44,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0045,m31-overlap,m31-overlap/tmap_sdO,45,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0046,m31-overlap,m31-overlap/tmap_sdO,46,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0047,m31-overlap,m31-overlap/tmap_sdO,47,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0048,m31-overlap,m31-overlap/tmap_sdO,48,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0049,m31-overlap,m31-overlap/tmap_sdO,49,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0050,m31-overlap,m31-overlap/tmap_sdO,50,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0051,m31-overlap,m31-overlap/tmap_sdO,51,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0052,m31-overlap,m31-overlap/tmap_sdO,52,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0053,m31-overlap,m31-overlap/tmap_sdO,53,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0054,m31-overlap,m31-overlap/tmap_sdO,54,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0055,m31-overlap,m31-overlap/tmap_sdO,55,boole,1,,
+blind-20261215-m31-overlap-tmap_sdO-0056,m31-overlap,m31-overlap/tmap_sdO,56,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0057,m31-overlap,m31-overlap/tmap_sdO,57,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0058,m31-overlap,m31-overlap/tmap_sdO,58,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0059,m31-overlap,m31-overlap/tmap_sdO,59,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0060,m31-overlap,m31-overlap/tmap_sdO,60,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0061,m31-overlap,m31-overlap/tmap_sdO,61,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0062,m31-overlap,m31-overlap/tmap_sdO,62,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0063,m31-overlap,m31-overlap/tmap_sdO,63,ada,1,,
+blind-20261215-m31-overlap-tmap_sdO-0064,m31-overlap,m31-overlap/tmap_sdO,64,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0065,m31-overlap,m31-overlap/tmap_sdO,65,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0066,m31-overlap,m31-overlap/tmap_sdO,66,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0067,m31-overlap,m31-overlap/tmap_sdO,67,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0068,m31-overlap,m31-overlap/tmap_sdO,68,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-m31-overlap-tmap_sdO-0069,m31-overlap,m31-overlap/tmap_sdO,69,cabbage,1,,
+blind-20261215-m31-overlap-tmap_sdO-0070,m31-overlap,m31-overlap/tmap_sdO,70,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0071,m31-overlap,m31-overlap/tmap_sdO,71,somerville,1,,
+blind-20261215-m31-overlap-tmap_sdO-0072,m31-overlap,m31-overlap/tmap_sdO,72,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0000,eccentric-grazing,eccentric-grazing/ordinary,0,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0001,eccentric-grazing,eccentric-grazing/ordinary,1,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0002,eccentric-grazing,eccentric-grazing/ordinary,2,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0003,eccentric-grazing,eccentric-grazing/ordinary,3,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0004,eccentric-grazing,eccentric-grazing/ordinary,4,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0005,eccentric-grazing,eccentric-grazing/ordinary,5,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0006,eccentric-grazing,eccentric-grazing/ordinary,6,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0007,eccentric-grazing,eccentric-grazing/ordinary,7,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0008,eccentric-grazing,eccentric-grazing/ordinary,8,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0009,eccentric-grazing,eccentric-grazing/ordinary,9,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0010,eccentric-grazing,eccentric-grazing/ordinary,10,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0011,eccentric-grazing,eccentric-grazing/ordinary,11,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0012,eccentric-grazing,eccentric-grazing/ordinary,12,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0013,eccentric-grazing,eccentric-grazing/ordinary,13,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0014,eccentric-grazing,eccentric-grazing/ordinary,14,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0015,eccentric-grazing,eccentric-grazing/ordinary,15,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0016,eccentric-grazing,eccentric-grazing/ordinary,16,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0017,eccentric-grazing,eccentric-grazing/ordinary,17,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0018,eccentric-grazing,eccentric-grazing/ordinary,18,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0019,eccentric-grazing,eccentric-grazing/ordinary,19,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0020,eccentric-grazing,eccentric-grazing/ordinary,20,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0021,eccentric-grazing,eccentric-grazing/ordinary,21,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0022,eccentric-grazing,eccentric-grazing/ordinary,22,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0023,eccentric-grazing,eccentric-grazing/ordinary,23,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0024,eccentric-grazing,eccentric-grazing/ordinary,24,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0025,eccentric-grazing,eccentric-grazing/ordinary,25,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0026,eccentric-grazing,eccentric-grazing/ordinary,26,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0027,eccentric-grazing,eccentric-grazing/ordinary,27,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0028,eccentric-grazing,eccentric-grazing/ordinary,28,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0029,eccentric-grazing,eccentric-grazing/ordinary,29,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0030,eccentric-grazing,eccentric-grazing/ordinary,30,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0031,eccentric-grazing,eccentric-grazing/ordinary,31,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0032,eccentric-grazing,eccentric-grazing/ordinary,32,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0033,eccentric-grazing,eccentric-grazing/ordinary,33,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0034,eccentric-grazing,eccentric-grazing/ordinary,34,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0035,eccentric-grazing,eccentric-grazing/ordinary,35,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0036,eccentric-grazing,eccentric-grazing/ordinary,36,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0037,eccentric-grazing,eccentric-grazing/ordinary,37,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0038,eccentric-grazing,eccentric-grazing/ordinary,38,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0039,eccentric-grazing,eccentric-grazing/ordinary,39,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0040,eccentric-grazing,eccentric-grazing/ordinary,40,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0041,eccentric-grazing,eccentric-grazing/ordinary,41,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0042,eccentric-grazing,eccentric-grazing/ordinary,42,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0043,eccentric-grazing,eccentric-grazing/ordinary,43,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0044,eccentric-grazing,eccentric-grazing/ordinary,44,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0045,eccentric-grazing,eccentric-grazing/ordinary,45,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0046,eccentric-grazing,eccentric-grazing/ordinary,46,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0047,eccentric-grazing,eccentric-grazing/ordinary,47,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0048,eccentric-grazing,eccentric-grazing/ordinary,48,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0049,eccentric-grazing,eccentric-grazing/ordinary,49,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0050,eccentric-grazing,eccentric-grazing/ordinary,50,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0051,eccentric-grazing,eccentric-grazing/ordinary,51,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0052,eccentric-grazing,eccentric-grazing/ordinary,52,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0053,eccentric-grazing,eccentric-grazing/ordinary,53,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0054,eccentric-grazing,eccentric-grazing/ordinary,54,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0055,eccentric-grazing,eccentric-grazing/ordinary,55,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0056,eccentric-grazing,eccentric-grazing/ordinary,56,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0057,eccentric-grazing,eccentric-grazing/ordinary,57,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0058,eccentric-grazing,eccentric-grazing/ordinary,58,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0059,eccentric-grazing,eccentric-grazing/ordinary,59,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0060,eccentric-grazing,eccentric-grazing/ordinary,60,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0061,eccentric-grazing,eccentric-grazing/ordinary,61,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0062,eccentric-grazing,eccentric-grazing/ordinary,62,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0063,eccentric-grazing,eccentric-grazing/ordinary,63,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0064,eccentric-grazing,eccentric-grazing/ordinary,64,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0065,eccentric-grazing,eccentric-grazing/ordinary,65,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0066,eccentric-grazing,eccentric-grazing/ordinary,66,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0067,eccentric-grazing,eccentric-grazing/ordinary,67,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0068,eccentric-grazing,eccentric-grazing/ordinary,68,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0069,eccentric-grazing,eccentric-grazing/ordinary,69,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0070,eccentric-grazing,eccentric-grazing/ordinary,70,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0071,eccentric-grazing,eccentric-grazing/ordinary,71,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0072,eccentric-grazing,eccentric-grazing/ordinary,72,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0073,eccentric-grazing,eccentric-grazing/ordinary,73,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0074,eccentric-grazing,eccentric-grazing/ordinary,74,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0075,eccentric-grazing,eccentric-grazing/ordinary,75,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0076,eccentric-grazing,eccentric-grazing/ordinary,76,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0077,eccentric-grazing,eccentric-grazing/ordinary,77,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0078,eccentric-grazing,eccentric-grazing/ordinary,78,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0079,eccentric-grazing,eccentric-grazing/ordinary,79,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0080,eccentric-grazing,eccentric-grazing/ordinary,80,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0081,eccentric-grazing,eccentric-grazing/ordinary,81,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0082,eccentric-grazing,eccentric-grazing/ordinary,82,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0083,eccentric-grazing,eccentric-grazing/ordinary,83,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0084,eccentric-grazing,eccentric-grazing/ordinary,84,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0085,eccentric-grazing,eccentric-grazing/ordinary,85,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0086,eccentric-grazing,eccentric-grazing/ordinary,86,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0087,eccentric-grazing,eccentric-grazing/ordinary,87,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0088,eccentric-grazing,eccentric-grazing/ordinary,88,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0089,eccentric-grazing,eccentric-grazing/ordinary,89,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0090,eccentric-grazing,eccentric-grazing/ordinary,90,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0091,eccentric-grazing,eccentric-grazing/ordinary,91,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0092,eccentric-grazing,eccentric-grazing/ordinary,92,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0093,eccentric-grazing,eccentric-grazing/ordinary,93,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0094,eccentric-grazing,eccentric-grazing/ordinary,94,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0095,eccentric-grazing,eccentric-grazing/ordinary,95,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0096,eccentric-grazing,eccentric-grazing/ordinary,96,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0097,eccentric-grazing,eccentric-grazing/ordinary,97,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0098,eccentric-grazing,eccentric-grazing/ordinary,98,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0099,eccentric-grazing,eccentric-grazing/ordinary,99,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0100,eccentric-grazing,eccentric-grazing/ordinary,100,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0101,eccentric-grazing,eccentric-grazing/ordinary,101,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0102,eccentric-grazing,eccentric-grazing/ordinary,102,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0103,eccentric-grazing,eccentric-grazing/ordinary,103,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0104,eccentric-grazing,eccentric-grazing/ordinary,104,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0105,eccentric-grazing,eccentric-grazing/ordinary,105,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0106,eccentric-grazing,eccentric-grazing/ordinary,106,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0107,eccentric-grazing,eccentric-grazing/ordinary,107,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0108,eccentric-grazing,eccentric-grazing/ordinary,108,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0109,eccentric-grazing,eccentric-grazing/ordinary,109,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0110,eccentric-grazing,eccentric-grazing/ordinary,110,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0111,eccentric-grazing,eccentric-grazing/ordinary,111,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0112,eccentric-grazing,eccentric-grazing/ordinary,112,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0113,eccentric-grazing,eccentric-grazing/ordinary,113,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0114,eccentric-grazing,eccentric-grazing/ordinary,114,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0115,eccentric-grazing,eccentric-grazing/ordinary,115,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0116,eccentric-grazing,eccentric-grazing/ordinary,116,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0117,eccentric-grazing,eccentric-grazing/ordinary,117,ada,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0118,eccentric-grazing,eccentric-grazing/ordinary,118,ada,1,,
+blind-20261215-eccentric-grazing-ordinary-0119,eccentric-grazing,eccentric-grazing/ordinary,119,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0120,eccentric-grazing,eccentric-grazing/ordinary,120,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0121,eccentric-grazing,eccentric-grazing/ordinary,121,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0122,eccentric-grazing,eccentric-grazing/ordinary,122,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0123,eccentric-grazing,eccentric-grazing/ordinary,123,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0124,eccentric-grazing,eccentric-grazing/ordinary,124,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0125,eccentric-grazing,eccentric-grazing/ordinary,125,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0126,eccentric-grazing,eccentric-grazing/ordinary,126,boole,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0127,eccentric-grazing,eccentric-grazing/ordinary,127,boole,1,,
+blind-20261215-eccentric-grazing-ordinary-0128,eccentric-grazing,eccentric-grazing/ordinary,128,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0129,eccentric-grazing,eccentric-grazing/ordinary,129,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0130,eccentric-grazing,eccentric-grazing/ordinary,130,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0131,eccentric-grazing,eccentric-grazing/ordinary,131,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0132,eccentric-grazing,eccentric-grazing/ordinary,132,cabbage,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0133,eccentric-grazing,eccentric-grazing/ordinary,133,cabbage,1,,
+blind-20261215-eccentric-grazing-ordinary-0134,eccentric-grazing,eccentric-grazing/ordinary,134,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0135,eccentric-grazing,eccentric-grazing/ordinary,135,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0136,eccentric-grazing,eccentric-grazing/ordinary,136,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0137,eccentric-grazing,eccentric-grazing/ordinary,137,somerville,1,,
+blind-20261215-eccentric-grazing-ordinary-0138,eccentric-grazing,eccentric-grazing/ordinary,138,somerville,0,Johnson:V,atmosphere coverage
+blind-20261215-eccentric-grazing-ordinary-0139,eccentric-grazing,eccentric-grazing/ordinary,139,boole,1,,

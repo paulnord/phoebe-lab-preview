@@ -1,0 +1,22 @@
+{
+  "all_validation_decisions_preserved": true,
+  "complete_panels": 10360,
+  "counts": {
+    "test": {
+      "method_system_comparisons": 10440,
+      "metric_rows": 580,
+      "nonempty_metrics_verified": 484,
+      "systems": 360
+    },
+    "validation": {
+      "method_system_comparisons": 58000,
+      "metric_rows": 580,
+      "nonempty_metrics_verified": 436,
+      "systems": 2000
+    }
+  },
+  "native_refusals": 564,
+  "ordered_native_attempts": 924,
+  "overlaps_across_neighborhood_splits": 0,
+  "unique_curve_ids": 103600
+}

@@ -1,0 +1,8 @@
+{
+  "checked_abstentions": 20,
+  "checked_predictions": 70,
+  "cli_phase_count": 512,
+  "max_abs_rms_difference": 1.7411202687944716e-15,
+  "systems": 3,
+  "unknown_filter_rejections": 2
+}
