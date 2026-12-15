@@ -1,39 +1,59 @@
-"""Assemble a browser bundle from two immutable phoebe-lab-preview Git trees."""
+"""Rebuild the 13-band browser bundle from three immutable Git trees."""
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "site/experiment/classic-multiband"
 REVIEW = "395148bebcc23737ec2c8a2f627355488adea456"
+SURVEY = "75ebf6cf9e73981509393300a840dd1b53616c3f"
 CLASSIC = "0db1572c453043a95089eaebcd927245bdca7a34"
-EXPERIMENT = "experiments/classic_multiband"
 
 
 def read(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT)
 
 
-def package():
-    OUT.mkdir(parents=True, exist_ok=True)
-    pins = json.loads(read(REVIEW, f"{EXPERIMENT}/inputs/pins.json"))
+def experiment(revision, directory):
+    prefix = f"experiments/{directory}"
+    pins = json.loads(read(revision, f"{prefix}/inputs/pins.json"))
     assert pins["classic_runtime_commit"] == CLASSIC
-    checksums = {path: digest for digest, path in
-                 (row.split() for row in read(REVIEW, f"{EXPERIMENT}/SHA256SUMS").decode().splitlines())}
-    files = {}
-    for path, digest in checksums.items():
+    sums = {path: digest for digest, path in
+            (row.split() for row in read(revision, f"{prefix}/SHA256SUMS").decode().splitlines())}
+    payloads = {}
+    for path, digest in sums.items():
         if path == "inputs/brightness.npz" or (path.startswith("models/") and path.endswith(".npz")):
-            data = read(REVIEW, f"{EXPERIMENT}/{path}")
+            data = read(revision, f"{prefix}/{path}")
             assert hashlib.sha256(data).hexdigest() == digest
-            name = Path(path).name
-            (OUT / name).write_bytes(data)
-            files[name] = digest
-    assert len(files) == 61
-    roche = read(CLASSIC, "site/experiment/four-preview/kernel.wasm")
-    (OUT / "roche.wasm").write_bytes(roche)
-    files["roche.wasm"] = hashlib.sha256(roche).hexdigest()
-    manifest = dict(review=REVIEW, classic=CLASSIC, bands=pins["passbands"], sha256=files)
+            payloads[Path(path).name] = data
+    with np.load(io.BytesIO(payloads.pop("brightness.npz")), allow_pickle=False) as b:
+        assert b["passbands"].tolist() == pins["passbands"]
+        return payloads, pins["passbands"], b["log_t"], b["log_i"]
+
+
+def package():
+    original, first, temps, lookup = experiment(REVIEW, "classic_multiband")
+    survey, extra, temp2, addition = experiment(SURVEY, "survey3")
+    assert len(original) == 60 and len(survey) == 18 and not original.keys() & survey.keys()
+    assert extra == ["Johnson:V", "OGLE-IV:I", "GaiaDR3:G", "Kepler:mean"]
+    assert np.array_equal(temps, temp2) and np.array_equal(lookup[:,0], addition[:,0])
+    bands = first + extra[1:]
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, log_t=temps, log_i=np.concatenate([lookup,addition[:,1:]],axis=1),
+                        passbands=bands)
+    # Model-internal indices are local to each experiment. The browser selects
+    # the merged brightness row by exact passband ID and preserves every NPZ byte.
+    payloads = {**original, **survey, "brightness.npz":buffer.getvalue(),
+                "roche.wasm":read(CLASSIC, "site/experiment/four-preview/kernel.wasm")}
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, data in payloads.items():
+        (OUT / name).write_bytes(data)
+    manifest = dict(review=REVIEW, survey_review=SURVEY, classic=CLASSIC, bands=bands,
+                    sha256={name:hashlib.sha256(data).hexdigest() for name,data in payloads.items()})
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 

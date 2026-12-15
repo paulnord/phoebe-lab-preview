@@ -8,11 +8,11 @@ The preview cannot supply authoritative residuals, fit statistics, or
 scientific exports. In Colab those come from the current completed native
 PHOEBE calculation.
 
-## Ten-passband previews in Dev 0.2.0
+## Thirteen-passband previews in Dev 0.2.0
 
 In the [development notebook](../notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb),
 use **Surface physics → Model passband** to select Johnson V, U, B or J,
-SDSS g or r, Cousins I, Gaia DR3 BP or RP, or TESS. The observation filter
+SDSS g or r, Cousins I, Gaia DR3 BP, RP or G, TESS, OGLE-IV I or Kepler/K2. The observation filter
 stays fixed. **Instant preview** selects the estimate shown during a drag.
 
 - **Classic V** remains the opening preview. In other bands **Classic + Δ**
@@ -21,7 +21,7 @@ stays fixed. **Instant preview** selects the estimate shown during a drag.
 - **Direct** predicts the chosen band independently, including Johnson V.
   Changing preview methods keeps an existing exact result and updates the
   displayed RMS difference without refitting.
-- Both new methods are experimental and shown in red. On validation, 45 of
+- Both new methods are experimental and shown in red. In the first ten-band study, 45 of
   81 band and geometry combinations had too few paired examples and 36 did
   not establish a gain over both controls. On the independent test, Classic V
   returned 119 of 360 systems. The correction beat both controls in seven
@@ -39,18 +39,25 @@ The pinned workbench includes the [original NumPy files](../site/experiment/clas
 and verifies each file before use. On release, native PHOEBE loads any missing
 filter table from the PHOEBE service and calculates the selected band.
 The exact result records the table fingerprint. A failed calculation leaves
-scientific exports disabled. OGLE I and Gaia G retain their separate native
-two-blackbody presets. Kepler and K2 have no trained filter here.
+scientific exports disabled. The new survey filters require verified full CK2004, blackbody and TMAP-sdO tables.
 
-To rebuild the bundle, fetch the review and Classic revisions listed in
+### Survey examples
+
+[Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
+
+- **Th 3-15** opens the OGLE-IV I series in its original two-blackbody model. The two K2 Campaign 11 segments remain observations only. The K2 aperture dilution and exposure integration have not been modeled.
+- **PHR J1040−5417** opens Gaia DR3 G with the original two-blackbody model. Neither two-blackbody preset is in the training set. Select **Companion atmosphere → CK2004** under **Surface physics** to change the physics explicitly and try a trained preview. PHR has a native solution at its starting settings. Th 3-15 exceeds the CK2004 extrapolation limit at its starting secondary temperature. The Lab reports the refusal and disables native export.
+- **KIC 4544587** opens in Kepler for folded, unfolded and tuned configurations. The [Kepler Data Characteristics Handbook](https://archive.stsci.edu/kepler/manuals/Data_Characteristics.pdf#page=10) describes 270 frames per long cadence. We approximate the complete window by a centered 1,765.5-second boxcar. This ignores the short readout gaps between frames. The code integrates a periodic linear interpolation, using the current period for each trial. It averages the preview after adding the signed correction and averages the instantaneous native samples before scaling to observations. It applies the same window to fit residuals and the native CSV. Imported Kepler or K2 light curves without exposure metadata use instantaneous predictions.
+- The filter selector keeps stellar and orbital values fixed. The data label stays attached to its original band. Switching the model filter invalidates the previous result and suppresses cross-filter fitting. The independent Direct option remains available when Classic declines. No secondary filter or V fallback is used for native failures.
+
+To rebuild the bundle, fetch both review revisions and the Classic revision listed in
 the manifest and run `python tools/package_classic_multiband.py`. The
 [Roche kernel source](https://github.com/paulnord/phoebe-lab-preview/tree/0db1572c453043a95089eaebcd927245bdca7a34/tools/browser_preview)
 and [training and staging instructions](https://github.com/paulnord/phoebe-lab-preview/tree/395148bebcc23737ec2c8a2f627355488adea456/experiments/classic_multiband)
 are pinned. Run `python tests/multiband_browser.py` with Playwright,
 `python tests/multiband_native.py` with native PHOEBE 2.5.4 and the two
 startup tables, and `python tests/multiband_parity.py REVIEW_DIR MB_WORK/full/test`
-with a separately staged copy of the review experiment. The last check
-compares all 512 samples and every refusal across the 360 fresh systems.
+for each of the two staged review experiments. These checks compare all 512 samples and abstentions. Also run `python tests/survey_native.py` and `node tests/survey_cadence.mjs` for the observed examples.
 
 The remaining sections describe the Classic V models originally documented
 at commit `3e7489de426f5b5915bee980dde68a65dc308f0f`.

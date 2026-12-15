@@ -1,6 +1,6 @@
 """Compare browser predictions with all 360 independent systems from a staged review checkout.
 
-Use the original experiment's stage.py test first. Pass the path to classic_multiband
+Use the original experiment's stage.py test first. Pass the path to classic_multiband or survey3
 and the resulting MB_WORK/full/test directory as the two command-line arguments.
 """
 import json
@@ -46,7 +46,7 @@ def check(page):
         with np.load(staged / (group + ".npz")) as data:
             x, prior, classic = data["x"], data["prior"], data["classic"]
             rows = [lookup[key] for key in data["ids"]]
-        for band in bands():
+        for band in (bands()[1:] if experiment.name=="survey3" else bands()):
             with np.load(MODELS / model_name(group, band)) as model:
                 for method in (["direct", "corrected"] if band != "Johnson:V" else ["direct"]):
                     expected = prediction(model, x, prior, classic, method)

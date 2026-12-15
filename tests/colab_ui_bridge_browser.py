@@ -57,6 +57,7 @@ class ProbeKernel:
                     "residual":[0.0]*len(observed),"rms":0.0,"reduced_chi2":0.0}
         answer={"parameters":parameters,"phases":phases,"model":model,"comparison":comparison,
                 "passband":parameters.get("model_passband", dataset.get("live_blackbody_passband","Johnson:V")),
+                "integration_seconds":dataset.get("integration_seconds",0),
                 "quality":payload.get("quality","preview"),"seconds":.01,
                 "runtime":"Colab native Python","native_python":True}
         if fit:answer["fit"]={"parameters":list(payload["fit"]),"objective_phases":payload["fit_phases"],
@@ -69,7 +70,8 @@ class ProbeKernel:
         print(f"PYTHON_BRIDGE operation={operation} job={job_id}",flush=True)
         result=self.result(payload,operation=="fit")
         if operation=="fit":yield {"type":"fit_parameters","parameters":result["parameters"]}
-        yield {"type":"partial","phases":result["phases"],"model":result["model"],"target":65}
+        yield {"type":"partial","phases":result["phases"],"model":result["model"],"target":65,
+               "passband":result["passband"],"integration_seconds":result.get("integration_seconds",0)}
         yield {"type":"result","result":result}
 
 

@@ -41,11 +41,14 @@ def generate(archives,kepler):
     clean=np.isfinite(table['phase']) & np.isfinite(table['dtr_flux']) & (table['dtr_flux']>0) & (table['dtr_err']>0)
     subset=table[clean][:432]
     folded = dict(name='Kepler · KIC 4544587',synthetic=False,x_kind='phase',y_kind='flux',
-          description='Kepler photometry. The Johnson V overlay uses approximate starting parameters.',
+          observed_passband='Kepler:mean', integration_seconds=1765.5,
+          description='Kepler long cadence · model averaged over 29.4 minutes',
           x=subset['phase'].tolist(),y=subset['dtr_flux'].tolist(),sigma=subset['dtr_err'].tolist(),
           starting_parameters=dict(inclination=87.9,radius_primary=.168,radius_secondary=.146,temperature_ratio=.90,
-                                   mass_ratio=.81,period=2.19,eccentricity=.275,omega=329),
+                                   mass_ratio=.81,period=2.1890973,eccentricity=.275,omega=329),
           provenance=dict(catalog='Kepler Eclipsing Binary Catalog, third revision',url=CATALOG,sha256=DIGEST,
+                          cadence_source='https://archive.stsci.edu/kepler/manuals/Data_Characteristics.pdf#page=10',
+                          integration='Centered 1765.5 s boxcar approximation for 270-frame long cadence. Individual readout gaps are unresolved.',
                           selection='First 432 finite detrended measurements with positive flux and errors, in source order.',
                           columns=['phase','dtr_flux','dtr_err'],catalog_period_days=2.1890973,epoch_bjd_minus_2400000=54954.135787,
                           time_range_bjd_minus_2400000=[float(subset['bjd'][0]),float(subset['bjd'][-1])],

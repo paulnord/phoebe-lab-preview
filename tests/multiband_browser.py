@@ -53,10 +53,16 @@ def main():
                 assert len(kernel.inputs) == before+1
                 assert kernel.inputs[-1]['parameters']['model_passband'] == picker.input_value()
 
+            assert len(bands)==13 and len(set(bands))==13
             for band in bands[1:]:
+                before_settings = dict(kernel.inputs[-1]['parameters'])
                 picker.select_option(band)
                 expect(export).to_be_enabled(timeout=15000)
                 expect(fit).to_be_disabled()
+                after_settings = dict(kernel.inputs[-1]['parameters'])
+                for settings in (before_settings,after_settings):
+                    settings.pop('model_passband',None)
+                assert before_settings == after_settings,band
                 label = picker.locator('option:checked').inner_text()
                 drag('experimental ' + label + ' · Classic + Δ')
                 expect(page.locator('#passband-comparison')).to_contain_text('different filter')
@@ -64,7 +70,7 @@ def main():
             method.select_option('direct')
             expect(page.locator('#preview-agreement')).to_contain_text('Direct vs PHOEBE')
             assert len(kernel.inputs) == before
-            drag('experimental Johnson J · Direct')
+            drag('experimental Kepler / K2 · Direct')
             picker.select_option('Johnson:V')
             expect(export).to_be_enabled()
             drag('experimental Johnson V · Direct')
@@ -104,7 +110,7 @@ def main():
         server.server_close()
         if errors or warnings:
             print(errors, warnings)
-    print('All nine corrections, direct previews, native handoff, TESS export and hot geometry passed.')
+    print('All twelve corrections, direct previews, native handoff, TESS export and hot geometry passed.')
 
 
 if __name__ == '__main__':

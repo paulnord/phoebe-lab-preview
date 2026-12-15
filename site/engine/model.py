@@ -37,13 +37,17 @@ HOT_LIMITS = {"primary_teff": (40000., 140000.), "primary_mass": (.10, 12.), "ra
 SEMI_LIMITS = dict(LIMITS, radius_primary=(.015, .50), radius_secondary=(.015, .50))
 # A numerical tolerance for comparison at the critical surface, in units of a.
 ROCHE_TOL = 1e-9
-# Only these observed examples get the native matched-band path. Their
-# downloaded tables contain blackbody intensities, not CK2004 or TMAP.
+# The original paired blackbody examples have their own stellar physics.
 MATCHED_BANDS = {"th315": "OGLE-IV:I", "phr1040": "GaiaDR3:G"}
+SURVEY_SHA256 = {
+    "OGLE-IV:I": "c73ec3ded39ce295beabe7eca5d2013d58236c4ef3c131e5707189219d2c5448",
+    "GaiaDR3:G": "f3dec62a7072670cbaef4d6c8db93bff771f60c93c207844453e9c1c8618a950",
+    "Kepler:mean": "c9a4226f11527f3a85f3444fb0935de82a03545f31d7f747dff200cf6ec59dfd"
+}
 CLASSIC_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
-                 "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J")
-MODEL_BANDS = (*CLASSIC_BANDS, *MATCHED_BANDS.values())
-# The nine extra passbands use the same table components as the multiband corpus.
+                 "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J", *SURVEY_SHA256)
+MODEL_BANDS = CLASSIC_BANDS
+# All non-V filters require the full native corpus table profile.
 MULTIBAND_CONTENT = ("blackbody:Inorm", "ck2004:Imu", "ck2004:Inorm", "ck2004:ld", "ck2004:ldint",
                      "tmap_sdO:Imu", "tmap_sdO:Inorm", "tmap_sdO:ld", "tmap_sdO:ldint")
 _ordinary_band = "Johnson:V"
@@ -205,6 +209,11 @@ def parameters(values):
         if band not in MODEL_BANDS:
             raise ValueError("Choose an available PHOEBE Lab model passband.")
         result["model_passband"] = band
+    if "companion_atmosphere" in values:
+        companion = values["companion_atmosphere"]
+        if companion not in ("ck2004", "blackbody"):
+            raise ValueError("Choose a supported companion atmosphere.")
+        result["companion_atmosphere"] = companion
     atm = values.get("hot_atmosphere", "standard")
     if atm not in ("standard", "blackbody", "tmap_sdO"):
         raise ValueError("Choose a supported native hot-primary atmosphere.")
@@ -405,8 +414,13 @@ def _ensure_matched_band(band):
     import urllib.request
     from astropy.io import fits
     installed = phoebe.list_installed_passbands(full_dict=True)
-    required = MULTIBAND_CONTENT if band in CLASSIC_BANDS else ("blackbody:Inorm",)
-    if not set(required).issubset(installed.get(band, {}).get("content", ())):
+    required = MULTIBAND_CONTENT
+    expected = SURVEY_SHA256.get(band)
+    def fingerprint(info):
+        return hashlib.sha256(Path(info["fname"]).read_bytes()).hexdigest()
+    cached = installed.get(band, {})
+    if (not set(required).issubset(cached.get("content", ())) or
+            (expected and fingerprint(cached) != expected)):
         _stage(f"Loading the {band} passband from PHOEBE…")
         url = f"https://tables.phoebe-project.org/pbs/{band}/{','.join(required)}?phoebe_version=2.5.4&gzipped=false"
         try:
@@ -414,6 +428,8 @@ def _ensure_matched_band(band):
                 data = response.read(16 * 1024 * 1024 + 1)
             if len(data) > 16 * 1024 * 1024:
                 raise ValueError("Unexpected passband file size.")
+            if expected and hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f"The {band} table differs from the native training corpus.")
             with tempfile.TemporaryDirectory(prefix="phoebe-lab-passband-") as tmp:
                 file = Path(tmp) / (band.lower().replace(":", "_") + ".fits")
                 file.write_bytes(data)
@@ -425,11 +441,14 @@ def _ensure_matched_band(band):
             # Refresh from its persistent passband directories once staging is gone.
             installed = phoebe.list_installed_passbands(refresh=True, full_dict=True)
         except Exception as error:
-            raise ValueError(f"Could not load {band} from PHOEBE. Retry the calculation; no V-band curve was substituted.") from error
+            raise ValueError(f"Native {band} unavailable. PHOEBE could not load or verify this table. {error}") from error
     info = installed[band]
     if not set(required).issubset(info["content"]):
         raise ValueError(f"The installed {band} table lacks the requested atmosphere data.")
-    return hashlib.sha256(Path(info["fname"]).read_bytes()).hexdigest()
+    checksum = fingerprint(info)
+    if expected and checksum != expected:
+        raise ValueError(f"The installed {band} table differs from the native training corpus.")
+    return checksum
 
 
 def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
@@ -600,9 +619,37 @@ def surface_mesh(payload):
     return _cached_orbit_surface(values, requested)
 
 
+def _cadence_average(phases, flux, at, dataset, p):
+    """Centered boxcar over the periodic piecewise-linear native curve, including the seam.
+
+    Integrate on the actual (possibly uneven) progressive grid. Keep cached native
+    samples instantaneous so changes of period/cadence never double-smooth them.
+    """
+    seconds = dataset.get("integration_seconds", 0.)
+    if not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
+        raise ValueError("A finite nonnegative integration time in seconds is required.")
+    if seconds == 0:
+        return flux if at is phases else np.interp(at, phases, flux)
+    duration = seconds / (86400. * p["period"])
+    step = np.diff(phases)
+    if np.any(step <= 0) or not np.isclose(phases[-1]-phases[0], 1.):
+        raise ValueError("Cadence averaging requires a complete native orbit.")
+    area = np.r_[0., np.cumsum(step*(flux[1:]+flux[:-1])*.5)]
+    slope = np.diff(flux) / step
+
+    def primitive(x):
+        cycles, offset = np.divmod(x - phases[0], 1.)
+        phase = phases[0] + offset
+        j = np.clip(np.searchsorted(phases, phase, side="right")-1, 0, len(step)-1)
+        dx = phase-phases[j]
+        return cycles*area[-1] + area[j] + dx*(flux[j] + .5*dx*slope[j])
+
+    return (primitive(at + .5*duration) - primitive(at - .5*duration))/duration
+
+
 def _comparison(phases, flux, dataset, p, fitted_count=0, *, sort=True):
     x, y, sigma = observations(dataset, p, sort=sort)
-    predicted = np.interp(x, phases, flux)
+    predicted = _cadence_average(phases, flux, x, dataset, p)
     weights = np.ones_like(y) if sigma is None else 1.0 / sigma ** 2
     normalization = float(np.sum(weights * y * predicted) / np.sum(weights * predicted ** 2))
     predicted *= normalization
@@ -640,15 +687,17 @@ def _check_native_passband(dataset, p):
     if observed and observed not in MODEL_BANDS and "model_passband" not in p:
         raise ValueError("Choose a model passband explicitly for these observations.")
     selected = p.get("model_passband", inferred or observed or "Johnson:V")
-    paired = inferred is not None or observed in MATCHED_BANDS.values()
-    if paired and p.get("hot_atmosphere") == "blackbody":
-        p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
+    companion = p.get("companion_atmosphere", "blackbody" if inferred else "ck2004")
+    if companion == "blackbody" and not inferred:
+        raise ValueError("Two blackbodies require the Th 3-15 or PHR J1040−5417 stellar preset.")
+    if inferred:
+        if p.get("hot_atmosphere") != "blackbody" or p["contact"] or p["semidetached"]:
+            raise ValueError("These stellar presets require a detached blackbody primary.")
+        if companion == "blackbody":
+            p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
     if selected != "Johnson:V":
         if selected not in MODEL_BANDS or sys.platform == "emscripten":
             raise ValueError("Choose an available native PHOEBE Lab model passband.")
-        if selected in MATCHED_BANDS.values() and (
-                "_paired_blackbody_gravity" not in p or p.get("contact") or p.get("semidetached")):
-            raise ValueError("This passband requires a native detached blackbody forward model.")
         p["model_passband"] = selected
         p["_matched_passband"] = selected
     elif ("model_passband" not in p and
@@ -671,11 +720,13 @@ def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
     return {
         "parameters": {k: v for k, v in p.items() if not k.startswith("_")},
         **({"secondary_atmosphere": "blackbody", "secondary_gravb_bol": p["_paired_blackbody_gravity"]}
-           if "_paired_blackbody_gravity" in p else {}),
+           if "_paired_blackbody_gravity" in p else {"secondary_atmosphere": "ck2004"} if p.get("hot_atmosphere") else {}),
         "passband": p.get("_matched_passband", "Johnson:V"),
         **({"passband_sha256": _ensure_matched_band(p["_matched_passband"])} if "_matched_passband" in p else {}),
         "quality": quality, "phases": phases.tolist(),
-        "model": (flux * comparison["normalization"]).tolist(),
+        "model": (_cadence_average(phases, flux, phases, dataset, p) * comparison["normalization"]).tolist(),
+        **({"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}
+           if dataset.get("integration_seconds") else {}),
         "comparison": comparison, "seconds": time.perf_counter() - started,
         "engine": f"PHOEBE {phoebe.__version__}",
     }
@@ -799,7 +850,8 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
                 _last_complete = (geometry_key, phases, flux)
                 yield {"type": "result", "result": result}
             else:
-                yield {"type": "partial", "phases": result["phases"], "model": result["model"], "target": target}
+                yield {"type": "partial", "phases": result["phases"], "model": result["model"], "target": target,
+                       "passband": result["passband"], "integration_seconds": result.get("integration_seconds", 0)}
 
 
 def worker_flux(payload):

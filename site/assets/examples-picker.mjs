@@ -1,8 +1,8 @@
 /* Keep loader keys independent of labels, categories, and repeated target IDs. */
 const observed={
-  'examples/kepler-4544587.json':['Kepler · KIC 4544587','Folded','Kepler photometry · RVs · Johnson V model proxy'],
-  'examples/kepler-4544587-time.json':['Kepler · KIC 4544587','Unfolded','Kepler photometry · RVs · Johnson V model proxy'],
-  'kepler-tuned':['Kepler · KIC 4544587','Tuned starting model','Kepler photometry · RVs · Johnson V model proxy'],
+  'examples/kepler-4544587.json':['Kepler · KIC 4544587','Folded','Kepler · 29.4 min cadence · RVs'],
+  'examples/kepler-4544587-time.json':['Kepler · KIC 4544587','Unfolded','Kepler · 29.4 min cadence · RVs'],
+  'kepler-tuned':['Kepler · KIC 4544587','Tuned starting model','Kepler · 29.4 min cadence · RVs'],
   'observed-sz-her':['Ground-based Johnson V','SZ Her','Semi-detached · secondary fills its lobe'],
   'observed-v1128-tau':['Ground-based Johnson V','V1128 Tau','Contact'],
   'examples/observed-v2612-oph.json':['Ground-based Johnson V','V2612 Oph','Contact · RVs'],

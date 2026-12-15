@@ -29,7 +29,7 @@ Implementation aids: [source and tests](https://github.com/paulnord/phoebe-lab-p
 
 ### Dev 0.2.0 additions to M04–M07
 
-Native Colab opens in Classic Johnson V. It supports the ten [multiband filters](INSTANT_PREVIEW.md#ten-passband-previews-in-dev-020)
+Native Colab opens in Classic Johnson V. It supports the thirteen [multiband filters](INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020)
 and keeps the observation filter independent. A model filter change invalidates
 the old curve. A preview method change preserves the current exact result.
 Label both new methods experimental and allow the correction to decline.

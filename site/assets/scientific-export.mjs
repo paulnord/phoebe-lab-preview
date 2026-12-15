@@ -19,10 +19,13 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
             {name:'passband',value:result?.passband??modelBand(dataset,parameters),unit:null,role:observedBand(dataset)?(observedBand(dataset)===(result?.passband??modelBand(dataset,parameters))?'Matched to the observations':'Comparison over '+bandLabel(observedBand(dataset))+' observations'):'Observed filter not specified'});
+  if(dataset?.integration_seconds)rows.push({name:'integration_seconds',value:dataset.integration_seconds,
+    unit:'s',role:'centered boxcar on the interpolated periodic curve'});
   if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
     rows.push({name:'primary_atmosphere',value:parameters.hot_atmosphere,unit:null,role:'native hot-primary atmosphere'},
       {name:'companion_heating_efficiency',value:parameters.hot_efficiency,unit:null,role:'forward-model value'});
-    if(result?.secondary_atmosphere)rows.push({name:'secondary_atmosphere',value:result.secondary_atmosphere,unit:null,role:'native model atmosphere'},
+    if(result?.secondary_atmosphere)rows.push({name:'secondary_atmosphere',value:result.secondary_atmosphere,unit:null,role:'native model atmosphere'});
+    if(result?.secondary_gravb_bol!=null)rows.push(
       {name:'secondary_gravity_brightening',value:result.secondary_gravb_bol,unit:null,role:'fixed bolometric coefficient'});
     if(parameters.hot_atmosphere==='tmap_sdO')rows.push({name:'primary_log_He_H',value:parameters.hot_loghefrac,unit:null,role:'trial abundance, not a measurement'});
   }
@@ -37,7 +40,7 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
       parameters:rows,surface_physics:{distortion:parameters.distortion,irradiation:parameters.irradiation}},
     observations:{name:dataset?.name||null,count:dataset?.x?.length||0,
       coordinate:dataset?.x_kind||null,brightness:dataset?.y_kind||null,passband:observedBand(dataset),
-      time_system:dataset?.time_system||null,provenance:dataset?.provenance||null,
+      integration_seconds:dataset?.integration_seconds??null,time_system:dataset?.time_system||null,provenance:dataset?.provenance||null,
       has_point_uncertainties:!!dataset?.sigma},
     computation:{quality,native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
       engine_version:authoritative?'PHOEBE 2.5.4':null,passband_sha256:result?.passband_sha256??null,model_phase_count:authoritative?result.phases.length:null},

@@ -1,13 +1,14 @@
+import {integrateCurve} from './cadence.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
-import {CLASSIC_BANDS,MODEL_BANDS,bandLabel,observedBand,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker} from './examples-picker.mjs?v=multiband1';
+import {CLASSIC_BANDS,MODEL_BANDS,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
+import {bindExamplesPicker} from './examples-picker.mjs?v=survey3';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
 import {contactTemperaturePreview} from '../experiment/contact-temperature-preview.mjs?v=contact-teff1';
 import {makeSemiRadiusPredictor,sessionRadiusCalibration,wideOrdinaryRadius} from '../experiment/semi-radius.mjs';
 import {heldPrimaryMass,holdMassPreview} from '../experiment/mass-preview.mjs?v=mass-hold1';
-import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=multiband1';
+import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v=survey3';
 import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=orbit-phase1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
@@ -95,14 +96,18 @@ const matchedBand=d=>d?.live_blackbody_passband===d?.native_passband &&
   ((d?.atlas_id==='th315' && d.native_passband==='OGLE-IV:I') ||
    (d?.atlas_id==='phr1040' && d.native_passband==='GaiaDR3:G'));
 const selectedBand=()=>modelBand(state.dataset,state.parameters);
-const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.hot_atmosphere==='blackbody';
+const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
+const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
+const cadenceLabel=()=>state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
 const previewMethod=()=>$('multiband-method').value;
 const canPreviewBand=()=>colabNativeMode && CLASSIC_BANDS.includes(selectedBand()) &&
-  !twoBlackbodies() && !matchedBand(state.dataset) && !examplesOnly();
+  !twoBlackbodies() && !examplesOnly();
 const usesMultiband=()=>canPreviewBand() && (selectedBand()!=='Johnson:V' || previewMethod()==='direct');
 const multiband=multibandPreview(previewChoiceChanged);
 
 const matchesCurrentBand=r=>r && (r.passband??'Johnson:V')===selectedBand();
+const cadenceMatches=r=>(r.integration_seconds??0)===(state.dataset?.integration_seconds??0);
+let nativeFailureRevision=-1;
 const observationsOnly=()=>!!(state.dataset?.model_disabled || state.dataset?.native_preview_blocked);
 const modelBandUnchosen=()=>!!state.dataset?.observed_passband && !state.parameters.model_passband &&
   (!MODEL_BANDS.includes(state.dataset.observed_passband) || (!colabNativeMode && state.dataset.observed_passband!=='Johnson:V'));
@@ -115,22 +120,30 @@ const fitBandMismatch=()=>bandMismatch(state.dataset,state.parameters) &&
 function bandDescription(){
   if(!state.dataset)return '';
   const obs=observedBand(state.dataset), model=selectedBand();
-  const lead='Observed: '+(obs?bandLabel(obs):'filter not specified');
+  const lead='Observed: '+(obs?observedLabel(state.dataset):'filter not specified');
+  if(isK2())return lead+' · Observations only · K2 exposure and dilution are unmodeled.';
   if(examplesOnly())return lead+' · No live model'+(bandUnavailable() && !observationsOnly()?' in '+bandLabel(model):'');
-  return lead+' · Model: '+bandLabel(model)+(bandMismatch(state.dataset,state.parameters)?' (different filter)':'');
+  return lead+' · Model: '+bandLabel(model)+(bandMismatch(state.dataset,state.parameters)?' (different filter)':'')+cadenceLabel();
 }
 function updateBandControls(){
   const select=$('model-passband'), band=selectedBand(), obs=observedBand(state.dataset), p=state.parameters;
-  select.value=modelBandUnchosen()?'':band;
+  select.value=(modelBandUnchosen()||observationsOnly())?'':band;
+  $('companion-controls').hidden=!colabNativeMode || !matchedBand(state.dataset);
+  $('companion-atmosphere').disabled=state.fitting;
+  $('companion-atmosphere').value=p.companion_atmosphere??'blackbody';
+  $('companion-help').textContent=twoBlackbodies()?'Original preset. CK2004 changes the companion and enables experimental previews.':
+    state.dataset?.atlas_id==='th315'?'CK2004 coverage excludes this preset’s initial secondary.':'Using the companion atmosphere from the preview training set.';
   select.disabled=!colabNativeMode||!state.dataset||observationsOnly()||state.fitting;
   for(const option of select.options)option.disabled=option.value!==band && !bandSupported(option.value,p,colabNativeMode,state.dataset);
-  $('observed-passband-label').textContent='Observed: '+(obs?bandLabel(obs):'filter not specified');
-  $('passband-help').textContent=observationsOnly()?'This example has no live model.':
+  $('observed-passband-label').textContent='Observed: '+(obs?observedLabel(state.dataset):'filter not specified');
+  $('passband-help').textContent=nativeFailureRevision===state.revision?'Native '+bandLabel(band)+' unavailable for these settings.':isK2()?'Observations only. No aperture dilution or K2 exposure model.':observationsOnly()?'This example has no live model.':
     modelBandUnchosen()?'No matched model for this filter. Choose a comparison band explicitly.':
-    bandUnavailable()?(!colabNativeMode?'Open the native Colab notebook for this filter.':'Choose hot blackbody for this band, or explicitly select a different model band.'):
-    twoBlackbodies()?'Two blackbodies · native curves only.':
+    bandUnavailable()?(!colabNativeMode?'Open the native Colab notebook for this filter.':'Native model unavailable for this filter.'):
+    twoBlackbodies()?'Two blackbodies · native only · preview unavailable.':
     !colabNativeMode?'Open the native Colab notebook for more filters.':
-    bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':'Native PHOEBE runs in the selected band.';
+    bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':
+    state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
+    band==='Kepler:mean'?'Instantaneous Kepler response. Exposure and dilution are unmodeled.':'Native PHOEBE runs in the selected band.';
   const method=$('multiband-method');
   $('multiband-controls').hidden=!state.dataset || !canPreviewBand();
   method.disabled=state.fitting;
@@ -161,7 +174,7 @@ function updateHistoryButtons() {
 
 function recordModel() {
   const previous=modelHistory[historyIndex];
-  if(!previous || [...Object.keys(DEFAULTS),'hot_atmosphere','hot_efficiency','hot_loghefrac','model_passband'].some(key=>previous[key]!==state.parameters[key])) {
+  if(!previous || [...Object.keys(DEFAULTS),'hot_atmosphere','hot_efficiency','hot_loghefrac','model_passband','companion_atmosphere'].some(key=>previous[key]!==state.parameters[key])) {
     modelHistory.splice(historyIndex+1);
     modelHistory.push({...state.parameters});
     if(modelHistory.length>101) modelHistory.shift();
@@ -192,7 +205,7 @@ try {
 } catch { /* Use default visibility when browser storage is unavailable. */ }
 
 const plotPhases=()=>isHot(state.parameters) || state.parameters.distortion || state.parameters.contact || state.parameters.semidetached ? Number($('tidal-phases').value) : 513;
-const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),state.parameters.hot_atmosphere,state.parameters.hot_efficiency,state.parameters.hot_loghefrac,selectedBand(),...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
+const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),state.parameters.hot_atmosphere,state.parameters.hot_efficiency,state.parameters.hot_loghefrac,state.parameters.companion_atmosphere,selectedBand(),...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
 
 function rememberExact(result) {
   latestCompleted=result;
@@ -340,12 +353,19 @@ const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 const syntheticV={synthetic:true,atlas_id:'synthetic-panel',native_passband:'Johnson:V'};
 function approximateView() {
-  if(!state.dataset || examplesOnly() || matchedBand(state.dataset) || twoBlackbodies())return null;
+  if(!state.dataset || examplesOnly() || twoBlackbodies())return null;
   const band=selectedBand(), p=state.parameters;
-  if(!usesMultiband())return band==='Johnson:V' ? classicView(p,state.dataset) : null;
+  if(!usesMultiband()){
+    if(band!=='Johnson:V')return null;
+    const base=classicView(p,state.dataset);
+    if(!base || !state.dataset.integration_seconds)return base;
+    const averaged=integrateCurve(base,state.dataset.integration_seconds,p.period);
+    return averaged ? {...averaged,...compareDisplayCurve(averaged,normalizedData())} : null;
+  }
   if(unphysicalReason(p) || atmosphereRefusalRevision===state.revision)return null;
-  const curve=multiband.curve(p,band,previewMethod(),controls=>
+  const raw=multiband.curve(p,band,previewMethod(),controls=>
     classicView({...controls,model_passband:'Johnson:V'},syntheticV,true));
+  const curve=integrateCurve(raw,state.dataset.integration_seconds,p.period);
   return curve ? {...curve,...compareDisplayCurve(curve,normalizedData())} : null;
 }
 
@@ -507,7 +527,7 @@ function compareDisplayCurve(curve, obs, matchObservations=true) {
     const phase=obs.phase[i];
     while(j<x.length-2 && x[j+1]<phase)j++;
     const fraction=Math.max(0,Math.min(1,(phase-x[j])/(x[j+1]-x[j])));
-    const flux=y[j]+fraction*(y[j+1]-y[j]);
+    const flux=curve.averageAt ? curve.averageAt(phase) : y[j]+fraction*(y[j+1]-y[j]);
     const weight=obs.sigma ? 1/obs.sigma[i]**2 : 1;
     predicted.push(flux);numerator+=weight*obs.flux[i]*flux;denominator+=weight*flux*flux;
   }
@@ -539,7 +559,7 @@ function showAgreement(preview, exact, complete) {
 function timingDisplay() {
   if(examplesOnly() || (selectedBand()==='Johnson:V' && isHot(state.parameters) && hotNativeHistory.get(supportKey(state.dataset,state.parameters))===false))return null;
   const sameGeometry=(curve,ignorePeriod)=>matchesCurrentBand(curve) && curve?.parameters && curve.quality===state.quality && curve.phases.length>=plotPhases() &&
-    ['hot_atmosphere','hot_efficiency','hot_loghefrac'].every(key=>curve.parameters[key]===state.parameters[key]) &&
+    ['hot_atmosphere','hot_efficiency','hot_loghefrac','companion_atmosphere'].every(key=>curve.parameters[key]===state.parameters[key]) &&
     Object.keys(DEFAULTS).every(k=>k==='epoch'||(ignorePeriod && k==='period')||curve.parameters[k]===state.parameters[k]);
   const candidates=[state.result,previousExact,...Array.from(exactHistory.values()).reverse()];
   const exact=candidates.find(c=>sameGeometry(c,false));
@@ -548,7 +568,7 @@ function timingDisplay() {
   }
   const approximate=approximateView();
   if(approximate)return {...approximate,label:approximate.omitted.length?'Preview · spherical approximation':'Preview · approximate curve'};
-  if(isHot(state.parameters))return null;
+  if(isHot(state.parameters)||state.dataset.integration_seconds)return null;
   const prior=candidates.find(c=>sameGeometry(c,true));
   if(prior)return {...compareDisplayCurve(prior,normalizedData()),prior:true,source:prior,label:'Preview · PHOEBE curve at previous period'};
   return null;
@@ -744,7 +764,7 @@ function renderControls() {
   $('hot-example-group').disabled=!colabNativeMode;
   for(const band of MODEL_BANDS){
     $('model-passband').add(new Option(bandLabel(band),band));
-    if(colabNativeMode || !CLASSIC_BANDS.includes(band) || band==='Johnson:V' || band==='TESS:T')
+    if(colabNativeMode || ['Johnson:V','TESS:T','OGLE-IV:I','GaiaDR3:G','Kepler:mean'].includes(band))
       $('import-passband').add(new Option(bandLabel(band),band));
   }
   $('multiband-guide').hidden=!colabNativeMode;
@@ -760,9 +780,14 @@ function renderControls() {
     state.parameters.model_passband=band;
     updateControlValues();parametersChanged(false,true,'model_passband');
   };
+  $('companion-atmosphere').onchange=()=>{
+    if(!matchedBand(state.dataset)||!colabNativeMode||state.fitting)return updateControlValues();
+    state.parameters.companion_atmosphere=$('companion-atmosphere').value;
+    updateControlValues();parametersChanged(false,true,'companion_atmosphere');
+  };
   $('hot-atmosphere').onchange=()=>{
     const value=$('hot-atmosphere').value;
-    if(!colabNativeMode || modeOf(state.parameters)!=='detached' || (!CLASSIC_BANDS.includes(selectedBand())&&value!=='blackbody'))return updateControlValues();
+    if(!colabNativeMode || matchedBand(state.dataset) || modeOf(state.parameters)!=='detached')return updateControlValues();
     const next=switchPrimaryAtmosphere(state.parameters,value,hotSettingsSnapshot,parameterInputs);
     state.parameters=next.parameters;
     hotSettingsSnapshot=next.snapshot;
@@ -821,7 +846,7 @@ function updateControlValues() {
   $('hot-preview-note').textContent=hotSpec && !examplesOnly() ?
     'Local preview ranges at the tested geometry · '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · '):'';
 
-  $('hot-atmosphere').disabled=(!CLASSIC_BANDS.includes(selectedBand())&&hot)||modeOf(state.parameters)!=='detached'||state.fitting;
+  $('hot-atmosphere').disabled=matchedBand(state.dataset)||modeOf(state.parameters)!=='detached'||state.fitting;
   updateBandControls();
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
     const zoom=zoomOptions[key];
@@ -983,7 +1008,7 @@ function previewChoiceChanged() {
 }
 
 function redrawPreview() {
-  if(!state.dataset || state.fitting || currentExact())return;
+  if(!state.dataset || state.fitting || currentExact() || nativeFailureRevision===state.revision)return;
   if(timingRevision===state.revision) {
     liveTiming=timingDisplay();
     dragView=liveTiming?.omitted ? liveTiming : null;
@@ -1011,7 +1036,7 @@ async function loadRadiusPreview(){
 }
 
 async function loadActivePreview() {
-  if(!state.dataset || examplesOnly() || matchedBand(state.dataset) || twoBlackbodies()){
+  if(!state.dataset || examplesOnly() || twoBlackbodies()){
     multiband.reset();
     return;
   }
@@ -1044,6 +1069,9 @@ async function loadActivePreview() {
 }
 
 function unavailableReason() {
+  if(nativeFailureRevision===state.revision)return 'Native '+bandLabel(selectedBand())+' unavailable for these settings';
+  if(isK2())return 'K2 observations only · no native model or preview';
+  if(twoBlackbodies() && !examplesOnly())return 'Preview unavailable for two blackbodies · release for native PHOEBE';
   if(modelBandUnchosen())return 'Choose a model passband to compare with these observations';
   if(bandUnavailable() && !observationsOnly())return 'No live '+bandLabel(selectedBand())+' curve with these settings';
   if(examplesOnly())return state.dataset?.saved_starter ? 'Saved starter · live calculations unavailable' : 'Published observations only · no matched native passband for this example';
@@ -1236,9 +1264,10 @@ function startEngine() {
         }
         state.worker.postMessage({type:'continue',id:current.id});
       };
-      if(requestMatches(current,state.revision,modeOf(state.parameters)) && !pointerHeld && !current.stopped) {
+      if(requestMatches(current,state.revision,modeOf(state.parameters)) && !pointerHeld && !current.stopped &&
+          (!colabNativeMode || (matchesCurrentBand(data) && cadenceMatches(data)))) {
         // The worker already scaled this partial curve to the observations.
-        exactPartial={revision:current.revision,...compareDisplayCurve(data,normalizedData(),false)};
+        exactPartial={revision:current.revision,passband:data.passband,integration_seconds:data.integration_seconds,...compareDisplayCurve(data,normalizedData(),false)};
         previousExact=exactPartial;
         if(timingRevision===state.revision){
           liveTiming={...exactPartial,label:`Preview · ${data.phases.length}-point PHOEBE curve`};
@@ -1255,8 +1284,9 @@ function startEngine() {
     if(data.type==='progress' && (state.current.revision!==state.revision || exactPartial || state.current.stopped))return;
     if(data.type==='progress') {status(data.stage||`Fitting · model evaluation ${data.evaluation} · RMS ${Number(data.rms).toFixed(4)}`,'busy');return;}
     if(data.type==='result' && !state.current.stopped && requestMatches(state.current,state.revision,modeOf(state.parameters)) &&
-        !matchesCurrentBand(data.result)){
-      data={type:'error',error:'PHOEBE returned the wrong passband. The curve was discarded.'};
+        (!matchesCurrentBand(data.result) || !cadenceMatches(data.result))){
+      const mismatch=!matchesCurrentBand(data.result)?'passband':'observation cadence';
+      data={type:'error',error:'PHOEBE returned the wrong '+mismatch+'. The curve was discarded.'};
     }
     if(data.type==='result') {
       const current=state.current;
@@ -1268,6 +1298,7 @@ function startEngine() {
         atmosphereRefusalRevision=-1;
         clearDisplay();exactPartial=null;state.result=data.result;
         const key=supportKey(state.dataset,state.parameters);
+        nativeFailureRevision=-1;
         if(selectedBand()==='Johnson:V' && key && data.result.native_python && data.result.hot_atmosphere===state.parameters.hot_atmosphere &&
            data.result.quality==='refined' && data.result.phases.length===513 && hotNativeHistory.get(key)!==false){
           hotNativeHistory.set(key,true);
@@ -1314,10 +1345,20 @@ function startEngine() {
       else if(dragView?.blackbodyGuide)labelCurve(dragView.longContact ? previewLabel()+' · native atmosphere failed' : 'Red · blackbody guide only · native atmosphere calculation failed');
       else if(dragView?.exploratory)labelCurve((dragView.omitted?.length ? 'Spherical estimate · '+dragView.omitted.join(' and ')+' omitted' : 'Exploratory only')+' · exact PHOEBE calculation failed');
       if(secondaryOverflows(state.parameters))labelCurve(nearLimitLabel(state.parameters));
-      else if(!dragView && previousExact && !(isHot(state.parameters)&&atmosphereRefused))labelCurve('Previous PHOEBE curve · current calculation failed');
+      else if(!dragView && matchesCurrentBand(previousExact) && !(isHot(state.parameters)&&atmosphereRefused))labelCurve('Previous PHOEBE curve · current calculation failed');
       if(/out of memory|memory access out of bounds|wasm trap|aborted\(/i.test(data.error)) {
         engineFailed=true;state.ready=false;$('engine-banner').hidden=false;$('engine-retry').hidden=false;
         $('engine-title').textContent='The numerical engine needs to restart';$('engine-detail').textContent=cleanError(data.error);
+      }
+      if(selectedBand()!=='Johnson:V' || state.dataset?.integration_seconds){
+        nativeFailureRevision=state.revision;
+        exactPartial=null;liveTiming=null;timingRevision=-1;
+        if(atmosphereRefused)dragView=null;
+        const message='Native '+bandLabel(selectedBand())+' unavailable';
+        labelCurve(dragView?previewLabel()+' · '+message:message);
+        $('preview-agreement').hidden=true;
+        $('passband-help').textContent=message+' for these settings.';
+        updateExportButtons();updateStats();drawPlots();
       }
       status(cleanError(data.error),'error');toast(cleanError(data.error));
       if(!state.result){$('plot-placeholder').hidden=true;drawPlots();}
@@ -1371,7 +1412,7 @@ function requestModel(type='compute',fit=[]) {
 function savedStarter() {
   const d=state.dataset, curve=d?.saved_starter;
   if(!curve || !plotSettings.savedStarter || currentExact() || selectedBand()!==curve.passband)return null;
-  if(!examplesOnly() && (!matchedBand(d) || Object.entries(d.starting_parameters??{}).some(([key,value])=>state.parameters[key]!==value)))return null;
+  if(!examplesOnly() && (!matchedBand(d) || !twoBlackbodies() || Object.entries(d.starting_parameters??{}).some(([key,value])=>state.parameters[key]!==value)))return null;
   if(state.parameters.period!==d.period || state.parameters.epoch!==d.epoch)return null;
   const mag=median(d.y), toFlux=m=>10**(-.4*(m-mag));
   const norm=median(d.y.map(toFlux));
@@ -1667,7 +1708,8 @@ function installDataset(dataset,parameters=null,session=null) {
   const observed = dataset.observed_passband;
   const defaultBand = dataset.live_blackbody_passband ??
     (MODEL_BANDS.includes(observed) && (colabNativeMode || observed==='Johnson:V') ? observed : null);
-  const baselinePreset = defaultBand ? {model_passband:defaultBand,...baseline} : baseline;
+  const baselinePreset = defaultBand ? {model_passband:defaultBand,
+    ...(matchedBand(dataset)?{companion_atmosphere:'blackbody'}:{}),...baseline} : baseline;
   state.fileDefaults=Object.freeze(fileDefaults(DEFAULTS,dataset,mode,donor,baselinePreset));
   state.parameters=session?.restore ? {...state.fileDefaults,...parameters} : {...state.fileDefaults};
   hotSettingsSnapshot=null;standardStellarSettings=null;
@@ -1880,15 +1922,16 @@ function bindEvents() {
     const runtime=state.result.runtime || (colabNativeMode?'Colab native Python':'Browser WebAssembly');
     const quoted='"'+String(runtime).replaceAll('"','""')+'"';
     const band=(selectedBand()!=='Johnson:V'||state.parameters.model_passband)?state.result.passband:null;
-    download('phoebe-model.csv','phase,normalized_flux,engine_runtime'+(band?',passband':'')+'\n'+
-      state.result.phases.map((x,i)=>`${x},${state.result.model[i]},${quoted}${band?','+band:''}`).join('\n')+'\n','text/csv');
+    const duration=state.result.integration_seconds;
+    download('phoebe-model.csv','phase,normalized_flux,engine_runtime'+(band?',passband':'')+(duration?',integration_seconds':'')+'\n'+
+      state.result.phases.map((x,i)=>`${x},${state.result.model[i]},${quoted}${band?','+band:''}${duration?','+duration:''}`).join('\n')+'\n','text/csv');
   };
   bindPrintReport({download,toast,snapshot:()=>{
     if(!state.dataset)return null;
     const exact=!!currentExact(),record=parameterRecord();
     const notes=[];
     if(savedStarter())notes.push('Saved matched-band PHOEBE starter. '+(state.dataset.provenance?.model_note??""));
-    if(pairedBandPreset(state.dataset)&&state.parameters.hot_atmosphere==='blackbody'&&!examplesOnly())notes.push('Both stars modeled as blackbodies in '+selectedBand()+'. Only the flux scale is matched automatically; physical parameters are not fitted.');
+    if(twoBlackbodies()&&!examplesOnly())notes.push('Both stars modeled as blackbodies in '+selectedBand()+'. Only the flux scale is matched automatically; physical parameters are not fitted.');
     if(state.dataset.model_passband_proxy&&selectedBand()==='Johnson:V')notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');
     else if(bandMismatch(state.dataset,state.parameters)&&!examplesOnly())notes.push('Model: '+bandLabel(selectedBand())+'; observations: '+bandLabel(observedBand(state.dataset))+'. This is a comparison across filters, not a matched-band fit.');
     if(dragView)notes.push('Displayed overlay: '+previewLabel()+'. Not a completed calculation for the displayed settings.');

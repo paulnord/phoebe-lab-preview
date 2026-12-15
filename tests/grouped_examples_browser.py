@@ -118,6 +118,9 @@ def main():
                 expect(page.locator("#time-panel")).to_be_visible()
                 expect(page.locator("#fit-button")).to_be_disabled()
                 if band is None:
+                    expect(page.locator("#passband-comparison")).to_contain_text("K2 · Observations only")
+                    expect(page.locator("#model-passband")).to_be_disabled()
+                    expect(page.locator("#multiband-controls")).to_be_hidden()
                     expect(export).to_be_disabled()
                     expect(page.locator("#plot-placeholder")).to_be_hidden()
                     assert page.locator("#light-curve").evaluate("c => c.chart.data.phase.length") == count
@@ -128,6 +131,8 @@ def main():
                 expect(page.locator("#saved-starter-key")).to_be_hidden()
                 expect(page.locator("#hot-atmosphere")).to_be_disabled()
                 expect(page.locator("#geometry-contact")).to_be_disabled()
+                expect(page.locator("#passband-help")).to_contain_text("preview unavailable")
+                expect(page.locator("#multiband-controls")).to_be_hidden()
                 first = kernel.inputs[-1]
                 assert first["dataset"]["native_passband"] == band
                 assert first["parameters"]["hot_atmosphere"] == "blackbody"

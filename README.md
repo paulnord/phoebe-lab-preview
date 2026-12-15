@@ -2,7 +2,9 @@
 
 **[Open PHOEBE Lab v0.2.0 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
 
-Run all cells, then open **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in ten filters](docs/INSTANT_PREVIEW.md#ten-passband-previews-in-dev-020). The V693 Cas example opens in TESS.
+Run all cells, then open **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
+
+[Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
 
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
@@ -149,8 +151,7 @@ starting values and model limitations.
 
 **Kepler · KIC 4544587** contains 432 measured long-cadence points with catalog
 phases, detrended fluxes and their reported uncertainties. The initial geometry
-uses published parameters rounded to slider steps. The main lab uses Johnson V
-and a fixed primary temperature and mass, so the overlay is illustrative.
+uses published parameters rounded to slider steps. The Dev 0.2 notebook uses the Kepler response and a 29.4-minute boxcar. Its initial mass and temperature are illustrative.
 The static JSON includes provenance and loads without contacting the catalog.
 [Catalog target](https://keplerebs.villanova.edu/overview/?k=4544587) ·
 [Hambleton et al., Table 6](https://doi.org/10.1093/mnras/stt886)
@@ -387,7 +388,7 @@ The workbench example **Kepler · KIC 4544587 (tuned, tides + irradiation, with 
 shares the unfolded Kepler observations and measured RVs with the original
 example. It starts from the recorded workbench solution, not a published fit:
 1.89 solar masses, 6300 K, 87.9° inclination, and eccentricity 0.268. The
-PHOEBE light-curve overlay still uses Johnson V, not the Kepler passband.
+Dev 0.2 notebook averages the Kepler model over the long cadence.
 With both Roche distortion and Horvat irradiation enabled, the local preview
 interpolates 21 native PHOEBE models. It is bounded in each parameter and
 limits combinations of slider changes; beyond it, the exact engine still
