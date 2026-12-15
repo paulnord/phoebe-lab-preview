@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "training_reference_replays": [
+    {
+      "bands": 10,
+      "family": "contact",
+      "host": "cabbage",
+      "id": "mb10k-train_broad-contact-00000",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    },
+    {
+      "bands": 10,
+      "family": "blackbody",
+      "host": "boole",
+      "id": "mb10k-r01-train_broad-hot-00008",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    },
+    {
+      "bands": 10,
+      "family": "tmap_sdO",
+      "host": "ada",
+      "id": "mb10k-r01-train_broad-hot-00002",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    },
+    {
+      "bands": 10,
+      "family": "detached",
+      "host": "somerville",
+      "id": "mb10k-train_broad-detached-00002",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    },
+    {
+      "bands": 10,
+      "family": "semi_primary",
+      "host": "cabbage",
+      "id": "mb10k-train_broad-semi-primary-00000",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    },
+    {
+      "bands": 10,
+      "family": "semi_secondary",
+      "host": "boole",
+      "id": "mb10k-train_broad-semi-secondary-00000",
+      "max_abs": 0.0,
+      "phases": 512,
+      "rms": 0.0
+    }
+  ]
+}

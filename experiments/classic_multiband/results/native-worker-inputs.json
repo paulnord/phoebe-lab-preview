@@ -1,0 +1,21 @@
+{
+  "hosts": [
+    "cabbage",
+    "boole",
+    "ada",
+    "somerville"
+  ],
+  "sha256": {
+    "inputs/table-manifest.json": "4adddec9391f2a1c589a3dc0a64f6bc9e232697f2143955c3637c883182a083a",
+    "inputs/templates.json": "45e63e55488a63a802e84e186e628f835a4e17c9557d9483a9976c4e66809c8d",
+    "software/common.py": "72eb7195a7c56a19a2f6d473c7ad77fe62b2d5231f0206434db575c5472e0332",
+    "software/native_inputs.py": "8621003d31b8d094232f3b662ba476005c4db80541f6ac5d110e12919d524e86",
+    "software/panel.py": "2d41205d6a22d24ae0708ececc9ff5011c55598854131d7d0bb6f38ecb505b45",
+    "software/pinned/hot.py": "16d950f296d18977baef132ef0742ae686e20a3a650124f13e49c81f2a708324",
+    "software/pinned/native_planck.py": "0012f9b7a186c74533e0b83af039a71a566b8b2de864692601a79ee276def26d",
+    "software/pinned/ordinary.py": "a6f9e30292245dcdebdebccd586a7e0582654094cf3c8dfce963094e742200b2",
+    "software/tables.py": "577aadd012e80a9ce5b03ad7747a1464984f0e487fee5463e68af58a5cbab92f",
+    "software/worker.py": "69644827fb0c0bdcb42f697fad3f96fa68b223aae3c8446c0b2f6e3e37a6c823"
+  },
+  "source_commit": "c55e3b5ace11ee742a67e9beff1b92c3b239541e"
+}

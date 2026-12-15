@@ -1,0 +1,110 @@
+{
+  "archive_revision": "025ceb9ba5ae3dd75df7f15bdc7f09eaa7f976f7",
+  "base_design_sha256": "37b3bd82434db21d00d9d2f73b6f0959ae92143575acb8d8e2c5e4216040e400",
+  "candidate_sha256": "0a6b54442706227bc0c08e26b25ed5771a25b773cb2454bcf925a4a4998874d8",
+  "excluded_neighborhoods": 3674,
+  "excluded_source_systems": 10000,
+  "min_scaled_distance_to_earlier": 1.0002192173710824,
+  "quota_per_stratum": 40,
+  "same_test_minimum_distance": 0.15,
+  "seed": 2026121501,
+  "selection": "first 40 complete native panels per stratum in frozen order",
+  "strata": {
+    "broad-contact/ordinary": {
+      "candidates": 160,
+      "draws": 453,
+      "goal": 40,
+      "rejections": {
+        "occupied train, validation or historical neighborhood": 293
+      },
+      "seed": 1974801019
+    },
+    "broad-detached/ordinary": {
+      "candidates": 160,
+      "draws": 506,
+      "goal": 40,
+      "rejections": {
+        "occupied train, validation or historical neighborhood": 346
+      },
+      "seed": 4290173186
+    },
+    "broad-hot/blackbody": {
+      "candidates": 320,
+      "draws": 4933,
+      "goal": 40,
+      "rejections": {
+        "atmosphere limits": 1236,
+        "occupied train, validation or historical neighborhood": 3376,
+        "within source exclusion distance": 1
+      },
+      "seed": 408236084
+    },
+    "broad-hot/tmap_sdO": {
+      "candidates": 320,
+      "draws": 4791,
+      "goal": 40,
+      "rejections": {
+        "atmosphere limits": 1211,
+        "occupied train, validation or historical neighborhood": 3258,
+        "within source exclusion distance": 2
+      },
+      "seed": 1854687608
+    },
+    "broad-semi-primary/ordinary": {
+      "candidates": 160,
+      "draws": 519,
+      "goal": 40,
+      "rejections": {
+        "occupied train, validation or historical neighborhood": 359
+      },
+      "seed": 1463094809
+    },
+    "broad-semi-secondary/ordinary": {
+      "candidates": 160,
+      "draws": 557,
+      "goal": 40,
+      "rejections": {
+        "occupied train, validation or historical neighborhood": 397
+      },
+      "seed": 2929619722
+    },
+    "eccentric-grazing/ordinary": {
+      "candidates": 160,
+      "draws": 1156,
+      "goal": 40,
+      "rejections": {
+        "invalid geometry": 5,
+        "occupied train, validation or historical neighborhood": 654,
+        "outside design envelope": 336,
+        "within source exclusion distance": 1
+      },
+      "seed": 2730098704
+    },
+    "m31-overlap/blackbody": {
+      "candidates": 160,
+      "draws": 69476,
+      "goal": 40,
+      "rejections": {
+        "atmosphere limits": 372,
+        "invalid geometry": 623,
+        "occupied train, validation or historical neighborhood": 37372,
+        "outside design envelope": 30741,
+        "within source exclusion distance": 208
+      },
+      "seed": 2557846869
+    },
+    "m31-overlap/tmap_sdO": {
+      "candidates": 160,
+      "draws": 68966,
+      "goal": 40,
+      "rejections": {
+        "atmosphere limits": 343,
+        "invalid geometry": 612,
+        "occupied train, validation or historical neighborhood": 37046,
+        "outside design envelope": 30589,
+        "within source exclusion distance": 216
+      },
+      "seed": 3358564157
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "all_float32_flux_samples_equal": true,
+  "bands": [
+    "Johnson:V",
+    "Johnson:U",
+    "Johnson:B",
+    "SDSS:g",
+    "SDSS:r",
+    "Cousins:I",
+    "GaiaDR3:BP",
+    "GaiaDR3:RP",
+    "TESS:T",
+    "Johnson:J"
+  ],
+  "derived_phase_start": 0,
+  "derived_roll_in_training": 0,
+  "derived_shard_sha256": "8313ab33111d588b7105e7b944ca834a1cde893b2b789dafb88a9c36a9617815",
+  "max_paired_difference_discrepancy": 1.1868965099637308e-07,
+  "phase_shift_for_crosscheck_only": 256,
+  "raw_phase_start": -0.5,
+  "raw_roll_in_training": 0,
+  "raw_shard_sha256": "c46948c3da88c4eb3b997202a5b10c0d6c9c2dd9ecb74f413f0ba26320750f4c",
+  "training_reads_derived": false,
+  "training_systems": 40
+}
