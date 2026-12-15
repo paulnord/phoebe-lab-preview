@@ -36,7 +36,10 @@ The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calc
 observations. Examples start with their supported matched band or their existing
 labeled proxy. Choose the observed filter separately when loading a text curve.
 If the chosen band cannot be calculated for the current atmosphere, no curve is
-substituted. Johnson V is available in the existing modes; OGLE I and Gaia DR3 G
+substituted. The native development notebook offers [ten model filters](INSTANT_PREVIEW.md#ten-passband-previews-in-dev-020)
+for the standard, blackbody and TMAP families. The V693 Cas example opens
+in TESS. Imported curves in these filters start in their declared band.
+The OGLE I and Gaia DR3 G options
 require a native detached two-blackbody preset (the two matched examples, or imported OGLE I/Gaia G data with hot blackbody selected). Switching filters keeps both stellar atmospheres and bolometric gravity brightening fixed; the trial limb-darkening coefficient can depend on filter. The header and printout label cross-filter
 comparisons. The band-specific blackbody settings use trial manual limb
 darkening; they are not measurements for newly imported binaries. The K2

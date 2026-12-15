@@ -8,9 +8,52 @@ The preview cannot supply authoritative residuals, fit statistics, or
 scientific exports. In Colab those come from the current completed native
 PHOEBE calculation.
 
-This document describes the v0.2.0 development implementation at source
-commit `3e7489de426f5b5915bee980dde68a65dc308f0f`. Later model integrations may
-change the selector or the frozen artifacts.
+## Ten-passband previews in Dev 0.2.0
+
+In the [development notebook](../notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb),
+use **Surface physics → Model passband** to select Johnson V, U, B or J,
+SDSS g or r, Cousins I, Gaia DR3 BP or RP, or TESS. The observation filter
+stays fixed. **Instant preview** selects the estimate shown during a drag.
+
+- **Classic V** remains the opening preview. In other bands **Classic + Δ**
+  adds a learned band difference to a Classic V prediction. When Classic
+  cannot supply a curve, the workbench offers **Direct** as a manual choice.
+- **Direct** predicts the chosen band independently, including Johnson V.
+  Changing preview methods keeps an existing exact result and updates the
+  displayed RMS difference without refitting.
+- Both new methods are experimental and shown in red. On validation, 45 of
+  81 band and geometry combinations had too few paired examples and 36 did
+  not establish a gain over both controls. On the independent test, Classic V
+  returned 119 of 360 systems. The correction beat both controls in seven
+  of nine bands on those systems. [Validation and blind test](https://github.com/paulnord/phoebe-lab-preview/blob/395148bebcc23737ec2c8a2f627355488adea456/experiments/classic_multiband/results/SUMMARY.md)
+
+The six model families cover detached, contact, both semi-detached donors,
+hot blackbody and hot TMAP systems. The browser computes constrained radii
+from the Roche geometry. Each band uses its own orbital median on the
+original 512 phases from −0.5 through 0.498046875. The plot repeats the first
+point to close the orbit. These curves describe relative shape only. They
+cannot establish absolute colors. The browser applies the observation scale
+only after prediction.
+
+The pinned workbench includes the [original NumPy files](../site/experiment/classic-multiband/manifest.json)
+and verifies each file before use. On release, native PHOEBE loads any missing
+filter table from the PHOEBE service and calculates the selected band.
+The exact result records the table fingerprint. A failed calculation leaves
+scientific exports disabled. OGLE I and Gaia G retain their separate native
+two-blackbody presets. Kepler and K2 have no trained filter here.
+
+To rebuild the bundle, fetch the review and Classic revisions listed in
+the manifest and run `python tools/package_classic_multiband.py`. The
+[Roche kernel source](https://github.com/paulnord/phoebe-lab-preview/tree/0db1572c453043a95089eaebcd927245bdca7a34/tools/browser_preview)
+and [training and staging instructions](https://github.com/paulnord/phoebe-lab-preview/tree/395148bebcc23737ec2c8a2f627355488adea456/experiments/classic_multiband)
+are pinned. Run `python tests/multiband_browser.py` with Playwright,
+`python tests/multiband_native.py` with native PHOEBE 2.5.4 and the two
+startup tables, and `python tests/multiband_parity.py REVIEW_DIR MB_WORK/full/test`
+with a separately staged copy of the review experiment. The last check
+compares all 512 samples and every refusal across the 360 fresh systems.
+
+The remaining sections describe the Classic V models originally documented
+at commit `3e7489de426f5b5915bee980dde68a65dc308f0f`.
 
 ## Fourier-based contact and semi-detached models
 

@@ -33,5 +33,8 @@ export function switchModelGeometry(current,mode,snapshots,defaults) {
       temperature_ratio:current.temperature_ratio,
       primary_mass:current.primary_mass??defaults.primary_mass,primary_teff:current.primary_teff??defaults.primary_teff};
   }
-  return {...next,period:current.period,epoch:current.epoch};
+  const result={...next,period:current.period,epoch:current.epoch};
+  if(current.model_passband)result.model_passband=current.model_passband;
+  else delete result.model_passband;
+  return result;
 }

@@ -6,7 +6,7 @@ const observed={
   'observed-sz-her':['Ground-based Johnson V','SZ Her','Semi-detached · secondary fills its lobe'],
   'observed-v1128-tau':['Ground-based Johnson V','V1128 Tau','Contact'],
   'examples/observed-v2612-oph.json':['Ground-based Johnson V','V2612 Oph','Contact · RVs'],
-  'examples/observed-v693-cas-tess.json':['TESS','V693 Cas','Contact · TESS photometry · Johnson V model proxy'],
+  'examples/observed-v693-cas-tess.json':['TESS','V693 Cas','Contact · TESS photometry'],
 };
 const hotNames={
   m31:'M 3-1',th315:'Th 3-15',phr1040:'PHR J1040−5417',g2837:'PN G283.7−05.1',abell46:'Abell 46 / V477 Lyr',

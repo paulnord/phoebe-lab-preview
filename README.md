@@ -1,5 +1,9 @@
 # PHOEBE Lab
 
+**[Open PHOEBE Lab v0.2.0 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
+
+Run all cells, then open **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in ten filters](docs/INSTANT_PREVIEW.md#ten-passband-previews-in-dev-020). The V693 Cas example opens in TESS.
+
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
 An original, browser-based eclipsing-binary light-curve explorer. The browser

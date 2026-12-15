@@ -36,6 +36,11 @@ try:
         page.add_init_script("window.Worker=class {constructor(){throw Error('Browser worker forbidden')}}")
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
+        # The shipped Classic selector prefers the ordinary model here when
+        # loaded. Check the original specialist separately with --fallback.
+        fallback='--fallback' in sys.argv
+        if fallback:
+            page.route('**/experiment/ordinary/candidate-*.json.gz',lambda route:route.abort())
         page.goto(f'http://127.0.0.1:{server.server_address[1]}/')
         ready=lambda:expect(page.locator('#export-button')).to_be_enabled(timeout=20000)
         ready()
@@ -55,7 +60,9 @@ try:
         slider=page.locator('#range-inclination')
         slider.dispatch_event('pointerdown')
         slider.evaluate("el=>{el.value=87.8;el.dispatchEvent(new Event('input'));}")
-        expect(page.locator('.chart-legend')).to_contain_text('Red · approximate semi-detached · primary-donor neighborhood')
+        expected=('Red · approximate semi-detached · primary-donor neighborhood' if fallback
+                  else 'Red · unvalidated ordinary-binary preview')
+        expect(page.locator('.chart-legend')).to_contain_text(expected)
         red=page.evaluate('window.red')
         assert red['dash']==[] and red['filter'].startswith('blur('), red
         expect(page.locator('#export-button')).to_be_disabled()

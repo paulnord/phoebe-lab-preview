@@ -56,6 +56,7 @@ class ProbeKernel:
         comparison={"phase":data_phase,"flux":observed,"model_at_data":observed,
                     "residual":[0.0]*len(observed),"rms":0.0,"reduced_chi2":0.0}
         answer={"parameters":parameters,"phases":phases,"model":model,"comparison":comparison,
+                "passband":parameters.get("model_passband", dataset.get("live_blackbody_passband","Johnson:V")),
                 "quality":payload.get("quality","preview"),"seconds":.01,
                 "runtime":"Colab native Python","native_python":True}
         if fit:answer["fit"]={"parameters":list(payload["fit"]),"objective_phases":payload["fit_phases"],

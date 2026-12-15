@@ -27,6 +27,16 @@ Implementation aids: [source and tests](https://github.com/paulnord/phoebe-lab-p
 | M06 | Progressive exact sampling: on uncached spherical/unheated detached curves, first 65 phases then nested grids to 513; eligible surface models start at five measured model phases and build to the selected target (usually 129; optional 513). Preserve ordering, coverage and truthful completion, not the exact batch sizes. Native exact initial phases are real evaluations, not a fabricated timer. Honor 400 triangles per star for detached Preview, 800 for constrained Preview, 1,500 for Refined when reproducing baseline. Switching quality or target must not mix incompatible results; matched stored or cached exact curves may be reused with compatible physics/passband/version and settings. |
 | M07 | Residual plot follows the displayed work, distinguishing current exact, partial, preview and previous model. Final numeric statistics require the current completed exact grid. Optional faint preview/residual overlay, dashed previous fit/model, hover details and signed-log percent difference aid visual comparison. A preview/residual overlay is not a second scientific fit. |
 
+### Dev 0.2.0 additions to M04–M07
+
+Native Colab opens in Classic Johnson V. It supports the ten [multiband filters](INSTANT_PREVIEW.md#ten-passband-previews-in-dev-020)
+and keeps the observation filter independent. A model filter change invalidates
+the old curve. A preview method change preserves the current exact result.
+Label both new methods experimental and allow the correction to decline.
+Check switching, native handoff, the TESS example and numerical agreement
+using `tests/multiband_browser.py`, `tests/multiband_native.py` and
+`tests/multiband_parity.py`.
+
 ## Observation, fit and output contracts
 
 | ID | Product contract |

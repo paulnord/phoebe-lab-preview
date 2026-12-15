@@ -40,6 +40,13 @@ ROCHE_TOL = 1e-9
 # Only these observed examples get the native matched-band path. Their
 # downloaded tables contain blackbody intensities, not CK2004 or TMAP.
 MATCHED_BANDS = {"th315": "OGLE-IV:I", "phr1040": "GaiaDR3:G"}
+CLASSIC_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
+                 "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J")
+MODEL_BANDS = (*CLASSIC_BANDS, *MATCHED_BANDS.values())
+# The nine extra passbands use the same table components as the multiband corpus.
+MULTIBAND_CONTENT = ("blackbody:Inorm", "ck2004:Imu", "ck2004:Inorm", "ck2004:ld", "ck2004:ldint",
+                     "tmap_sdO:Imu", "tmap_sdO:Inorm", "tmap_sdO:ld", "tmap_sdO:ldint")
+_ordinary_band = "Johnson:V"
 _hot_bundles = {}
 _bundle = None
 _contact_bundle = None
@@ -159,7 +166,8 @@ def _invalid_curve_diagnostic(phases, flux, *, bundle=None, parameters_used=None
         f"invalid phases={curve['invalid_phases']}; finite range={finite_range}; "
         f"Python {runtime['python']}; PHOEBE {runtime['phoebe']}; NumPy {runtime['numpy']}; "
         f"SciPy {runtime['scipy']}; Astropy {runtime['astropy']}; Matplotlib {runtime['matplotlib']}; "
-        f"Johnson:V {runtime['passband_sha256']} ({runtime['passband_bytes']} bytes); "
+        f"model passband={(parameters_used or {}).get('model_passband', 'Johnson:V')}; "
+        f"startup Johnson:V {runtime['passband_sha256']} ({runtime['passband_bytes']} bytes); "
         f"platform={runtime['platform']}; machine={runtime['machine']}; libc={runtime['libc']}; "
         f"libphoebe={runtime['libphoebe_sha256']}; ceclipse={runtime['ceclipse_sha256']}; "
         f"quality={quality}; payload={json.dumps(payload, sort_keys=True)}; "
@@ -194,7 +202,7 @@ def parameters(values):
     result = dict(DEFAULTS)
     if "model_passband" in values:
         band = values["model_passband"]
-        if band not in ("Johnson:V", *MATCHED_BANDS.values()):
+        if band not in MODEL_BANDS:
             raise ValueError("Choose an available PHOEBE Lab model passband.")
         result["model_passband"] = band
     atm = values.get("hot_atmosphere", "standard")
@@ -284,10 +292,21 @@ def _reset_curve_bundle(p):
 
 
 def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=True):
-    global _bundle, _contact_bundle, _semi_bundles, _last_invalid_diagnostic
+    global _bundle, _contact_bundle, _semi_bundles, _last_invalid_diagnostic, _ordinary_band
     _last_invalid_diagnostic = None
     if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO"):
         return _hot_primary_flux(p, quality, phases=phases, ntriangles=ntriangles)
+    band = p.get("model_passband", "Johnson:V")
+    if band != "Johnson:V":
+        if band not in CLASSIC_BANDS:
+            raise ValueError("Ordinary binaries require a supported multiband filter.")
+        _ensure_matched_band(band)
+    if band != _ordinary_band:
+        # Each bundle owns its passband and atmosphere tables. Rebuild on a
+        # filter change and keep the number of warm PHOEBE bundles bounded.
+        _bundle = _contact_bundle = None
+        _semi_bundles.clear()
+        _ordinary_band = band
     if p["contact"] and _contact_bundle is None:
         _stage("Building the native contact-envelope system…")
         _contact_bundle = phoebe.default_contact_binary()
@@ -296,7 +315,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         _contact_bundle.flip_constraint("pot@contact_envelope", solve_for="requiv@primary")
         _contact_bundle.flip_constraint("fillout_factor@contact_envelope", solve_for="pot@contact_envelope")
         _contact_bundle.add_dataset("lc", compute_phases=np.linspace(-0.5, 0.5, 81),
-                                    dataset="observed_lc", passband="Johnson:V")
+                                    dataset="observed_lc", passband=band)
     if p["semidetached"] and p["donor"] not in _semi_bundles:
         donor = p["donor"]
         _stage(f"Building the native semi-detached system ({donor} donor)…")
@@ -304,7 +323,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         semi.flip_constraint("mass@primary", solve_for="sma@binary")
         semi.set_value("mass", component="primary", value=1.2)
         semi.add_dataset("lc", compute_phases=np.linspace(-0.5, 0.5, 81),
-                         dataset="observed_lc", passband="Johnson:V")
+                         dataset="observed_lc", passband=band)
         _semi_bundles[donor] = semi
     if not p["contact"] and not p["semidetached"] and _bundle is None:
         _stage("Building the binary-star system…")
@@ -312,7 +331,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         _bundle.flip_constraint("mass@primary", solve_for="sma@binary")
         _bundle.set_value("mass", component="primary", value=1.2)
         _bundle.add_dataset("lc", compute_phases=np.linspace(-0.5, 0.5, 81),
-                            dataset="observed_lc", passband="Johnson:V")
+                            dataset="observed_lc", passband=band)
     _stage("Applying the model parameters…")
     b = _contact_bundle if p["contact"] else _semi_bundles[p["donor"]] if p["semidetached"] else _bundle
     b.set_value("mass", component="primary", value=p.get("primary_mass", 1.2))
@@ -377,29 +396,30 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     return phases, flux
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(MODEL_BANDS))
 def _ensure_matched_band(band):
-    if band not in MATCHED_BANDS.values() or sys.platform == "emscripten":
+    if band not in MODEL_BANDS or band == "Johnson:V" or sys.platform == "emscripten":
         raise ValueError("This matched passband is available only in native Colab.")
     import ast
     import tempfile
     import urllib.request
     from astropy.io import fits
     installed = phoebe.list_installed_passbands(full_dict=True)
-    if "blackbody:Inorm" not in installed.get(band, {}).get("content", ()):
-        _stage(f"Loading the {band} blackbody passband from PHOEBE…")
-        url = f"https://tables.phoebe-project.org/pbs/{band}/blackbody:Inorm?phoebe_version=2.5.4&gzipped=False"
+    required = MULTIBAND_CONTENT if band in CLASSIC_BANDS else ("blackbody:Inorm",)
+    if not set(required).issubset(installed.get(band, {}).get("content", ())):
+        _stage(f"Loading the {band} passband from PHOEBE…")
+        url = f"https://tables.phoebe-project.org/pbs/{band}/{','.join(required)}?phoebe_version=2.5.4&gzipped=false"
         try:
-            with urllib.request.urlopen(url, timeout=30) as response:
-                data = response.read(2 * 1024 * 1024 + 1)
-            if len(data) > 2 * 1024 * 1024:
+            with urllib.request.urlopen(url, timeout=90) as response:
+                data = response.read(16 * 1024 * 1024 + 1)
+            if len(data) > 16 * 1024 * 1024:
                 raise ValueError("Unexpected passband file size.")
             with tempfile.TemporaryDirectory(prefix="phoebe-lab-passband-") as tmp:
                 file = Path(tmp) / (band.lower().replace(":", "_") + ".fits")
                 file.write_bytes(data)
                 h = fits.getheader(file)
-                if f'{h["PBSET"]}:{h["PBNAME"]}' != band or "blackbody:Inorm" not in ast.literal_eval(h["CONTENT"]):
-                    raise ValueError("The response is not the matching blackbody table.")
+                if f'{h["PBSET"]}:{h["PBNAME"]}' != band or not set(required).issubset(ast.literal_eval(h["CONTENT"])):
+                    raise ValueError("The response is missing the requested passband or atmosphere tables.")
                 phoebe.install_passband(str(file))
             # PHOEBE 2.5.4 can initially register the install source pathname.
             # Refresh from its persistent passband directories once staging is gone.
@@ -407,6 +427,8 @@ def _ensure_matched_band(band):
         except Exception as error:
             raise ValueError(f"Could not load {band} from PHOEBE. Retry the calculation; no V-band curve was substituted.") from error
     info = installed[band]
+    if not set(required).issubset(info["content"]):
+        raise ValueError(f"The installed {band} table lacks the requested atmosphere data.")
     return hashlib.sha256(Path(info["fname"]).read_bytes()).hexdigest()
 
 
@@ -615,17 +637,19 @@ def _check_native_passband(dataset, p):
                                   inferred != dataset.get("native_passband")):
         raise ValueError("This light curve does not have that matched native passband.")
     observed = dataset.get("observed_passband")
-    if observed and observed not in ("Johnson:V", *MATCHED_BANDS.values()) and "model_passband" not in p:
+    if observed and observed not in MODEL_BANDS and "model_passband" not in p:
         raise ValueError("Choose a model passband explicitly for these observations.")
     selected = p.get("model_passband", inferred or observed or "Johnson:V")
     paired = inferred is not None or observed in MATCHED_BANDS.values()
     if paired and p.get("hot_atmosphere") == "blackbody":
         p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
     if selected != "Johnson:V":
-        if selected not in MATCHED_BANDS.values():
-            raise ValueError("Choose an available PHOEBE Lab model passband.")
-        if sys.platform == "emscripten" or "_paired_blackbody_gravity" not in p or p.get("contact") or p.get("semidetached"):
+        if selected not in MODEL_BANDS or sys.platform == "emscripten":
+            raise ValueError("Choose an available native PHOEBE Lab model passband.")
+        if selected in MATCHED_BANDS.values() and (
+                "_paired_blackbody_gravity" not in p or p.get("contact") or p.get("semidetached")):
             raise ValueError("This passband requires a native detached blackbody forward model.")
+        p["model_passband"] = selected
         p["_matched_passband"] = selected
     elif ("model_passband" not in p and
           p.get("hot_atmosphere") in ("blackbody", "tmap_sdO") and
@@ -715,7 +739,9 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
         yield {"type": "result", "result": result}
         return
     stride = 512 // (plot_count - 1)
-    if surface and not p["contact"] and not p["semidetached"] and quality == "preview" and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300:
+    if (surface and not p["contact"] and not p["semidetached"] and quality == "preview"
+            and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300
+            and p.get("model_passband", "Johnson:V") == "Johnson:V"):
         for saved in _surface_references():
             if all(p.get(key) == value for key, value in saved["parameters"].items()):
                 flux = np.asarray(saved["flux"])[::stride]
@@ -946,12 +972,16 @@ def progressive_fit(payload):
     dataset = payload.get("dataset", {})
     p = parameters(payload.get("parameters", {}))
     _check_native_passband(dataset, p)
-    if dataset.get("observed_passband") and dataset["observed_passband"] != p.get("model_passband", "Johnson:V"):
+    observed = dataset.get("observed_passband")
+    if not observed and dataset.get("synthetic"):
+        observed = dataset.get("native_passband") or "Johnson:V"
+    if observed and observed != p.get("model_passband", "Johnson:V"):
         raise ValueError("Automatic fitting requires the observed passband.")
     if p.get("hot_atmosphere", "standard") != "standard":
         raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     started = time.perf_counter()
-    best, info, seed = _fit_parameters(payload)
+    # Preserve a passband inferred from an import in every trial and in its seed grid.
+    best, info, seed = _fit_parameters(dict(payload, parameters=p))
     yield {"type": "fit_parameters", "parameters": best}
     curve = progressive_curve(dict(payload, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
     response = None
