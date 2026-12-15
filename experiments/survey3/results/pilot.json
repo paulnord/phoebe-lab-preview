@@ -1,0 +1,12 @@
+{
+  "band_geometry_files": 18,
+  "change_in_baseline_max_error": 2.723515857283587e-16,
+  "classic_declined": 73,
+  "classic_returned": 35,
+  "final_test_flux_read": false,
+  "passed": true,
+  "phases_per_curve": 512,
+  "scored_method_system_rows": 972,
+  "training_systems": 216,
+  "validation_systems": 108
+}

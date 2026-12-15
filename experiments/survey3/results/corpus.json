@@ -1,0 +1,21 @@
+{
+  "batch": "batches/survey3-20261215",
+  "commit": "f0dc9b85c843e301eb0e2e58f355b855498c5893",
+  "original_tree": "205e52369d4fa0affa137a751925a659145950b4",
+  "parent": "c55e3b5ace11ee742a67e9beff1b92c3b239541e",
+  "sha256sums": "eef6dc03a62cddab995d15f1ab4559267f58df9bf60329e16cee9a5db7960df7",
+  "software": {
+    "blind.py": "0f1b8b59f06a9a355b9e866ffd4bef5d307b8ff3928c914e1a69654cff466af3",
+    "common.py": "72eb7195a7c56a19a2f6d473c7ad77fe62b2d5231f0206434db575c5472e0332",
+    "joint.py": "cce6eb40620eb202231b80373481ed2d593644688deb22cce0e7157f36cf6fd9",
+    "native_inputs.py": "8621003d31b8d094232f3b662ba476005c4db80541f6ac5d110e12919d524e86",
+    "panel.py": "2d41205d6a22d24ae0708ececc9ff5011c55598854131d7d0bb6f38ecb505b45",
+    "pinned/hot.py": "16d950f296d18977baef132ef0742ae686e20a3a650124f13e49c81f2a708324",
+    "pinned/native_planck.py": "0012f9b7a186c74533e0b83af039a71a566b8b2de864692601a79ee276def26d",
+    "pinned/ordinary.py": "a6f9e30292245dcdebdebccd586a7e0582654094cf3c8dfce963094e742200b2",
+    "setup_tables.py": "31a33bb6a9ce6d5b81a5bb2447dc8831fa5846b5fc32fae85a48e32f062f1bf6",
+    "tables.py": "8f6da2f2d9e621e10ceeb2ae84a683de29fae0ca76c48411597c4f8dcc8ecded",
+    "worker.py": "69644827fb0c0bdcb42f697fad3f96fa68b223aae3c8446c0b2f6e3e37a6c823"
+  },
+  "tree": "a2313e4c89815f03221bc1ee2d758b322fe3db36"
+}

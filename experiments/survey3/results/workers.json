@@ -1,0 +1,11 @@
+{
+  "band_jobs": 18,
+  "host_by_geometry": {
+    "blackbody": "boole",
+    "contact": "boole",
+    "detached": "cabbage",
+    "semi_primary": "ada",
+    "semi_secondary": "somerville",
+    "tmap_sdO": "ada"
+  }
+}
