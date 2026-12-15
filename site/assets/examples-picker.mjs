@@ -1,4 +1,33 @@
 /* Keep loader keys independent of labels, categories, and repeated target IDs. */
+import {MODEL_BANDS,bandLabel} from './passband.mjs';
+
+const compare='Compare filters';
+export const filterExamples=new Map();
+
+// One compact file shares the binary and the phase samples across all filters.
+export async function preloadFilterExamples(select) {
+  const response=await fetch(new URL('../examples/filter-comparison.json',import.meta.url));
+  if(!response.ok)throw Error('Filter comparison returned '+response.status);
+  const {curves,phase,truth,phoebe,ntriangles}=await response.json();
+  const group=document.createElement('optgroup');
+  group.label=compare;
+  const ordered=[...MODEL_BANDS].sort((a,b)=>curves[a].wavelength_nm-curves[b].wavelength_nm);
+  for(const band of ordered){
+    const {wavelength_nm,flux,table_sha256}=curves[band];
+    const key='filter-'+band.toLowerCase().replace(':','-'), label=bandLabel(band);
+    filterExamples.set(key,{
+      name:'Simulated binary · '+label, synthetic:true, x_kind:'phase', y_kind:'flux',
+      x:phase, y:flux, observed_passband:band, native_passband:band, truth,
+      description:wavelength_nm+' nm · same detached binary in every filter · no added noise',
+      comments:'The cooler star contributes more of the light at longer wavelengths. Compare the secondary eclipse near phase 0.5 in Johnson U and Johnson J.',
+      provenance:{phoebe,ntriangles,truth,wavelength_nm,table_sha256:{[band]:table_sha256},
+        notes:'Instantaneous PHOEBE samples, normalized by the median flux in this filter. All filters use the same orbital phases and stellar parameters. The live model uses the selected mesh resolution.'},
+    });
+    group.append(new Option(label,key));
+  }
+  select.append(group);
+}
+
 const observed={
   'examples/kepler-4544587.json':['Kepler · KIC 4544587','Folded','Kepler · 29.4 min cadence · RVs'],
   'examples/kepler-4544587-time.json':['Kepler · KIC 4544587','Unfolded','Kepler · 29.4 min cadence · RVs'],
@@ -13,7 +42,8 @@ const hotNames={
   abell63:'Abell 63 / UU Sge',ou5:'Ou 5',hen211:'Hen 2-11',hen2155:'Hen 2-155',
 };
 const hotOrder=Object.keys(hotNames);
-const sections=['Geometry demos','Observed binaries','Hot compact binaries'];
+const geometry='Geometry demos', binaries='Observed binaries', hot='Hot compact binaries';
+const sections=[compare,geometry,binaries,hot];
 const geometryDemos={
   'examples/demo-semi-primary.json':['Semi-detached','Primary fills its Roche lobe'],
   'examples/demo-semi-secondary.json':['Semi-detached','Secondary fills its Roche lobe'],
@@ -23,13 +53,17 @@ const geometryDemos={
 
 export function exampleEntry(option) {
   const key=option.value,label=option.textContent;
+  const demo=filterExamples.get(key);
+  if(demo)return {section:compare,group:'',key,label,demo};
+  if(option.dataset.szHerBand)return {section:binaries,group:'SZ Herculis',key,
+    label:option.dataset.szHerBand,detail:'Published photometry · semi-detached · secondary fills its lobe'};
   if(geometryDemos[key]){
     const [group,title]=geometryDemos[key];
-    return {section:sections[0],group,key,label:title,detail:'Simulated Johnson V'};
+    return {section:geometry,group,key,label:title,detail:'Simulated Johnson V'};
   }
   if(observed[key]){
     const [group,title,detail]=observed[key];
-    return {section:sections[1],group,key,label:title,detail};
+    return {section:binaries,group,key,label:title,detail};
   }
   if(option.parentElement?.id==='hot-example-group'){
     // Keep these regression fixtures in the loader for existing links, not in the menu.
@@ -47,9 +81,9 @@ export function exampleEntry(option) {
       detail='Ground-based V observations · Johnson V model proxy';
       title='JKT V';
     }
-    return {section:sections[2],group,key,label:title,detail};
+    return {section:hot,group,key,label:title,detail};
   }
-  return {section:sections[0],group:'Detached',key,label,detail:'Simulated Johnson V'};
+  return {section:geometry,group:'Detached',key,label,detail:'Simulated Johnson V'};
 }
 
 export function bindExamplesPicker(loadExample) {
@@ -71,6 +105,34 @@ export function bindExamplesPicker(loadExample) {
     element('summary',title,part);
     return part;
   }
+  function filterRow(parent,entry,radio){
+    const row=element('span',null,parent);
+    row.className='filter-row';
+    if(!entry){
+      for(const text of ['Filter','Wavelength','One orbit','Primary','Secondary'])element('span',text,row);
+      return;
+    }
+    const {y,provenance}=entry.demo;
+    const wave=provenance.wavelength_nm+' nm';
+    const depth=flux=>((1-flux)*100).toFixed(1)+'%';
+    const primary=depth(y[y.length/2]), secondary=depth(y[0]);
+    radio.setAttribute('aria-label',entry.label+', '+wave+', primary eclipse '+primary+', secondary eclipse '+secondary);
+    element('strong',entry.label,row);
+    element('span',wave,row);
+    // Start at phase -0.25 to keep each eclipse intact, with a common flux scale.
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 128 24');
+    svg.setAttribute('aria-hidden','true');
+    const line=document.createElementNS(svg.namespaceURI,'polyline');
+    const points=y.map((_,i)=>[
+      (128*i/(y.length-1)).toFixed(2),
+      (2+26*(1-y[(i+y.length/4)%y.length])).toFixed(2)
+    ].join(','));
+    line.setAttribute('points',points.join(' '));
+    svg.append(line);row.append(svg);
+    element('span',primary,row);
+    element('span',secondary,row);
+  }
   function render(){
     groups.replaceChildren();
     const entries=Array.from(select.options)
@@ -83,21 +145,29 @@ export function bindExamplesPicker(loadExample) {
       const collection=disclosure(groups,section);collection.className='examples-section';
       const body=element('div',null,collection);
       const names=[...new Set(members.map(entry=>entry.group))];
-      if(section===sections[2])names.sort((a,b)=>{
+      if(section===compare){
+        collection.classList.add('filter-comparison');
+        element('p','One simulated binary in '+members.length+' filters. Each curve uses the same scale. The percentages show how much light is lost at each eclipse.',body);
+        filterRow(body);
+      }
+      if(section===hot)names.sort((a,b)=>{
         const order=name=>{const i=hotOrder.findIndex(key=>hotNames[key]===name);return i<0?100:i;};
         return order(a)-order(b);
       });
       for(const name of names){
         const subgroup=members.filter(entry=>entry.group===name);
-        const nest=name&&(section!==sections[2]||subgroup.length>1);
+        const nest=name&&(section!==hot||subgroup.length>1);
         const list=element('div',null,nest?disclosure(body,name):body);list.className='examples-choices';
         for(const entry of subgroup){
           const label=element('label',null,list);label.className='example-card';
           const radio=element('input',null,label);
           Object.assign(radio,{type:'radio',name:'example-pending',value:entry.key});
-          const copy=element('span',null,label);
-          element('strong',name&&!nest?name+' · '+entry.label:entry.label,copy);
-          element('small',entry.detail,copy);
+          if(entry.demo)filterRow(label,entry,radio);
+          else{
+            const copy=element('span',null,label);
+            element('strong',name&&!nest?name+' · '+entry.label:entry.label,copy);
+            element('small',entry.detail,copy);
+          }
           radio.addEventListener('change',()=>choose(entry));
           added.set(entry.key,{radio,entry});
         }

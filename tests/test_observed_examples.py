@@ -1,4 +1,6 @@
 import csv
+import hashlib
+import json
 import math
 from pathlib import Path
 
@@ -9,6 +11,31 @@ EXAMPLES=ROOT/"site"/"examples"
 def rows(name):
     with (EXAMPLES/name).open(newline="") as handle:
         return list(csv.reader(handle))
+
+
+def test_filter_comparison_covers_the_native_filters_on_one_phase_grid():
+    data = json.loads((EXAMPLES / "filter-comparison.json").read_text())
+    manifest = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())
+    assert set(data["curves"]) == set(manifest["bands"])
+    assert data["phase"] == [i / 256 - .5 for i in range(256)]
+    assert data["phoebe"] == "2.5.4" and data["ntriangles"] == 1500
+    assert data["truth"]["eccentricity"] == 0
+    for curve in data["curves"].values():
+        flux = curve["flux"]
+        assert len(flux) == len(data["phase"]) and all(0 < f < 1.01 for f in flux)
+        assert flux[128] < flux[0] < .999
+        assert len(curve["table_sha256"]) == 64
+    assert data["curves"]["Johnson:U"]["flux"][0] > data["curves"]["Johnson:J"]["flux"][0]
+
+
+def test_sz_her_additional_filters_preserve_their_own_catalog_rows():
+    for band, count, digest in [
+        ("johnson-b", 435, "28adaa14348e9cb0d6cf4a6b3f69722b51c5336e04f6033c8a2a6d8e9ecac692"),
+        ("cousins-i", 417, "c9cfc68e6a7f78c8b64b08fc429758b4e03cad9ecfa11af2d4ca8a1f7892fcef"),
+    ]:
+        name = f"observed-sz-her-{band}.csv"
+        assert hashlib.sha256((EXAMPLES / name).read_bytes()).hexdigest() == digest
+        assert len(rows(name)) == count + 1
 
 
 def test_published_observation_csvs_are_app_compatible_and_unmodified():

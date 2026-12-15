@@ -21,6 +21,11 @@ BASE = set(GEOMETRY_DEMOS) | {
 HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]
        if not row["path"].startswith("examples/hot-synthetic-")}
 CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
+FILTER_DATA = json.loads((ROOT / "site/examples/filter-comparison.json").read_text())
+FILTERS = {"filter-" + band.lower().replace(":", "-"): band for band in
+           json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())["bands"]}
+SZ_HER = {"observed-sz-her-b": ("Johnson:B", 435), "observed-sz-her": ("Johnson:V", 437),
+          "observed-sz-her-i": ("Cousins:I", 417)}
 
 
 class CatalogProbe(ProbeKernel):
@@ -63,8 +68,18 @@ def main():
             dialog = page.locator("#examples-dialog")
             expect(dialog).to_be_visible()
             keys = set(dialog.locator("input[type=radio]").evaluate_all("a=>a.map(x=>x.value)"))
-            assert keys == BASE | HOT | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
+            assert keys == BASE | HOT | set(FILTERS) | set(SZ_HER) | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
             count = len(kernel.calls)
+            dialog.get_by_text("Compare filters", exact=True).click()
+            comparison = dialog.locator(".filter-comparison")
+            expect(comparison.locator("svg")).to_have_count(len(FILTERS))
+            assert comparison.locator("input").evaluate_all("a=>a.map(x=>x.value)") == sorted(
+                FILTERS, key=lambda k: FILTER_DATA["curves"][FILTERS[k]]["wavelength_nm"])
+            comparison.get_by_text("Johnson J", exact=True).click()
+            expect(comparison.locator("label:has(input:checked)")).to_contain_text("17.6%")
+            expect(page.locator("#dataset-name")).to_have_text("Example binary")
+            assert len(kernel.calls) == count
+            dialog.get_by_text("Compare filters", exact=True).click()
             dialog.get_by_text("Observed binaries", exact=True).click()
             dialog.get_by_text("Kepler · KIC 4544587", exact=True).click()
             dialog.get_by_text("Unfolded", exact=True).click()
@@ -73,6 +88,30 @@ def main():
             page.keyboard.press("Escape")
             expect(launch).to_be_focused()
             expect(dialog).to_be_hidden()
+            picker = page.locator("#model-passband")
+            for key, band in FILTERS.items():
+                load_example(page, key)
+                expect(picker).to_have_value(band)
+                expect(export).to_be_enabled(timeout=15000)
+                expect(page.locator("#fit-button")).to_be_enabled()
+                case = kernel.inputs[-1]
+                data = case["dataset"]
+                assert data["synthetic"] and "sigma" not in data and "integration_seconds" not in data
+                assert data["observed_passband"] == data["native_passband"] == band
+                assert case["parameters"] == dict(FILTER_DATA["truth"], model_passband=band)
+                assert data["x"] == FILTER_DATA["phase"]
+                assert data["y"] == FILTER_DATA["curves"][band]["flux"]
+            for key, (band, count) in SZ_HER.items():
+                load_example(page, key)
+                expect(picker).to_have_value(band)
+                expect(export).to_be_enabled(timeout=15000)
+                expect(page.locator("#geometry-semi")).to_be_checked()
+                expect(page.locator("#donor")).to_have_value("secondary")
+                case = kernel.inputs[-1]
+                data = case["dataset"]
+                assert not data["synthetic"] and "sigma" not in data and len(data["x"]) == count
+                assert data["observed_passband"] == case["parameters"]["model_passband"] == band
+                assert data["period"] == .8180837 and data["epoch"] == 2454588.167997
             for key, (geometry, donor, q) in GEOMETRY_DEMOS.items():
                 load_example(page, key)
                 selected_name = json.loads((ROOT / "site" / key).read_text())["name"]
@@ -188,6 +227,9 @@ def main():
             page.get_by_role("button", name="Results", exact=True).click()
             expect(export).to_be_enabled(timeout=15000)
             assert kernel.inputs[-1]["dataset"]["synthetic"]
+            page.goto(f"http://127.0.0.1:{server.server_port}/?example=filter-johnson-j")
+            expect(page.locator("#dataset-name")).to_have_text("Simulated binary · Johnson J")
+            expect(picker).to_have_value("Johnson:J")
             assert not errors, errors
             launcher.stop_lab()
             plain = launcher.start_lab(ROOT / "site", kernel=False)

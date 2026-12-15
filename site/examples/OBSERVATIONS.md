@@ -1,4 +1,4 @@
-# Published Johnson V observation examples
+# Published ground-based observation examples
 
 These files are unchanged numeric columns selected from public CDS/VizieR tables and renamed with explicit CSV headers so PHOEBE Lab recognizes time and magnitude. They are observational inputs, not fitted models. No phase column is stored and no observation was synthesized, filtered, averaged, or converted to flux.
 
@@ -27,11 +27,18 @@ These files are unchanged numeric columns selected from public CDS/VizieR tables
 
 ## Semi-detached: SZ Herculis
 
-- File: `observed-sz-her-johnson-v.csv`
-- SHA-256: `7cddf77b51037157490fcf4e9d68f8c5d0ef4a141ea44fd852f97a3fd47b1a91`
+In native Colab, **Examples → Observed binaries → SZ Herculis** offers three bands from the same observing campaign. The [Lee et al. paper](https://arxiv.org/pdf/1111.3691#page=2) identifies the filters as BVRI. We use the [Sobaek SITe camera filter specification](https://www.oato.inaf.it/blazars/webt/korea-astronomy-space-science-institute-sobaek-telescope-mt-sobaek-korea/) to assign Johnson B/V and Cousins I. Cousins R is outside this workbench’s filter set.
+
+| File | Columns from [VizieR Table 2](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/AJ/143/34/table2&-out.all=1&-out.max=unlimited) | Points | SHA-256 |
+| --- | --- | ---: | --- |
+| `observed-sz-her-johnson-b.csv` | HJD-B, DBmag | 435 | `28adaa14348e9cb0d6cf4a6b3f69722b51c5336e04f6033c8a2a6d8e9ecac692` |
+| `observed-sz-her-johnson-v.csv` | HJD-V, DVmag | 437 | `7cddf77b51037157490fcf4e9d68f8c5d0ef4a141ea44fd852f97a3fd47b1a91` |
+| `observed-sz-her-cousins-i.csv` | HJD-I, DImag | 417 | `c9cfc68e6a7f78c8b64b08fc429758b4e03cad9ecfa11af2d4ca8a1f7892fcef` |
+
+Each file contains every populated pair in catalog order, with original heliocentric Julian dates and differential magnitudes. No radial-velocity file is bundled for SZ Her. The three examples share the following starting values.
+
 - Geometry: classical Algol semi-detached binary. Lee et al. find that the secondary fills its Roche lobe while the primary is about 77% lobe filling.
 - Examples picker: **Semi-detached · SZ Her** selects the secondary donor and initializes the published photometric solution: inclination 87.566°, primary volume radius/separation 0.3180, temperature ratio 4881/7262, and mass ratio 0.4715. The Lab keeps its own fixed primary mass and temperature, so these values are starting guidance rather than a reproduced Wilson–Devinney solution or an automatic fit.
-- Data: 437 differential Johnson V measurements, `HJD-V` in days and published `DVmag` (target minus comparison) in magnitudes, copied from CDS/VizieR table `J/AJ/143/34/table2`.
 - Folding values: primary-eclipse epoch **HJD 2454588.167997** and period **0.8180837 d**, from the paper's photometric solution (Table 3). The paper discusses eclipse-timing variations, so these values are intended for this 2008 light curve rather than long-baseline timing work.
 - Point uncertainties / flags: the source light-curve table publishes neither. The catalog's separate minima table contains timing errors, not photometric errors, and they were not reused.
 - Sources: [CDS/VizieR catalog](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/143/34), [machine-readable query](https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J/AJ/143/34&-out=HJD-V,DVmag&-out.max=500), [paper](https://arxiv.org/abs/1111.3691), [paper DOI](https://doi.org/10.1088/0004-6256/143/2/34).

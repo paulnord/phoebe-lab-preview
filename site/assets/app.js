@@ -1,7 +1,7 @@
 import {integrateCurve} from './cadence.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker} from './examples-picker.mjs?v=survey3';
+import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=filter-demos';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -18,7 +18,7 @@ import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
 import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=instant-preview-guide1';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
-import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=dataset-header1';
+import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=sz-her-bvi';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-selector1';
 import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
@@ -1813,14 +1813,18 @@ async function loadExample(notify=true) {
     const observed=OBSERVATION_EXAMPLES[choice];
     const tuned=choice==='kepler-tuned', previewPreset=choice==='hot-g2837-preview';
     const path=tuned?'examples/kepler-4544587-time.json':previewPreset?'examples/observed-g2837.json':observed?.path||choice;
-    const response=await fetch(new URL('../'+path,import.meta.url));
-    if(!response.ok)throw Error('The example could not be loaded.');
-    const data=observed?observationDataset(observed,parseText(await response.text())):await response.json();
+    let data;
+    if(filterExamples.has(choice))data=structuredClone(filterExamples.get(choice));
+    else{
+      const response=await fetch(new URL('../'+path,import.meta.url));
+      if(!response.ok)throw Error('The example could not be loaded.');
+      data=observed?observationDataset(observed,parseText(await response.text())):await response.json();
+    }
     if(id!==exampleRequest || choice!==$('example-choice').value || state.fitting)return;
     if(colabNativeMode){
       if(data.provenance?.observation_passband==='TESS')data.observed_passband='TESS:T';
-      if(['observed-sz-her','observed-v1128-tau','examples/observed-v2612-oph.json'].includes(choice))
-        data.observed_passband='Johnson:V';
+      if(observed)data.observed_passband=observed.passband;
+      if(choice==='examples/observed-v2612-oph.json')data.observed_passband='Johnson:V';
     }
     let parameters=observed?observed.parameters:choice==='example.json'?DEFAULTS:(data.truth||data.starting_parameters);
     if(previewPreset && g2837PreviewPreset){
@@ -2263,7 +2267,17 @@ const nativeFiles=bindNativeFiles(()=>{
   return {parameters:{...state.parameters},dataset:state.dataset,quality:state.result.quality,phases:state.result.phases};
 });
 renderControls();bindEvents();drawPlots();
+const picker=$('example-choice');
 if(colabNativeMode){
+  const filtersReady=preloadFilterExamples(picker).catch(error=>console.warn('Filter examples unavailable',error));
+  const szHerV=picker.querySelector('option[value="observed-sz-her"]');
+  for(const key of ['observed-sz-her-b','observed-sz-her','observed-sz-her-i']){
+    const preset=OBSERVATION_EXAMPLES[key];
+    const option=key===szHerV.value?szHerV:new Option(preset.name,key);
+    option.dataset.szHerBand=bandLabel(preset.passband);
+    if(key==='observed-sz-her-b')szHerV.before(option);
+    if(key==='observed-sz-her-i')szHerV.after(option);
+  }
   const staged=globalThis.PHOEBE_COLAB_NATIVE?.passbands?.['Bolometric:900-40000'];
   if(staged){
     const info=document.createElement('p');
@@ -2290,10 +2304,11 @@ if(colabNativeMode){
       group.append(option);
     }
   }catch(error){console.warn('Hot-star atlas extras unavailable',error);}
+  await filtersReady;
 }
 const exampleSlug=new URLSearchParams(location.search).get('example');
-const picker=$('example-choice');
-const linked=Array.from(picker.options).find(option=>option.value==='examples/'+exampleSlug+'.json' || (exampleSlug==='kepler-tuned' && option.value==='kepler-tuned'));
+const linked=Array.from(picker.options).find(option=>option.value==='examples/'+exampleSlug+'.json' ||
+  (option.value===exampleSlug && (exampleSlug==='kepler-tuned' || filterExamples.has(exampleSlug))));
 const linkedObserved=Array.from(picker.options).find(option=>option.value==='observed-'+exampleSlug);
 if(linked||linkedObserved)picker.value=(linked||linkedObserved).value;
 await loadExample(false);

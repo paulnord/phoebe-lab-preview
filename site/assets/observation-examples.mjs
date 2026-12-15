@@ -1,8 +1,10 @@
-export const OBSERVATION_EXAMPLES=Object.freeze({
-  'observed-sz-her':Object.freeze({
-    path:'examples/observed-sz-her-johnson-v.csv',
-    name:'SZ Herculis · Johnson V',
-    description:'Published differential Johnson V photometry · secondary donor · q=0.4715 guidance · no point uncertainties',
+function szHer(passband, count){
+  const label=passband.replace(':',' ');
+  return Object.freeze({
+    path:'examples/observed-sz-her-'+passband.replace(':','-').toLowerCase()+'.csv',
+    name:'SZ Herculis · '+label,
+    passband,
+    description:'Published differential '+label+' photometry · secondary donor · q=0.4715 guidance · no point uncertainties',
     time_system:'HJD',
     period:.8180837,
     epoch:2454588.167997,
@@ -11,10 +13,19 @@ export const OBSERVATION_EXAMPLES=Object.freeze({
       period:.8180837,epoch:2454588.167997,distortion:false,irradiation:false}),
     provenance:Object.freeze({catalog:'CDS J/AJ/143/34 table2',doi:'10.1088/0004-6256/143/2/34',
       url:'https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/143/34',
-      selection:'All 437 published Johnson V rows; original HJD and differential magnitude; no published point uncertainty.'}),
-  }),
+      selection:'All '+count+' published '+label+' rows with original HJD and differential magnitude. No published point uncertainty.',
+      instrument:'https://www.oato.inaf.it/blazars/webt/korea-astronomy-space-science-institute-sobaek-telescope-mt-sobaek-korea/',
+      notes:'Lee et al. (2012), Table 2. The Sobaek filter set guides the Johnson B, Johnson V and Cousins I assignments. Each band retains its own observation times. The model starts from the same geometry in every band.'}),
+  });
+}
+
+export const OBSERVATION_EXAMPLES=Object.freeze({
+  'observed-sz-her-b':szHer('Johnson:B',435),
+  'observed-sz-her':szHer('Johnson:V',437),
+  'observed-sz-her-i':szHer('Cousins:I',417),
   'observed-v1128-tau':Object.freeze({
     path:'examples/observed-v1128-tau-johnson-v.csv',
+    passband:'Johnson:V',
     name:'V1128 Tauri · Johnson V',
     description:'Published differential Johnson V photometry · model phase zero aligned to the alternate conjunction · q=0.534 guidance · no point uncertainties',
     time_system:'HJD',

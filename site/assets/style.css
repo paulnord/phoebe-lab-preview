@@ -449,6 +449,30 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .example-card small{margin-top:2px;color:var(--muted);font-size:11px}
 .examples-actions{position:sticky;bottom:-15px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;background:white;border-top:1px solid var(--line)}
 .examples-actions button{flex:none}
+.filter-comparison p{margin:0 4px 8px;color:#555362;line-height:1.45}
+.filter-comparison .examples-choices{gap:2px}
+#examples-dialog .filter-comparison .example-card{align-items:center;padding:3px 6px}
+.filter-comparison .example-card:hover{border-color:#a99bdc}
+.filter-comparison input{margin:0;width:14px;height:14px;flex:none}
+.filter-row{display:grid;grid-template-columns:1.1fr .8fr 1.45fr .65fr .75fr;align-items:center;flex:1;gap:4px;font-variant-numeric:tabular-nums}
+.filter-row>span{text-align:right}
+.filter-row>span:first-child{text-align:left}
+.filter-row>span:nth-child(2){color:#605d6c}
+.filter-row>span:nth-child(3){text-align:center}
+.filter-row svg{width:100%;height:24px;fill:none;stroke:var(--purple);stroke-width:1.6;stroke-linejoin:round}
+.filter-comparison div>.filter-row{margin:0 7px 4px 29px;font-size:11px;color:#605d6c}
+@media(max-width:540px){
+  .filter-row{grid-template-columns:minmax(82px,1fr) minmax(0,1fr) 48px 58px;font-size:11px}
+  .filter-row>span:nth-child(2){grid-area:2/1;text-align:left;font-size:10px}
+  .filter-row>:nth-child(n+3){grid-row:1/3}
+  .filter-comparison div>.filter-row{font-size:10px}
+  .filter-comparison div>.filter-row>span:first-child{grid-area:1/1/3/2}
+  .filter-comparison div>.filter-row>span:nth-child(2){display:none}
+}
+@media(max-width:374px){
+  .filter-row{grid-template-columns:1fr 48px 58px}
+  .filter-row>:nth-child(3){display:none}
+}
 
 /* Keep frequently used actions together; the dataset header opens its complete notes. */
 #workbench .plot-pane-header{display:block}
