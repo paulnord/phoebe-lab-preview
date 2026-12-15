@@ -6,7 +6,7 @@ Run all cells, then open **Examples → Compare filters**. See both eclipses of 
 
 To change just the model filter, use **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
 
-[Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/b45c97e32a123cee60790f6fa1a54ead88f53882/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
+[Direct heating results](docs/DIRECT_HEATING.md) · [Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/23bb22c97b469827774883500d61d13fe252fab2/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
 
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
