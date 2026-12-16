@@ -1,0 +1,159 @@
+"""Exercise delayed, failed, cached and out-of-order model transfers in the native UI."""
+import json
+import os
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+from colab_ui_bridge_browser import ROOT, launcher
+from examples_picker_helpers import load_example
+from grouped_examples_browser import CatalogProbe
+
+
+# Split real model responses into two pieces. The test controls the second half.
+INTERCEPT = """() => {
+  const request = window.fetch;
+  window.requests = {};
+  window.release = {};
+  window.intercept = {};
+  window.fetch = async (url, ...args) => {
+    const file = String(url).split('/').at(-1);
+    requests[file] = (requests[file] || 0) + 1;
+    const mode = intercept[file];
+    delete intercept[file];
+    if (!mode) return request(url, ...args);
+    if (mode === 'fail') return new Response('', {status:503});
+    const response = await request(url, ...args);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (mode === 'corrupt') {
+      bytes[0] ^= 1;
+      return new Response(bytes);
+    }
+    const half = Math.floor(bytes.length/2);
+    return new Response(new ReadableStream({start(c) {
+      c.enqueue(bytes.slice(0, half));
+      release[file] = () => { c.enqueue(bytes.slice(half)); c.close(); };
+    }}), {headers:mode === 'unknown' ? {} : {'Content-Length':String(bytes.length)}});
+  };
+}"""
+
+
+class PreviewProbe(CatalogProbe):
+    @staticmethod
+    def result(payload, fit=False):
+        result = CatalogProbe.result(payload, fit)
+        if payload['dataset'].get('atlas_id') == 'ou5':
+            result['integration_method'] = 'per_exposure_gauss_legendre'
+            result['comparison']['exposure_seconds'] = payload['dataset']['exposure_seconds']
+        return result
+
+
+def run():
+    hashes = json.loads((ROOT / 'site/experiment/hot-wide/validation.json').read_text())['table_sha256']
+    os.environ['PHOEBE_HOT_PASSBAND_METADATA'] = json.dumps({k: {'sha256': v} for k,v in hashes.items()})
+    kernel = PreviewProbe()
+    server = launcher.start_lab(ROOT / 'site', kernel=kernel, joint_hot=True)
+    errors = []
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch(executable_path=os.environ.get('PHOEBE_CHROMIUM'),
+                                             args=['--no-sandbox', '--disable-dev-shm-usage'])
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(f'http://127.0.0.1:{server.server_port}/')
+            row = page.locator('#preview-download')
+            label = row.get_by_role('status')
+            retry = row.get_by_role('button', name='Retry preview download')
+            bar = row.locator('progress')
+            band = page.locator('#model-passband')
+            method = page.locator('#multiband-method')
+            export = page.locator('#export-button')
+
+            def check(state, text):
+                expect(row).to_be_visible()
+                expect(row).to_have_attribute('data-state', state)
+                expect(label).to_have_text(text)
+                if os.environ.get('PREVIEW_SHOTS'):
+                    path = Path(os.environ['PREVIEW_SHOTS']) / (state+'-'+str(len(kernel.inputs))+'.png')
+                    page.locator('#effects').screenshot(path=str(path))
+
+            expect(export).to_be_enabled(timeout=15000)
+            page.locator('#effects summary').click()
+            check('ready', 'Ready · Johnson V')
+            page.evaluate(INTERCEPT)
+            page.evaluate("intercept['detached--SDSS_i.npz']='pause'")
+            band.select_option('SDSS:i')
+            expect(export).to_be_enabled()
+            check('loading', 'Downloading · SDSS i')
+            expect(row.locator('.preview-size')).to_have_text('2.6 MB of 5.2 MB')
+            assert abs(bar.evaluate('p=>p.position')-.5) < .001
+            page.evaluate("release['detached--SDSS_i.npz']()")
+            check('ready', 'Ready · SDSS i')
+            expect(bar).to_be_hidden()
+            band.select_option('Johnson:V')
+            check('ready', 'Ready · Johnson V · cached')
+            band.select_option('SDSS:i')
+            check('ready', 'Ready · SDSS i · cached')
+            assert page.evaluate("requests['detached--SDSS_i.npz']") == 1
+
+            # Failed preview and retry must preserve the native curve and its export.
+            expect(export).to_be_enabled()
+            before = len(kernel.inputs)
+            page.evaluate("intercept['detached--SDSS_i.npz']='fail'")
+            method.select_option('direct')
+            check('failed', 'Download failed · SDSS i')
+            expect(export).to_be_enabled()
+            retry.click()
+            check('ready', 'Ready · SDSS i')
+            expect(retry).to_be_hidden()
+            expect(export).to_be_enabled()
+            assert len(kernel.inputs) == before
+            assert page.evaluate("requests['detached--SDSS_i.npz']") == 3
+
+            page.evaluate("intercept['detached--SDSS_u.npz']='unknown'")
+            band.select_option('SDSS:u')
+            check('loading', 'Downloading · SDSS u')
+            expect(row.locator('.preview-size')).to_have_text('2.6 MB')
+            assert bar.evaluate('p=>p.position') == -1
+            band.select_option('2MASS:J')
+            check('ready', 'Ready · 2MASS J')
+            page.evaluate("release['detached--SDSS_u.npz']()")
+            expect(export).to_be_enabled()
+            check('ready', 'Ready · 2MASS J')
+            band.select_option('SDSS:u')
+            check('ready', 'Ready · SDSS u · cached')
+
+            load_example(page, 'examples/observed-phr1040-gaia-g.json')
+            expect(method).to_be_hidden()
+            check('native', 'Native PHOEBE only · Gaia DR3 G')
+            load_example(page, 'examples/observed-th315-k2-11a.json')
+            expect(row).to_be_hidden()
+            page.evaluate("intercept['intwfc_i.bin']='corrupt'")
+            load_example(page, 'examples/ou5-int-wfc-i.json')
+            expect(method).to_be_hidden()
+            check('failed', 'Download failed · INT/WFC i')
+            retry.click()
+            check('ready', 'Ready · INT/WFC i')
+            incl = page.locator('#range-inclination')
+            incl.dispatch_event('pointerdown')
+            for angle, state, text in [(78, 'native', 'Native PHOEBE only'), (82, 'ready', 'Ready')]:
+                incl.evaluate(" (e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", angle)
+                check(state, text+' · INT/WFC i')
+            incl.dispatch_event('pointerup')
+            band.select_option('2MASS:J')
+            check('ready', 'Ready · 2MASS J')
+            band.select_option('INTWFC:i')
+            check('ready', 'Ready · INT/WFC i · cached')
+            assert page.evaluate("requests['intwfc_i.bin']") == 2
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        if errors:
+            print(errors)
+    print('Preview progress, cache, HTTP and checksum retries, passband switching and coverage passed.')
+
+
+if __name__ == '__main__':
+    run()

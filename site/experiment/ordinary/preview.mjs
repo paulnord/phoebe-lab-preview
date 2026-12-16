@@ -3,17 +3,17 @@ import {predict} from './model.mjs';
 
 const phases = Array.from({length:257}, (_, index) => index / 256 - .5);
 
-async function asset(name) {
-  const response = await fetch(new URL(name, import.meta.url));
+async function asset(name, request = fetch) {
+  const response = await request(new URL(name, import.meta.url));
   if (!response.ok) throw new Error(name + ' returned HTTP ' + response.status);
   return response;
 }
 
-export async function loadOrdinaryPreview() {
+export async function loadOrdinaryPreview(request) {
   const lock = await (await asset('selection-lock.json')).json();
   const labels = [...new Set(Object.values(lock.selected).map(rule => rule.label))];
   const models = new Map(await Promise.all(labels.map(async label => {
-    const response = await asset('candidate-' + label + '.json.gz');
+    const response = await asset('candidate-' + label + '.json.gz', request);
     const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
     const spec = await new Response(stream).json();
     if (spec.label !== label || !spec.modes) throw new Error('Unexpected ordinary-binary coefficients');

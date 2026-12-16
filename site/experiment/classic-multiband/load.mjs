@@ -3,16 +3,16 @@
 import {methodsFor} from './availability.mjs';
 const decoder = new TextDecoder();
 
-async function fetchAsset(name) {
-  const response = await fetch(new URL(name, import.meta.url));
+async function fetchAsset(name, request = fetch) {
+  const response = await request(new URL(name, import.meta.url));
   if (!response.ok) throw Error(name + ' unavailable (' + response.status + ')');
   return response;
 }
 
-async function verified(name, manifest) {
+async function verified(name, manifest, request) {
   const expected = manifest.sha256[name];
   if (!expected) throw Error('No model for this band and geometry');
-  const buffer = await (await fetchAsset(name)).arrayBuffer();
+  const buffer = await (await fetchAsset(name, request)).arrayBuffer();
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
   if (Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== expected)
     throw Error('Incorrect checksum for ' + name);
@@ -70,7 +70,7 @@ export async function openRuntime() {
     }
     return p;
   }
-  async function load(family, band, method) {
+  async function load(family, band, method, request) {
     const index = manifest.bands.indexOf(band);
     if (index < 0 || !['direct', 'corrected'].includes(method) || (!index && method === 'corrected'))
       throw Error('Unknown multiband model');
@@ -78,7 +78,11 @@ export async function openRuntime() {
         (index >= 13 && !manifest.validated?.[band]?.[family]?.includes(method)))
       throw Error('Preview method unavailable for this filter, geometry and atmosphere');
     const name = family + '--' + band.replace(':', '_') + '.npz';
-    const data = await verified(name, manifest);
+    const extra = name.replace('.npz', '-heating.json');
+    const [data, heatingData] = await Promise.all([
+      verified(name, manifest, request),
+      method === 'direct' && manifest.sha256[extra] ? verified(extra, manifest, request) : null
+    ]);
     const scaled = method === 'direct' && manifest.direct_kernels.includes(name);
     const [centers, tuning, bias, weights, scale] = await tensors(data,
       ['centers', method + '_tuning', method + '_bias', method + '_weights', ...(scaled ? ['direct_scale'] : [])]);
@@ -95,9 +99,8 @@ export async function openRuntime() {
       return logI.subarray(start, start + logT.length);
     };
     let heating;
-    const extra = name.replace('.npz', '-heating.json');
-    if (method === 'direct' && manifest.sha256[extra]) {
-      heating = JSON.parse(decoder.decode(await verified(extra, manifest)));
+    if (heatingData) {
+      heating = JSON.parse(decoder.decode(heatingData));
       if (heating.family !== family || heating.band !== band || heating.centers.length !== 72 ||
           heating.centers.some(row => row.length !== 13) || heating.weights.length !== 86 ||
           heating.weights.some(row => row.length !== 12)) throw Error('Invalid Direct heating model');

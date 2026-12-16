@@ -6,7 +6,7 @@
   <meta name="description" content="Explore eclipsing binary stars with PHOEBE models calculated in your browser.">
   <title>PHOEBE Lab — Explore binary stars</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23e5af5b'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%239a90ec'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/style.css?v=surface-temperature-scale1">
+  <link rel="stylesheet" href="./assets/style.css?v=preview-status1">
 </head>
 <body>
   <header class="topbar">
@@ -51,11 +51,17 @@
         </label>
         <label class="switch-row" id="multiband-controls" hidden>
           <span><strong>Instant preview</strong><small id="multiband-help"></small></span>
-          <select id="multiband-method" aria-label="Instant preview" aria-describedby="multiband-help">
+          <select id="multiband-method" aria-label="Instant preview" aria-describedby="multiband-help preview-download-label">
             <option value="corrected">Classic V</option>
             <option value="direct">Direct</option>
           </select>
         </label>
+        <div id="preview-download" hidden>
+          <span id="preview-download-label" role="status" aria-live="polite" aria-atomic="true"></span>
+          <span class="preview-size" hidden></span>
+          <button id="preview-retry" type="button" aria-label="Retry preview download" hidden>Retry</button>
+          <progress aria-label="Preview model download" hidden></progress>
+        </div>
         <div id="hot-settings" hidden><label class="switch-row"><span><strong>Primary atmosphere</strong><small>Hot modes require native PHOEBE and detached geometry.</small></span><select id="hot-atmosphere"><option value="standard">Standard (CK2004)</option><option value="blackbody">Hot primary · blackbody</option><option value="tmap_sdO">Hot primary · TMAP sdO</option></select></label><div id="hot-extras" hidden><label>Companion heating efficiency <input id="hot-efficiency" type="number" min="0" max="1" step="0.01" value="1"></label> <label>Primary log(He/H) <input id="hot-helium" type="number" min="-1.55" max="-0.42" step="0.01" value="-0.97"></label><p class="muted small">Exact curves use native PHOEBE. Automatic fitting is off in hot mode. Drag a slider to preview the selected filter where available. Red marks an unvalidated guide. RV curves are center-of-mass guides; cool-star emission may trace the heated surface instead.</p><p class="muted small" id="hot-preview-note"></p></div></div><label class="switch-row"><span><strong>Tidal distortion</strong><small>Detached Roche surfaces · slower calculations</small></span><input type="checkbox" id="distortion"></label><label class="switch-row"><span><strong>Irradiation</strong><small>Heating by the companion</small></span><input type="checkbox" id="irradiation"></label></details>
       <div class="controls-footnote">Fast previews are geometry-specific and display-only. Native PHOEBE supplies fitting, statistics, residuals, and exports.</div>
     </aside>
@@ -241,6 +247,7 @@
         <li><strong>Yellow:</strong> Less well tested at these settings. It can show the trend; check eclipse depth and timing against the PHOEBE curve.</li>
         <li><strong>Red:</strong> An unvalidated estimate.</li>
       </ul>
+      <p id="download-guide" hidden>Open <strong>Surface physics</strong> to check the preview download. <strong>Ready</strong> means the preview is available. The curve color shows confidence in the prediction. A cached preview is already in this tab. If a download fails, choose <strong>Retry</strong> to load the preview again. For <strong>Native PHOEBE only</strong>, release the slider to request the native calculation.</p>
       <p id="multiband-guide" hidden>Under <strong>Surface physics</strong>, choose one of 21 model passbands. Classic V is the default. For other filters, Classic + Δ adds a learned correction to Johnson V. Johnson J and 2MASS J have different response curves. For 2MASS, INT/WFC i, Cousins R and SDSS u, i and z, the available methods depend on geometry and atmosphere. If neither method passed, release the slider for native PHOEBE. Direct predicts the selected band independently, even when Classic has no estimate. Both preview methods are experimental. They predict relative light curves. Each filter has its own normalization. KIC 4544587 uses a 29.4-minute average. The original Th 3-15 (OGLE-IV I) and PHR J1040−5417 (Gaia G) presets use two blackbodies and support native curves only. Selecting a CK2004 companion changes the stellar model and allows experimental previews where available. Th 3-15 K2 is observations only.</p>
       <h3>How the preview is calculated</h3>
       <p>For circular contact and semi-detached systems, we fit cosine series to simulated PHOEBE light curves. A regression model maps the slider settings together to one set of Fourier coefficients. The browser evaluates the series to draw the curve.</p>
@@ -261,6 +268,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=surface-temperature-scale1"></script>
+  <script type="module" src="./assets/app.js?v=preview-status1"></script>
 </body>
 </html>

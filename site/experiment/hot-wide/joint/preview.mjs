@@ -90,8 +90,8 @@ export function jointPreview(spec, policy) {
   return {predict,matchesTables,refused:key=>vetoed.has(key)};
 }
 
-async function verified(name) {
-  const response=await fetch(new URL(name,import.meta.url));
+async function verified(name, request) {
+  const response=await request(new URL(name,import.meta.url));
   if (!response.ok) throw Error(name+' returned HTTP '+response.status);
   const payload=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',payload)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -99,7 +99,7 @@ async function verified(name) {
   return JSON.parse(new TextDecoder().decode(payload));
 }
 
-export async function loadJointHotPreview() {
-  const [spec,policy]=await Promise.all([verified('weights.json.gz'),verified('policy.json.gz')]);
+export async function loadJointHotPreview(request = fetch) {
+  const [spec,policy]=await Promise.all([verified('weights.json.gz', request),verified('policy.json.gz', request)]);
   return jointPreview(spec,policy);
 }

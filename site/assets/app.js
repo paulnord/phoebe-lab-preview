@@ -2,6 +2,7 @@ import {integrateCurve} from './cadence.mjs';
 import {ou5Previews,compareOu5} from './ou5-preview.mjs';
 import {family as previewFamily} from '../experiment/classic-multiband/predict.mjs';
 import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
+import {previewDownload, previewIndicator} from './preview-download.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
 import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=filter-demos';
@@ -29,7 +30,7 @@ const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2.4 · 21 FILTERS';
+  if (label) label.textContent = 'DEV 0.2.5 · 21 FILTERS';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -96,7 +97,8 @@ let ordinaryPredictor = null, predictSemiRadius = null, atmosphereRefusalRevisio
 let sessionRadiusSpec=null, predictSessionRadius=null;
 let hotPreviewSpecs=[];
 let hotWidePreview=null;
-const pendingPreviewLoads=new Set();
+const classicDownloads=new Map();
+let previewDeclinedRevision=-1;
 const hotNativeHistory=new Map();
 let g2837PreviewPreset=null,exampleCatalogReady=false;
 const matchedBand=d=>d?.live_blackbody_passband===d?.native_passband &&
@@ -112,10 +114,22 @@ const previewMethod=()=>previewMethods().includes(preferredPreview)?preferredPre
 const canPreviewBand=()=>colabNativeMode && !ou5Band(state.dataset) && CLASSIC_BANDS.includes(selectedBand()) &&
   !twoBlackbodies() && !examplesOnly() && !!previewMethod();
 const usesMultiband=()=>canPreviewBand() && (selectedBand()!=='Johnson:V' || previewMethod()==='direct');
-const multiband=multibandPreview(previewChoiceChanged);
+const indicator=previewIndicator($('preview-download'),()=>{
+  if(!colabNativeMode || !state.dataset || examplesOnly())return null;
+  const band=bandLabel(selectedBand());
+  let reason;
+  if(nativeFailureRevision===state.revision || atmosphereRefusalRevision===state.revision){
+    reason='Native calculation failed · '+band;
+  }else if(previewDeclinedRevision===state.revision){
+    reason=usesMultiband() && multiband.canTryDirect() && !unphysicalReason() ?
+      multiband.reason() : 'Native PHOEBE only · '+band;
+  }
+  return {band,reason};
+});
+const multiband=multibandPreview(previewChoiceChanged,indicator.update);
 const ou5Samples=ou5Previews(band=>{
   if(ou5Band(state.dataset) && selectedBand()===band)previewChoiceChanged();
-});
+},indicator.update);
 
 const matchesCurrentBand=r=>r && (r.passband??'Johnson:V')===selectedBand();
 const cadenceMatches=r=>ou5Band(state.dataset)
@@ -179,6 +193,7 @@ function updateBandControls(){
     (available[0]==='direct'?'Direct only · Classic correction unvalidated here.':'Classic + Δ only · Direct unvalidated here.'):
     method.value==='direct'?'Experimental · predicts this filter directly.':
     band==='Johnson:V'?'Try Direct for an independent preview.':'Experimental · adds a correction to Classic V.';
+  indicator.update();
   const line=$('passband-comparison');
   line.textContent=bandDescription();line.hidden=!state.dataset;
 }
@@ -382,6 +397,13 @@ const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 const syntheticV={synthetic:true,atlas_id:'synthetic-panel',native_passband:'Johnson:V'};
 function approximateView() {
+  const curve=computePreview();
+  previewDeclinedRevision=curve ? -1 : state.revision;
+  indicator.update();
+  return curve;
+}
+
+function computePreview() {
   if(!state.dataset || examplesOnly() || twoBlackbodies())return null;
   const band=selectedBand(), p=state.parameters;
   if(ou5Band(state.dataset)){
@@ -801,7 +823,11 @@ function renderControls() {
     if(colabNativeMode || ['Johnson:V','TESS:T','OGLE-IV:I','GaiaDR3:G','Kepler:mean'].includes(band))
       $('import-passband').add(new Option(bandLabel(band),band));
   }
-  $('multiband-guide').hidden=!colabNativeMode;
+  $('multiband-guide').hidden=$('download-guide').hidden=!colabNativeMode;
+  $('preview-retry').onclick=()=>{
+    loadActivePreview(true);
+    previewChoiceChanged();
+  };
   $('multiband-method').onchange=()=>{
     preferredPreview=$('multiband-method').value;
     $('preview-agreement').hidden=true;
@@ -1034,6 +1060,7 @@ function refreshPreview() {
 }
 
 function previewChoiceChanged() {
+  indicator.update();
   const exact=currentExact();
   if(!exact)return redrawPreview();
   // A preview choice is display-only. Keep the native result and compare the
@@ -1062,59 +1089,51 @@ function redrawPreview() {
   drawPlots();
 }
 
-async function loadRadiusPreview(){
-  const kind='semi-detached radius';
-  if(predictSemiRadius || pendingPreviewLoads.has(kind))return;
-  pendingPreviewLoads.add(kind);
-  try{
-    const response=await fetch(new URL('../experiment/semi-radius.json',import.meta.url));
-    if(!response.ok)throw Error(response.status);
-    predictSemiRadius=makeSemiRadiusPredictor(await response.json());
-    if(state.parameters.semidetached)redrawPreview();
-  }catch(error){console.warn(kind+' preview unavailable',error);}
-  finally{pendingPreviewLoads.delete(kind);}
+// The correction needs both the selected filter and Classic V. Direct has
+// no such dependency. Only retry the files that failed for this selection.
+function classicDownload(kind, load, install, retry) {
+  const previous=classicDownloads.get(kind);
+  if(previous && !(retry && previous.failed))return previous;
+  const entry=previewDownload(load,indicator.update,retry);
+  classicDownloads.set(kind,entry);
+  entry.promise.then(()=>{
+    if(entry.value)install(entry.value);
+    if(indicator.includes(entry))previewChoiceChanged();
+  });
+  return entry;
 }
 
-async function loadActivePreview() {
-  if(!state.dataset || examplesOnly() || twoBlackbodies()){
-    multiband.reset();
-    return;
-  }
+function loadActivePreview(retry=false) {
+  const band=selectedBand(), p=state.parameters, entries=[];
+  if(!usesMultiband())multiband.reset();
+  if(!state.dataset || examplesOnly() || twoBlackbodies())return indicator.select([]);
   if(ou5Band(state.dataset)){
-    multiband.reset();
-    if(colabNativeMode)await ou5Samples.prepare(selectedBand());
-    return;
-  }
-  if(!canPreviewBand() && selectedBand()!=='Johnson:V'){
-    multiband.reset();
-    return;
+    return indicator.select(colabNativeMode ? [ou5Samples.select(band,retry)] : []);
   }
   if(usesMultiband()){
-    multiband.prepare(state.parameters,selectedBand(),previewMethod());
-    if(previewMethod()==='direct')return;
-  }else multiband.reset();
-  if(state.parameters.semidetached)loadRadiusPreview();
-  const hot=isHot(state.parameters);
-  const kind=hot ? 'hot-star' : 'ordinary-binary';
-  if ((hot ? hotWidePreview : ordinaryPredictor) || pendingPreviewLoads.has(kind)) return;
-  const tables=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
-  if (hot && (!colabNativeMode || !tables?.['Johnson:V'] || !tables['Bolometric:900-40000'])) return;
+    entries.push(multiband.prepare(p,band,previewMethod(),retry));
+    if(previewMethod()==='direct')return indicator.select(entries);
+  }else if(band!=='Johnson:V')return indicator.select([]);
 
-  pendingPreviewLoads.add(kind);
-  try {
-    if (hot) {
-      hotWidePreview=await loadHotWidePreview();
-    } else {
-      const {loadOrdinaryPreview}=await import('../experiment/ordinary/preview.mjs');
-      ordinaryPredictor=await loadOrdinaryPreview();
-    }
-  } catch (error) {
-    console.warn(kind+' preview unavailable',error);
-    return;
-  } finally {
-    pendingPreviewLoads.delete(kind);
+  if(p.semidetached){
+    entries.push(classicDownload('radius',async request=>{
+      const response=await request(new URL('../experiment/semi-radius.json',import.meta.url));
+      if(!response.ok)throw Error(response.status);
+      return makeSemiRadiusPredictor(await response.json());
+    },value=>predictSemiRadius=value,retry));
   }
-  if (isHot(state.parameters)===hot) redrawPreview();
+  if(isHot(p)){
+    const tables=globalThis.PHOEBE_COLAB_NATIVE?.table_sha256;
+    if(colabNativeMode && tables?.['Johnson:V'] && tables['Bolometric:900-40000']){
+      entries.push(classicDownload('hot',loadHotWidePreview,value=>hotWidePreview=value,retry));
+    }
+  }else{
+    entries.push(classicDownload('ordinary',async request=>{
+      const {loadOrdinaryPreview}=await import('../experiment/ordinary/preview.mjs');
+      return loadOrdinaryPreview(request);
+    },value=>ordinaryPredictor=value,retry));
+  }
+  indicator.select(entries);
 }
 
 function unavailableReason() {

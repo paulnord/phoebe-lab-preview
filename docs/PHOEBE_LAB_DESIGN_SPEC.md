@@ -42,6 +42,20 @@ Check switching, native handoff, the TESS example and numerical agreement
 using `tests/multiband_browser.py`, `tests/multiband_native.py` and
 `tests/multiband_parity.py`.
 
+### Dev 0.2.5 preview downloads (M05)
+
+In the development notebook, **Surface physics** reports preview availability
+for the current model band, method and geometry, including Ou 5. Keep byte
+progress separate from native computation and curve confidence. Show a total
+only when the response provides a usable size. Mark a preview ready after
+decoding and any integrity checks. Label a model cached when the workbench
+reuses it in memory. If the selection is outside coverage, indicate native
+calculation or another available method. Observations alone have no indicator.
+
+Run `tests/preview_download_browser.py` to check partial transfers, missing
+lengths, failed integrity checks, retries, switching bands during a transfer,
+and Ou 5 coverage. Retry must preserve native results, fit and export state.
+
 ## Observation, fit and output contracts
 
 | ID | Product contract |

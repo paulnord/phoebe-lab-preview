@@ -528,3 +528,26 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 }
 
 .orbit-temperature-controls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+
+/* Model availability is independent of the native calculation below the chart. */
+#preview-download:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px;
+  margin:5px 0 9px; padding:6px 8px; border-radius:6px;
+  background:#f4f4f6; color:#555963; font-size:11px; line-height:1.4;
+}
+#preview-download-label {font-weight:600}
+#preview-download-label::before {
+  content:""; display:inline-block; width:7px; height:7px; margin-right:6px;
+  background:currentColor; border-radius:50%; vertical-align:1px;
+}
+#preview-download[data-state="ready"] {background:#eaf6ef; color:#206943}
+#preview-download[data-state="loading"] {background:#fff6dc; color:#805313}
+#preview-download[data-state="loading"] #preview-download-label::before {background:#d38b0d}
+#preview-download[data-state="failed"] {background:#fcefee; color:#9c3735}
+#preview-download .preview-size {font-variant-numeric:tabular-nums; margin-left:auto}
+#preview-download progress {width:100%; height:5px; accent-color:#bd7911}
+#preview-retry {
+  margin-left:auto; background:white; border:1px solid currentColor;
+  border-radius:4px; padding:3px 9px; font-weight:600;
+}
+#preview-retry:hover {text-decoration:underline}

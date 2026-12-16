@@ -1,3 +1,4 @@
+import {previewDownload} from './preview-download.mjs';
 import {exposureMean} from './cadence.mjs';
 import {ou5Band} from './passband.mjs';
 
@@ -5,48 +6,45 @@ const root=new URL('../experiment/ou5/',import.meta.url);
 const phases=Object.freeze(Array.from({length:513},(_,i)=>i/512-.5));
 const equal=(a,b)=>typeof b==='number'?Number.isFinite(a)&&Math.abs(a-b)<1e-12:a===b;
 
-async function fetchAsset(name) {
-  const r=await fetch(new URL(name,root));
+async function fetchAsset(name,request=fetch) {
+  const r=await request(new URL(name,root));
   if(!r.ok)throw Error('Unable to load Ou 5 preview file '+name);
   return r;
 }
 
-export function ou5Previews(changed) {
-  const ready=new Map(), pending=new Set(), failed=new Set();
+export function ou5Previews(changed,progress) {
+  const entries=new Map();
   let index;
-  async function prepare(band){
-    if(ready.has(band)||pending.has(band))return;
-    pending.add(band);
-    failed.delete(band);
-    try{
+  function select(band,retry=false){
+    const existing=entries.get(band);
+    if(existing && !(retry && existing.failed))return existing;
+    const entry=previewDownload(async request=>{
       index??=await (await fetchAsset('manifest.json')).json();
       const file=index.bands[band];
       if(!file)throw Error('No validated Ou 5 asset for '+band);
-      const raw=await (await fetchAsset(file.name)).arrayBuffer();
+      const raw=await (await fetchAsset(file.name,request)).arrayBuffer();
       const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),
         x=>x.toString(16).padStart(2,'0')).join('');
       if(hash!==file.sha256||raw.byteLength!==file.count*512*4)
         throw Error('Ou 5 preview checksum failed for '+band);
-      ready.set(band,new Float32Array(raw));
-    }catch(e){
-      failed.add(band);
-      console.warn('Ou 5 preview unavailable',e);
-    }finally{
-      pending.delete(band);
-      changed(band);
-    }
+      return new Float32Array(raw);
+    },progress,retry);
+    entries.set(band,entry);
+    entry.promise.then(()=>changed(band));
+    return entry;
   }
   function curve(dataset,p,band){
-    const source=ou5Band(dataset);
-    if(!source||!ready.has(band)||p.contact||p.semidetached||p.omega!==90)return null;
-    return previewSample(index,ready.get(band),source,p,band);
+    const source=ou5Band(dataset), values=entries.get(band)?.value;
+    if(!source||!values||p.contact||p.semidetached||p.omega!==90)return null;
+    return previewSample(index,values,source,p,band);
   }
   function note(band){
-    if(pending.has(band))return 'Loading Ou 5 preview…';
-    if(failed.has(band))return 'Preview file unavailable · native PHOEBE only';
+    const entry=entries.get(band);
+    if(entry?.failed)return 'Preview file unavailable · native PHOEBE only';
+    if(entry && !entry.value)return 'Loading Ou 5 preview…';
     return 'Outside the Ou 5 preview range · release for native PHOEBE';
   }
-  return {prepare,curve,note};
+  return {select,prepare:band=>select(band,true).promise,curve,note};
 }
 
 export function previewSample(index,values,source,p,band){

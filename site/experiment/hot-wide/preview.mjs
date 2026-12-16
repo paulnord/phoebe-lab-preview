@@ -41,20 +41,20 @@ export function guardedPreview(spec, policy) {
   };
 }
 
-async function unpack(name) {
-  const response = await fetch(new URL(name, import.meta.url));
+async function unpack(name, request) {
+  const response = await request(new URL(name, import.meta.url));
   if (!response.ok) throw Error(name + ' returned HTTP ' + response.status);
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
 }
 
-export async function loadHotWidePreview() {
+export async function loadHotWidePreview(request = fetch) {
   if (jointHotEnabled()) {
     const {loadJointHotPreview} = await import('./joint/preview.mjs');
-    return loadJointHotPreview();
+    return loadJointHotPreview(request);
   }
   const [model, policy] = await Promise.all([
-    unpack('candidate.json.gz').then(response => response.arrayBuffer()),
-    unpack('native-support.json.gz').then(response => response.json())
+    unpack('candidate.json.gz', request).then(response => response.arrayBuffer()),
+    unpack('native-support.json.gz', request).then(response => response.json())
   ]);
   const hash = await crypto.subtle.digest('SHA-256', model);
   const hex = Array.from(new Uint8Array(hash), v => v.toString(16).padStart(2, '0')).join('');
