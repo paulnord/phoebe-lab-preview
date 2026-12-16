@@ -1,6 +1,6 @@
 # Examples picker (v0.2.5 development)
 
-Select **Examples** to browse **Observed binaries** first, grouped by geometry and target, then **Simulated examples**. Native Colab adds Hot compact binaries and **Simulated examples → Compare filters**. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
+Select **Examples** to browse **Compare filters**, **Geometry demos**, **Observed binaries**, and **Hot compact binaries**. Native Colab shows all four sections; the standalone browser omits Compare filters and Hot compact binaries. Observations are grouped by target, with geometry shown on the rows. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
 ### Compare filters
 
@@ -25,7 +25,7 @@ For an inclination recovery check, change the starting inclination from 87.5° t
 
 Add missing examples with `python tools/generate_filter_examples.py` or rebuild the entire file with `python tools/generate_filter_examples.py --all` under PHOEBE 2.5.4 with the Dev 0.2 tables in `PHOEBE_PBDIR`. The file records the generating parameters, mesh, phase grid and passband fingerprints. Native deep links use the lower-case passband key with a hyphen, for example `?example=filter-johnson-j`.
 
-For measured curves, open **Observed binaries → Semi-detached → SZ Herculis**. Johnson B/V and Cousins R/I share one starting geometry and ephemeris. Each uses the original observation times for its filter. See the [photometry notes](../site/examples/OBSERVATIONS.md#semi-detached-sz-herculis).
+For measured curves, open **Observed binaries → SZ Herculis**. Johnson B/V and Cousins R/I share one starting geometry and ephemeris. Each uses the original observation times for its filter. See the [photometry notes](../site/examples/OBSERVATIONS.md#semi-detached-sz-herculis).
 
 ### Geometry and other examples
 
@@ -80,7 +80,7 @@ The header and printout label cross-filter comparisons. Fitting requires matchin
 
 ### Ou 5
 
-Open **Examples → Observed binaries → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
+Open **Examples → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
 
 To try a different passband, keep the WFC observations loaded and change **Surface physics → Model passband**. The original heating efficiency stays fixed. **Shape only** means that the observed and modeled filters differ. Automatic fitting stays disabled for hot primaries.
 

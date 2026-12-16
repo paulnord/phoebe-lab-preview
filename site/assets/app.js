@@ -6,7 +6,7 @@ import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {previewDownload, previewIndicator} from './preview-download.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-starters-1';
+import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-four-sections';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';

@@ -27,7 +27,7 @@ These files are unchanged numeric columns selected from public CDS/VizieR tables
 
 ## Semi-detached: SZ Herculis
 
-In native Colab, **Examples → Observed binaries → Semi-detached → SZ Herculis** offers four bands from the same observing campaign. The [Lee et al. paper](https://arxiv.org/pdf/1111.3691#page=2) identifies the filters as BVRI. We use the [Sobaek SITe camera filter specification](https://www.oato.inaf.it/blazars/webt/korea-astronomy-space-science-institute-sobaek-telescope-mt-sobaek-korea/) to assign Johnson B/V and Cousins R/I. The [Cousins R query](https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J/AJ/143/34/table2&-out=HJD-R,DRmag&-out.max=unlimited) returns 439 measurements.
+In native Colab, **Examples → Observed binaries → SZ Herculis** offers four bands from the same observing campaign. The [Lee et al. paper](https://arxiv.org/pdf/1111.3691#page=2) identifies the filters as BVRI. We use the [Sobaek SITe camera filter specification](https://www.oato.inaf.it/blazars/webt/korea-astronomy-space-science-institute-sobaek-telescope-mt-sobaek-korea/) to assign Johnson B/V and Cousins R/I. The [Cousins R query](https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J/AJ/143/34/table2&-out=HJD-R,DRmag&-out.max=unlimited) returns 439 measurements.
 
 | File | Columns from [VizieR Table 2](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/AJ/143/34/table2&-out.all=1&-out.max=unlimited) | Points | SHA-256 |
 | --- | --- | ---: | --- |

@@ -62,9 +62,8 @@ const hotNames={
   abell63:'Abell 63 / UU Sge',ou5:'Ou 5',hen211:'Hen 2-11',hen2155:'Hen 2-155',
 };
 const hotOrder=Object.keys(hotNames);
-const geometry='Geometry', binaries='Observed binaries', simulated='Simulated examples', hot='Hot compact binaries';
-const sections=[binaries,simulated];
-const categories={ [binaries]:['Detached','Semi-detached','Contact',hot,'Near-contact','Unclassified'],[simulated]:[geometry,compare] };
+const geometry='Geometry demos', binaries='Observed binaries', hot='Hot compact binaries';
+const sections=[compare,geometry,binaries,hot];
 const geometryDemos={
   'examples/demo-semi-primary.json':['Semi-detached','Primary fills its Roche lobe'],
   'examples/demo-semi-secondary.json':['Semi-detached','Secondary fills its Roche lobe'],
@@ -77,16 +76,16 @@ export function exampleEntry(option) {
     ? detail.replace(/observations only/i,'editable trial model (non-V in Colab)') : detail;
   const key=option.value,label=option.textContent;
   const demo=filterExamples.get(key);
-  if(demo)return {section:simulated,category:compare,group:'',key,label,demo};
-  if(option.dataset.szHerBand)return {section:binaries,category:'Semi-detached',group:'SZ Herculis',key,
+  if(demo)return {section:compare,group:'',key,label,demo};
+  if(option.dataset.szHerBand)return {section:binaries,group:'SZ Herculis',key,
     label:option.dataset.szHerBand,detail:'Published photometry · semi-detached · secondary fills its lobe'};
   if(geometryDemos[key]){
     const [group,title]=geometryDemos[key];
-    return {section:simulated,category:geometry,group,key,label:title,detail:'Simulated Johnson V'};
+    return {section:geometry,group,key,label:title,detail:'Simulated Johnson V'};
   }
   if(observed[key]){
     const [category,group,title,detail]=observed[key];
-    return {section:binaries,category,group,key,label:title,detail:withTrialLabel(detail)};
+    return {section:binaries,group,key,label:title,detail:category+' · '+withTrialLabel(detail)};
   }
   if(option.parentElement?.id==='hot-example-group'){
     // Keep these regression fixtures in the loader for existing links, not in the menu.
@@ -104,9 +103,9 @@ export function exampleEntry(option) {
       detail='Ground-based V observations · Johnson V model proxy';
       title='JKT V';
     }
-    return {section:binaries,category:hot,group,key,label:title,detail:withTrialLabel(detail)};
+    return {section:hot,group,key,label:title,detail:withTrialLabel(detail)};
   }
-  return {section:simulated,category:geometry,group:'Detached demos',key,label,detail:'Simulated Johnson V'};
+  return {section:geometry,group:'Detached',key,label,detail:'Simulated Johnson V'};
 }
 
 export function bindExamplesPicker(loadExample) {
@@ -163,28 +162,23 @@ export function bindExamplesPicker(loadExample) {
       .map(exampleEntry).filter(Boolean);
     const added=new Map();
     for(const section of sections){
-      const sectionEntries=entries.filter(entry=>entry.section===section);
-      if(!sectionEntries.length)continue;
-      const outer=disclosure(groups,section);outer.className='examples-section';
-      const inner=element('div',null,outer);
-      for(const category of categories[section]){
-      const members=sectionEntries.filter(entry=>entry.category===category);
+      const members=entries.filter(entry=>entry.section===section);
       if(!members.length)continue;
-      const collection=disclosure(inner,category);
+      const collection=disclosure(groups,section);collection.className='examples-section';
       const body=element('div',null,collection);
       const names=[...new Set(members.map(entry=>entry.group))];
-      if(category===compare){
+      if(section===compare){
         collection.classList.add('filter-comparison');
         element('p','One simulated binary in '+members.length+' filters. Each curve uses the same scale. The percentages show how much light is lost at each eclipse.',body);
         filterRow(body);
       }
-      if(category===hot)names.sort((a,b)=>{
+      if(section===hot)names.sort((a,b)=>{
         const order=name=>{const i=hotOrder.findIndex(key=>hotNames[key]===name);return i<0?100:i;};
         return order(a)-order(b);
       });
       for(const name of names){
         const subgroup=members.filter(entry=>entry.group===name);
-        const nest=Boolean(name);
+        const nest=name&&(section!==hot||subgroup.length>1);
         const list=element('div',null,nest?disclosure(body,name):body);list.className='examples-choices';
         for(const entry of subgroup){
           const label=element('label',null,list);label.className='example-card';
@@ -200,7 +194,6 @@ export function bindExamplesPicker(loadExample) {
           added.set(entry.key,{radio,entry});
         }
       }
-    }
     }
     const current=added.get(select.value)??added.values().next().value;
     if(!current)return;

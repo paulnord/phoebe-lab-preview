@@ -85,6 +85,8 @@ def main():
             launch.press("Enter")
             dialog = page.locator("#examples-dialog")
             expect(dialog).to_be_visible()
+            assert dialog.locator("#examples-groups > details > summary").all_text_contents() == [
+                "Compare filters", "Geometry demos", "Observed binaries", "Hot compact binaries"]
             keys = set(dialog.locator("input[type=radio]").evaluate_all("a=>a.map(x=>x.value)"))
             assert keys == BASE | HOT | set(V1128_EXTRA) | set(MORE_OBSERVED) | set(FILTERS) | set(SZ_HER) | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
             count = len(kernel.calls)
@@ -99,7 +101,6 @@ def main():
             assert len(kernel.calls) == count
             dialog.get_by_text("Compare filters", exact=True).click()
             dialog.get_by_text("Observed binaries", exact=True).click()
-            dialog.get_by_text("Detached", exact=True).click()
             dialog.get_by_text("Kepler · KIC 4544587", exact=True).click()
             dialog.get_by_text("Kepler · Unfolded", exact=True).click()
             assert len(kernel.calls) == count
@@ -290,7 +291,8 @@ def main():
             expect(public.locator("#examples-dialog")).to_be_visible()
             plain_keys = set(options.evaluate_all("a=>a.map(x=>x.value)"))
             assert plain_keys == BASE | set(V1128_EXTRA) | set(MORE_OBSERVED), plain_keys
-            expect(public.locator("#examples-groups")).not_to_contain_text("Hot compact binaries")
+            assert public.locator("#examples-groups > details > summary").all_text_contents() == [
+                "Geometry demos", "Observed binaries"]
             browser.close()
     finally:
         launcher.stop_lab()
