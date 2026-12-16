@@ -29,14 +29,16 @@ def main():
             slider = page.locator('#range-inclination')
             legend = page.locator('.chart-legend span:last-child')
             expect(export).to_be_enabled(timeout=15000)
-            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.2 · 17 FILTERS')
+            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.3 · 17 FILTERS')
             page.locator('#effects summary').click()
             expect(picker).to_have_value('Johnson:V')
             expect(method).to_have_value('corrected')
             bands = json.loads((ROOT / 'site/experiment/classic-multiband/manifest.json').read_text())['bands']
-            native_only = ['Cousins:R','SDSS:u','SDSS:i','SDSS:z']
+            manifest = json.loads((ROOT / 'site/experiment/classic-multiband/manifest.json').read_text())
+            available = {b:manifest['validated'][b]['detached'] for b in bands[13:]}
+            native_only = [b for b,methods in available.items() if not methods]
             choices = picker.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)')
-            assert len(choices) == 17 and set(choices) == set(bands + native_only)
+            assert len(choices) == 17 and set(choices) == set(bands)
             assert choices == page.locator('#import-passband').evaluate('s=>[...s.options].map(o=>o.value).filter(Boolean)')
 
             def drag(text):
@@ -73,8 +75,21 @@ def main():
                 assert kernel.inputs[-1]['parameters']['model_passband'] == band
             picker.select_option('Johnson:V')
             expect(export).to_be_enabled()
-            assert len(bands)==13 and len(set(bands))==13
-            for band in bands[1:]:
+            assert len(bands)==17 and len(set(bands))==17
+            for band,methods in available.items():
+                if not methods:continue
+                picker.select_option(band)
+                expect(export).to_be_enabled(timeout=15000)
+                assert set(method.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)'))==set(methods)
+                expect(method).to_have_value('corrected' if 'corrected' in methods else 'direct')
+                for name in methods:
+                    if method.input_value()!=name:method.select_option(name)
+                    drag('experimental ' + picker.locator('option:checked').inner_text() + ' · ' + ('Direct' if name=='direct' else 'Classic + Δ'))
+                if len(methods)>1:method.select_option('corrected')
+            picker.select_option('Johnson:V')
+            expect(export).to_be_enabled()
+            expect(method).to_have_value('corrected')
+            for band in bands[1:13]:
                 before_settings = dict(kernel.inputs[-1]['parameters'])
                 picker.select_option(band)
                 expect(export).to_be_enabled(timeout=15000)

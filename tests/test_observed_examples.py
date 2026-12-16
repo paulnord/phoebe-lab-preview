@@ -17,9 +17,26 @@ def test_filter_comparison_covers_the_native_filters_on_one_phase_grid():
     data = json.loads((EXAMPLES / "filter-comparison.json").read_text())
     manifest = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())
     extra = {"Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z"}
-    assert len(manifest["bands"]) == 13 and extra.isdisjoint(manifest["bands"])
-    assert set(data["curves"]) == set(manifest["bands"]) | extra
+    assert len(manifest["bands"]) == 17 and extra == set(manifest["bands"][13:])
+    assert set(data["curves"]) == set(manifest["bands"])
     assert len({curve["table_sha256"] for curve in data["curves"].values()}) == 17
+    assert set(manifest["validated"]) == extra
+    models = ROOT / "site/experiment/classic-multiband"
+    for filename, digest in manifest["sha256"].items():
+        assert hashlib.sha256((models/filename).read_bytes()).hexdigest() == digest
+    for band, families in manifest["validated"].items():
+        assert set(families) == {"detached", "contact", "semi_primary", "semi_secondary", "blackbody", "tmap_sdO"}
+        for family, methods in families.items():
+            assert set(methods) <= {"direct", "corrected"}
+            path = family + "--" + band.replace(":", "_") + ".npz"
+            assert (path in manifest["sha256"]) == bool(methods)
+            if methods:
+                import numpy as np
+                with np.load(models/path) as w:
+                    assert int(w["band_index"]) == manifest["bands"].index(band)
+                    assert w["passband"] == band and w["family"] == family
+                    for method in ("direct", "corrected"):
+                        assert (method+"_weights" in w) == (method in methods)
     sloan = [data["curves"]["SDSS:" + b] for b in "ugriz"]
     for blue, red in zip(sloan, sloan[1:]):
         assert blue["wavelength_nm"] < red["wavelength_nm"]

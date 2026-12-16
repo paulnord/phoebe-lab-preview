@@ -1,3 +1,4 @@
+import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {family, predict} from '../experiment/classic-multiband/predict.mjs';
 import {openRuntime} from '../experiment/classic-multiband/load.mjs';
 
@@ -41,7 +42,8 @@ export function multibandPreview(redraw) {
       try {
         return predict(active.spec, p, controls => {
           const base = classicV(controls);
-          if (!base) message = 'Classic V unavailable · try Direct';
+          if (!base) message = methodsFor(band, family(p)).includes('direct')
+            ? 'Classic V unavailable · try Direct' : 'Classic V unavailable · native only';
           return base;
         });
       } catch (err) {

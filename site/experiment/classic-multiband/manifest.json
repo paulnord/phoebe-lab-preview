@@ -12,7 +12,11 @@
     "Johnson:J",
     "OGLE-IV:I",
     "GaiaDR3:G",
-    "Kepler:mean"
+    "Kepler:mean",
+    "Cousins:R",
+    "SDSS:u",
+    "SDSS:i",
+    "SDSS:z"
   ],
   "classic": "0db1572c453043a95089eaebcd927245bdca7a34",
   "direct_kernels": [
@@ -54,14 +58,31 @@
     "semi_secondary--TESS_T.npz",
     "tmap_sdO--Cousins_I.npz",
     "tmap_sdO--GaiaDR3_RP.npz",
-    "tmap_sdO--TESS_T.npz"
+    "tmap_sdO--TESS_T.npz",
+    "contact--Cousins_R.npz",
+    "semi_secondary--Cousins_R.npz",
+    "contact--SDSS_u.npz",
+    "blackbody--SDSS_i.npz",
+    "contact--SDSS_i.npz",
+    "semi_secondary--SDSS_i.npz",
+    "tmap_sdO--SDSS_i.npz",
+    "blackbody--SDSS_z.npz",
+    "contact--SDSS_z.npz",
+    "detached--SDSS_z.npz",
+    "semi_secondary--SDSS_z.npz"
   ],
   "direct_selection": "973489c68dbea385107c92d9806e9947e36723fd7ed36402b387c7b2b3b21898",
   "previous_heating_selection": "5a131e246834ef4b92dcc58fde9d3540eb1db589b1d460133f31bcbe6c9c1d51",
   "review": "395148bebcc23737ec2c8a2f627355488adea456",
+  "selection_checksums": {
+    "optical": "dcabad659dbb23219add7ba6efe86bc155d018ceb94f2967bdd080eefdd79157"
+  },
   "sha256": {
+    "availability.mjs": "9fb56a3adb4ae092cea7dad644e9ead422c78bc685b00e7ec109f67778f1fa6b",
     "blackbody--Cousins_I-heating.json": "7a291be45fa50cbfb8728204a503fdd5d3bbf477512b9ac70d2ce81b49ca5dfb",
     "blackbody--Cousins_I.npz": "03273f97fa597f69cb7155e22552fe6d9f7ab2a68dfc6dfe125b2f3bb4bb3d58",
+    "blackbody--Cousins_R-heating.json": "6bd7cbf38341dda52ce8d78e2b0c46d1d5dac56999b9f0c5d8585883603dfd04",
+    "blackbody--Cousins_R.npz": "f3ccd681c03f29c025b4a7410a1671b6a00b99c8e8547c006d94fc167869cbb8",
     "blackbody--GaiaDR3_BP-heating.json": "da4254db2e28c91847fe8c42696fd645041f8d5219619347ba626e3f307b98b2",
     "blackbody--GaiaDR3_BP.npz": "51b404243e68e2f5b038f1e1cecbe3fdccb7897d8b55e31b117e4d93b1ad50cf",
     "blackbody--GaiaDR3_G-heating.json": "2529be67125139a39b64d9cf9d50844d7ce79f24047307ffab9f1091344131df",
@@ -82,12 +103,19 @@
     "blackbody--OGLE-IV_I.npz": "80c3666d85e307ef5dd98375a1e73de785cb0ac741728dfc228c591d00b4760f",
     "blackbody--SDSS_g-heating.json": "ac940448d02340f993454095e1cd529c60e987c0f4f76885daeed56077d776ea",
     "blackbody--SDSS_g.npz": "bf31c9791c46213c0f01a12eb110d3cf4e2a0f8b9db157665544cc36589b0cdd",
+    "blackbody--SDSS_i-heating.json": "c6f5a186bf54393570e8a8aceb3667be4f887334df14288c47356c927d980b34",
+    "blackbody--SDSS_i.npz": "89050623551203ab5700673df5caf1f4e08205120bd2d7fd4a683e5c61975d91",
     "blackbody--SDSS_r-heating.json": "c421aaf6fa62620eab565e6bef5dfda759e7e499d79a48ab05f7e6b6975d6924",
     "blackbody--SDSS_r.npz": "9797016b7edb3345750f28aee2e8df616c7b705aad42e0b5674aed2d52d1495b",
+    "blackbody--SDSS_u-heating.json": "f24f953e513cdc95ec442aec520a80a3b3961e74700d3f1ed33c1024fd9c489b",
+    "blackbody--SDSS_u.npz": "5e26343be740f685df581ad268726a4883ea4c24abd6dcaa5dc1fd65641e94f1",
+    "blackbody--SDSS_z-heating.json": "dcdb307c4f304114b29cf31c4c50d1022c81b3ac08aa713c81c6905f1c83a770",
+    "blackbody--SDSS_z.npz": "2aa2d927e7ecacb5b213ae75c0d74a65193a5dfb5e5d9a8e21bad8201b9e446d",
     "blackbody--TESS_T-heating.json": "d886e216e8dd61b2aa818dbb648df19d845c7da7b31860df0286492c1fc07169",
     "blackbody--TESS_T.npz": "4e77a8bf7db957c297c662c2d9027c134fa92b04ebaa28cd6ab0e8685e526e50",
-    "brightness.npz": "663084a142d42a19bfa31954f43df4809da2cdef674c9744ed9d1823d0dd2425",
+    "brightness.npz": "6b6c1d5176cdb2dd913727b8561d1656a4c46273072f3e2344ebffa4872f29df",
     "contact--Cousins_I.npz": "62487226470f16984aeef8ae1718cf5ca9c58db0533149d8048a12ea80a1b340",
+    "contact--Cousins_R.npz": "5c29745071b0a15f8b4b0dd484a0cc5cd57fdc19af5aae71430700de27026b32",
     "contact--GaiaDR3_BP.npz": "dd8af85109ad6ac65f21aa433b46a3d492b3d03d79b99a5a561b59e519dd8194",
     "contact--GaiaDR3_G.npz": "dbe64c5928264d1356d7abd4c2f585acdf038a6e2cc236a98d99b949b6ea078b",
     "contact--GaiaDR3_RP.npz": "8f74a1eb8907b87c8f70cdf5be61cf0ccc2eb9d2bdc4ebdd8b5be08cdb052fdf",
@@ -98,9 +126,13 @@
     "contact--Kepler_mean.npz": "2505fd1fb4afcac4c05684d2b29f7717494409eba20fd331a44cf001223d5208",
     "contact--OGLE-IV_I.npz": "a04aa773ab7628203e00069773730fff334f746752f5602026e62b991a26afba",
     "contact--SDSS_g.npz": "76affa99a48c1b415353655d2d3febf48325838f616a2a4f42fa0db98b4dddc4",
+    "contact--SDSS_i.npz": "eb51aa84fdd0a920aa87a43e4f0e440457221efead6a5856b87dd80183878d27",
     "contact--SDSS_r.npz": "f8c886417277e86e2d400616386c526ffb9b501824573a87cfd7c2543935373d",
+    "contact--SDSS_u.npz": "e31e859a9b9365015b65930291ede6b9835cb9bd18a270e2f9336eb35b302635",
+    "contact--SDSS_z.npz": "1563e4ef83ea59db9e06b681b27de7091fa726cab121a985cfd6996c4873ae8f",
     "contact--TESS_T.npz": "0b6057c5f8e2740567b7f77f470582721be3b8831943ad2cdb0aa925c15f1101",
     "detached--Cousins_I.npz": "e515e59b05565de7fbfd34c681338770ae535a5f845e7f06bee3b369cd5318a8",
+    "detached--Cousins_R.npz": "e9be3e49e349f5d9ef601c0500b8e4beff2e1524341ee13ccc5e73e4d1738564",
     "detached--GaiaDR3_BP.npz": "8b9739e2c8e113a73ed8dd6dc5f669f554ecefee18b87317d56d7941cf152950",
     "detached--GaiaDR3_G.npz": "767c18810b351c3e2edf85afdd52bdc3200b3937e253b8c44978583f59625a34",
     "detached--GaiaDR3_RP.npz": "d40ba269fa5eca47d77e98ba297b05157a6866d846c52b507d995ead4f334ac7",
@@ -111,10 +143,16 @@
     "detached--Kepler_mean.npz": "1ad09e7d79ca77a5c38e777bf99ca1312a37ebea9f4114e43e2027a0f0ce3563",
     "detached--OGLE-IV_I.npz": "327ea7f848ca8bb96d41d391b51b69c6520fe91bb6de6cec4f29c1b2eb1c9799",
     "detached--SDSS_g.npz": "329572ca0d695ea7267534cacd2aa0059aefec6dad71ecd8c76dcad05ebb77dd",
+    "detached--SDSS_i.npz": "2820380ea95cabbb2d3285c0eb4f0f8a88c896e01137693c3ffabd049b1672e1",
     "detached--SDSS_r.npz": "d2d6fdae64e31fae24a6a79d3299673e8acab020d48795e4504281edd04a4213",
+    "detached--SDSS_u.npz": "d7147db738d0d1c2ef019e6490b3cdc5a4c0c09cd6ad2d49085efc549e920b96",
+    "detached--SDSS_z.npz": "98ed58ccc299faca35c1ef11d6c9ccc3f20f1d30a5a7c3ed79e25b8299c8a60a",
     "detached--TESS_T.npz": "3497b7a35293eece63972f3f520c98faa9d8cbb7e82eca70920ff6834c6474d7",
+    "load.mjs": "86b92c51ea0edd2c82349e16182da3b0ce2b66cd8aacbe5f7938ecbfe33530c1",
+    "predict.mjs": "fa465727a1d393ff0a41c706d9618aa0b3e96f4a267b724f163cc2b40091dd86",
     "roche.wasm": "3cf9999c247eed353ada5f9b9d3fdfeb910c21ba204bacaf2683274ece2a59cb",
     "semi_primary--Cousins_I.npz": "75925abb2ea865a8f54a535691f02c2bb705281e50ab134d417d2110cd25597e",
+    "semi_primary--Cousins_R.npz": "b35106bf240164d778a53d0404b04789024aec4cbc86e71092265fec826949f9",
     "semi_primary--GaiaDR3_BP.npz": "397094acf1712ee5c3778d652ad378ee5171d641af54153a977a4ddd7d76a0f1",
     "semi_primary--GaiaDR3_G.npz": "57b7f537939c4a2db8fb8dd29eb5a9880da6c588c93dcf9f70bef13fb461afab",
     "semi_primary--GaiaDR3_RP.npz": "81baa9fc519fcdb4c71f4f236dd1b7afec2ca57e79ce3467b01bb963c4516648",
@@ -125,9 +163,13 @@
     "semi_primary--Kepler_mean.npz": "bf67231c64f615314bbd97e2ac345268baec34301b36634b63ad00e8501f15ac",
     "semi_primary--OGLE-IV_I.npz": "5779fb7fb83fe77821cfc1a692db5f5565eb42fc36565592f55016a68874e264",
     "semi_primary--SDSS_g.npz": "b0fdb2c4bbd0243e0b24b93b09f1cd6247c160c3dc56a4f2e18642a9cbcc3195",
+    "semi_primary--SDSS_i.npz": "cf9e493b0cda95a21b41df0a8fc974e1e0b6677517cafa5ee77532e496d08de0",
     "semi_primary--SDSS_r.npz": "420b7061a6e6619ff0162d905f63263ab3eb121a541b8ce7798ce031acac1f3a",
+    "semi_primary--SDSS_u.npz": "3a81dca9c3a8cdf545411ad34779b3b06eb03caf93c17cb6ac9dac7931eff48b",
+    "semi_primary--SDSS_z.npz": "febf5bdf6165cc7d8c4943a819592d028ae9a58749f35ed508b11dfc5a7d3bed",
     "semi_primary--TESS_T.npz": "6bb2ead273aadbe2393062a96e63f83b193b8809fa04da660aa40d179ae8dd76",
     "semi_secondary--Cousins_I.npz": "ec0ed2c1d805bc6a1c851700100fac391657349e341679a084ffea0d5ec25af0",
+    "semi_secondary--Cousins_R.npz": "7e632dfaa020d4bb4f5c306572ac8f5b87b318d39c7dc9d57be98ef82d924ade",
     "semi_secondary--GaiaDR3_BP.npz": "ada358679e7b3e4434ce5f81c514b0370bb5971d7dbd49baf2f186979e3912c8",
     "semi_secondary--GaiaDR3_G.npz": "5cfc8c6e032dfcc22f73812a9310e8a43bc227bf87e643063445fff2f0e9bbc7",
     "semi_secondary--GaiaDR3_RP.npz": "12ed82ed4ddbdd453639c67658a01c319140555f18e285405731f308190cd8b8",
@@ -138,10 +180,15 @@
     "semi_secondary--Kepler_mean.npz": "1ef875ef91460ba02ba93068bfccd65dd348166a0daee030b92653dfc654fbd0",
     "semi_secondary--OGLE-IV_I.npz": "3d3b4c4ba1e3b8960d733e308b7af7cd4059fbc7f3a761bb14d2763d7be355c2",
     "semi_secondary--SDSS_g.npz": "8995168011a87c1e6e6087bfe862d1f1738835143b10b44f9aa20241b697f4a6",
+    "semi_secondary--SDSS_i.npz": "46cb10caa214afaac0af07310cb43c3334fd037832c6ce0e4d66c3bb862540e8",
     "semi_secondary--SDSS_r.npz": "74977e07b2e3e93c827dd7e0e11b470f5568db46f7b648786ed6063978efca2e",
+    "semi_secondary--SDSS_u.npz": "6c23f66a094865b1e80573708a9d5e14113dd75ac8bc372dd74fc2b89154fb0e",
+    "semi_secondary--SDSS_z.npz": "9101c8709fb54a261108799bc467fcab971e7d20346afa8a582ef2df2aba4bf5",
     "semi_secondary--TESS_T.npz": "98c61417d99289f79c1a47cae5773b17171a28d404d3a6c2639b167cdf55fba4",
     "tmap_sdO--Cousins_I-heating.json": "942ee94fc9e282dcf6edf1ad48428fd479f1d9f6d2efe185bbaa7c26006263ef",
     "tmap_sdO--Cousins_I.npz": "be59a4cad19891a7d352a169ae0e1987b060ee4cf8baf10ac73c4cde5449b395",
+    "tmap_sdO--Cousins_R-heating.json": "2dafee3f86c195c23a6af3fe221c193276809e922f619d1bffecf2e8394a7a60",
+    "tmap_sdO--Cousins_R.npz": "9cfac45c4c0b3ae70b8307f14afc93a98e5f3e36a0537270fd28dfe04ee4f3af",
     "tmap_sdO--GaiaDR3_BP-heating.json": "c8184c0f9c35f117182cdbad2d69609f9c8eea54cf9b030c2a0f43c6dc80c61f",
     "tmap_sdO--GaiaDR3_BP.npz": "58d52f0a412f32d1daf482ab85d5f75140ee3628b4d41ece4ae9803ff0de8739",
     "tmap_sdO--GaiaDR3_G-heating.json": "12657dec0d43ef9ac046d593357799418d8f16e685c4eb2c696f71fda599a85e",
@@ -161,10 +208,104 @@
     "tmap_sdO--OGLE-IV_I.npz": "a3bd56ad84096a0ceec6463bc780ce9d92af8ec909e74d7861ddb48f9dbc2716",
     "tmap_sdO--SDSS_g-heating.json": "3a7f9ce534419dac9e75b6496807478717dd27e7735e887984c6e685edcae24d",
     "tmap_sdO--SDSS_g.npz": "24e5e119929c1e1a27e589a3fb2aa28d64e43c3137278be0dcd0728ba605fe0f",
+    "tmap_sdO--SDSS_i-heating.json": "25e978c2b95c5149b90ff9ec60e596fc470de8d918f503b6ead3c2ede58be295",
+    "tmap_sdO--SDSS_i.npz": "532a10acd54736886797a014c6de566589502b507908ecfb8f67c049b3b598a9",
     "tmap_sdO--SDSS_r-heating.json": "c2deb0b3a3a121cac9b91036a68441db33a616653d90d4dc1f4a09830e230c71",
     "tmap_sdO--SDSS_r.npz": "00fd238a8c675a27b311d1682d4568d203a3221589cf0af398252cefc241a823",
+    "tmap_sdO--SDSS_u.npz": "1b28462a78f48e7a66e1e02dcfc47a3495e95541ab510981790d1fdae8a942f4",
+    "tmap_sdO--SDSS_z-heating.json": "edcb59d4a42fb8eb5a6e4aaa1c95997b67b927f086cf42332e886a806855a64b",
+    "tmap_sdO--SDSS_z.npz": "e2ebef7e3ca09b1d39367135aef1fc5cc9d8301dc1f8d10f0f83c944271cca78",
     "tmap_sdO--TESS_T-heating.json": "35ccad8999e974f04ab35f8caa307f4de2dd70fb1fe1d425abde6e21623e6ba2",
     "tmap_sdO--TESS_T.npz": "27b4704c8ff24709e2adadbc0569d94fb38a46cd69cf2d298e2bf861946dabb9"
   },
-  "survey_review": "75ebf6cf9e73981509393300a840dd1b53616c3f"
+  "survey_review": "75ebf6cf9e73981509393300a840dd1b53616c3f",
+  "validated": {
+    "Cousins:R": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "SDSS:i": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "SDSS:u": {
+      "blackbody": [
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "SDSS:z": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    }
+  }
 }

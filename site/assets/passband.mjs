@@ -7,7 +7,8 @@ export const BAND_LABELS=Object.freeze({
   'OGLE-IV:I':'OGLE-IV I', 'GaiaDR3:G':'Gaia DR3 G', 'Kepler:mean':'Kepler / K2'
 });
 export const CLASSIC_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','SDSS:g','SDSS:r',
-  'Cousins:I','GaiaDR3:BP','GaiaDR3:RP','TESS:T','Johnson:J','OGLE-IV:I','GaiaDR3:G','Kepler:mean']);
+  'Cousins:I','GaiaDR3:BP','GaiaDR3:RP','TESS:T','Johnson:J','OGLE-IV:I','GaiaDR3:G','Kepler:mean',
+  'Cousins:R','SDSS:u','SDSS:i','SDSS:z']);
 const pairedBands=['OGLE-IV:I','GaiaDR3:G'];
 // Keep the native selectors grouped by filter family, independent of the trained preview order.
 export const MODEL_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','Johnson:J',

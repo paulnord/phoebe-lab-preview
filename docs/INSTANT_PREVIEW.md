@@ -8,6 +8,10 @@ The preview cannot supply authoritative residuals, fit statistics, or
 scientific exports. In Colab those come from the current completed native
 PHOEBE calculation.
 
+## New filters in the development notebook
+
+Classic V is the default. For Cousins R and SDSS u, i and z, [the scorecard](filters-20261216/optical/README.md) lists each supported geometry and atmosphere. The Instant preview selector disables methods that failed validation. If both methods are unavailable, release the slider for the native curve. A valid Classic V curve is required for Classic + Δ. Direct is independent of Classic.
+
 ## Thirteen-passband previews in Dev 0.2.0
 
 In the [development notebook](../notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb),

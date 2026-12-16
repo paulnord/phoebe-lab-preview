@@ -1,0 +1,931 @@
+{
+  "newfilters-broad-contact-ordinary-000": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-003": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-006": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-007": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-012": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-014": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-022": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-027": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-030": {
+    "route": "Contact envelope \u00b7 extended observed range",
+    "tier": "outside"
+  },
+  "newfilters-broad-contact-ordinary-031": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-032": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-035": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-043": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-047": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-048": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-049": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-053": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-055": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-056": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-contact-ordinary-061": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-000": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-001": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-002": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-003": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-004": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-009": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-013": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-016": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-022": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-030": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-033": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-034": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-036": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-040": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-044": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-047": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-054": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-055": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-056": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-057": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-detached-ordinary-064": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-068": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-detached-ordinary-071": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-hot-blackbody-005": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-006": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-012": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-013": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-015": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-018": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-022": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-023": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-027": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-029": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-032": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-035": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-036": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-037": {
+    "route": "joint hot",
+    "tier": "outside"
+  },
+  "newfilters-broad-hot-blackbody-045": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-047": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-050": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-054": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-056": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-066": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-070": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-071": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-blackbody-085": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-003": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-005": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-006": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-008": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-016": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-021": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-027": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-035": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-043": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-046": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-048": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-051": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-053": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-054": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-055": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-057": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-059": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-060": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-061": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-067": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-hot-tmap_sdO-068": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-001": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-004": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-006": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-008": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-009": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-014": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-017": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-023": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-025": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-026": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-030": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-037": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-040": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-041": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-044": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-046": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-047": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-048": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-050": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-051": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-053": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-primary-ordinary-056": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-000": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-001": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-002": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-004": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-005": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-009": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-012": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-semi-secondary-ordinary-014": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-015": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-018": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-semi-secondary-ordinary-019": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-021": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-022": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-023": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-024": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-025": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-broad-semi-secondary-ordinary-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-029": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-030": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-031": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-032": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-broad-semi-secondary-ordinary-036": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-eccentric-grazing-ordinary-000": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-001": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-003": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-007": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-008": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-009": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-016": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-020": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-023": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-eccentric-grazing-ordinary-029": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-032": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-eccentric-grazing-ordinary-035": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-036": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-043": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-044": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-045": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-046": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-048": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-053": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-055": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-063": {
+    "route": "spherical catalog range",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-065": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-eccentric-grazing-ordinary-069": {
+    "route": "ordinary-binary preview",
+    "tier": "outside"
+  },
+  "newfilters-heated-blackbody-001": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-003": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-006": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-007": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-013": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-017": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-018": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-021": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-022": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-025": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-026": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-031": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-058": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-062": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-064": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-065": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-067": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-070": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-078": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-079": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-082": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-083": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-093": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-098": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-099": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-100": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-103": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-107": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-112": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-113": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-117": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-119": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-blackbody-123": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-000": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-004": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-008": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-011": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-014": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-018": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-021": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-023": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-027": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-029": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-031": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-035": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-044": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-054": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-056": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-057": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-060": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-070": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-073": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-079": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-082": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-089": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-092": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-093": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-102": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-106": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-109": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-115": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-118": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-124": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-126": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-131": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-heated-tmap_sdO-134": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-blackbody-000": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-001": {
+    "reason": "No model \u00b7 a detached star fills its Roche lobe at periastron"
+  },
+  "newfilters-m31-overlap-blackbody-002": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-006": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-007": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-011": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-013": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-blackbody-014": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-016": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-blackbody-018": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-020": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-021": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-023": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-024": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-025": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-027": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-028": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-029": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-034": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-036": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-040": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-041": {
+    "route": "joint hot",
+    "tier": "outside"
+  },
+  "newfilters-m31-overlap-blackbody-043": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-blackbody-047": {
+    "route": "joint hot",
+    "tier": "good"
+  },
+  "newfilters-m31-overlap-tmap_sdO-000": {
+    "reason": "No model \u00b7 a detached star fills its Roche lobe at periastron"
+  },
+  "newfilters-m31-overlap-tmap_sdO-001": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-005": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-007": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-010": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-011": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-012": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-013": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-014": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-018": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-020": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-021": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-022": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-023": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-027": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-028": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-032": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-033": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-035": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-036": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-038": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-041": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-042": {
+    "reason": "outside Classic support"
+  },
+  "newfilters-m31-overlap-tmap_sdO-043": {
+    "reason": "outside Classic support"
+  }
+}

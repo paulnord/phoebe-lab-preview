@@ -1,4 +1,6 @@
 import {integrateCurve} from './cadence.mjs';
+import {family as previewFamily} from '../experiment/classic-multiband/predict.mjs';
+import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
 import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=filter-demos';
@@ -26,7 +28,7 @@ const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2.2 · 17 FILTERS';
+  if (label) label.textContent = 'DEV 0.2.3 · 17 FILTERS';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -103,9 +105,11 @@ const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
 const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
-const previewMethod=()=>$('multiband-method').value;
+let preferredPreview='corrected';
+const previewMethods=()=>methodsFor(selectedBand(),previewFamily(state.parameters));
+const previewMethod=()=>previewMethods().includes(preferredPreview)?preferredPreview:previewMethods()[0];
 const canPreviewBand=()=>colabNativeMode && !ou5Band(state.dataset) && CLASSIC_BANDS.includes(selectedBand()) &&
-  !twoBlackbodies() && !examplesOnly();
+  !twoBlackbodies() && !examplesOnly() && !!previewMethod();
 const usesMultiband=()=>canPreviewBand() && (selectedBand()!=='Johnson:V' || previewMethod()==='direct');
 const multiband=multibandPreview(previewChoiceChanged);
 
@@ -156,14 +160,19 @@ function updateBandControls(){
     !colabNativeMode?'Open the native Colab notebook for more filters.':
     bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':
     wfc?'TMAP sdO + CK2004 · native only. Each residual uses the logged exposure time. Load another Ou 5 example to switch WFC data.':
-    !CLASSIC_BANDS.includes(band)?'Native PHOEBE only. Release the slider to calculate the curve.':
+    !previewMethod()?'Native PHOEBE only for this geometry and atmosphere. Release the slider to calculate the curve.':
     state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
     band==='Kepler:mean'?'Instantaneous Kepler response. Exposure and dilution are unmodeled.':'Native PHOEBE runs in the selected band.';
   const method=$('multiband-method');
   $('multiband-controls').hidden=!state.dataset || !canPreviewBand();
-  method.disabled=state.fitting;
+  const available=previewMethods();
+  for(const option of method.options)option.disabled=!available.includes(option.value);
+  method.value=previewMethod()??'';
+  method.disabled=state.fitting || available.length<2;
   method.options[0].textContent=band==='Johnson:V'?'Classic V':'Classic + Δ';
-  $('multiband-help').textContent=method.value==='direct'?'Experimental · predicts this filter directly.':
+  $('multiband-help').textContent=available.length===1?
+    (available[0]==='direct'?'Direct only · Classic correction unvalidated here.':'Classic + Δ only · Direct unvalidated here.'):
+    method.value==='direct'?'Experimental · predicts this filter directly.':
     band==='Johnson:V'?'Try Direct for an independent preview.':'Experimental · adds a correction to Classic V.';
   const line=$('passband-comparison');
   line.textContent=bandDescription();line.hidden=!state.dataset;
@@ -785,6 +794,7 @@ function renderControls() {
   }
   $('multiband-guide').hidden=!colabNativeMode;
   $('multiband-method').onchange=()=>{
+    preferredPreview=$('multiband-method').value;
     $('preview-agreement').hidden=true;
     updateBandControls();
     loadActivePreview();
@@ -1053,6 +1063,10 @@ async function loadRadiusPreview(){
 
 async function loadActivePreview() {
   if(!state.dataset || examplesOnly() || twoBlackbodies()){
+    multiband.reset();
+    return;
+  }
+  if(!canPreviewBand() && selectedBand()!=='Johnson:V'){
     multiband.reset();
     return;
   }
@@ -1722,7 +1736,7 @@ function installDataset(dataset,parameters=null,session=null) {
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
   const baseline = session?.restore ? session.baseline : parameters;
-  $('multiband-method').value='corrected';
+  $('multiband-method').value=preferredPreview='corrected';
   const observed = dataset.observed_passband;
   const defaultBand = dataset.live_blackbody_passband ??
     (MODEL_BANDS.includes(observed) && (colabNativeMode || observed==='Johnson:V') ? observed : null);

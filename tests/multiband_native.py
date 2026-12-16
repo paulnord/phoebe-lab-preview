@@ -14,9 +14,9 @@ spec.loader.exec_module(launcher)
 def main():
     kernel = launcher.NativeKernel(ROOT / "site")
     bands = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())["bands"]
-    assert tuple(bands) == kernel.model.CLASSIC_BANDS
+    assert tuple(bands) == kernel.model.MODEL_BANDS
     extra = ("Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z")
-    assert kernel.model.MODEL_BANDS == tuple(bands) + extra
+    assert tuple(bands[13:]) == extra
     examples = json.loads((ROOT / "site/examples/filter-comparison.json").read_text())
     assert set(examples["curves"]) == set(kernel.model.MODEL_BANDS)
 

@@ -10,13 +10,13 @@ assert.ok(Math.abs(short.model[2]-.775)<1e-12);
 assert.ok(Math.abs(short.averageAt(.49)-short.averageAt(-.51))<1e-12);
 assert.ok(Math.abs(integrateCurve(triangular,8640,2).model[0]-.525)<1e-12);
 assert.ok(integrateCurve(triangular,86400,1).model.every(y=>Math.abs(y-.8125)<1e-12));
-assert.equal(CLASSIC_BANDS.length,13);
+assert.equal(CLASSIC_BANDS.length,17);
 assert.equal(MODEL_BANDS.length,17);
-assert.deepEqual(new Set(MODEL_BANDS),new Set([...CLASSIC_BANDS,'Cousins:R','SDSS:u','SDSS:i','SDSS:z']));
+assert.deepEqual(new Set(MODEL_BANDS),new Set(CLASSIC_BANDS));
 for (const b of MODEL_BANDS.filter(b=>b!=='Johnson:V')) {
   assert.ok(bandSupported(b,{},true,{}));
   assert.ok(!bandSupported(b,{},false,{}));
   assert.ok(!pairedBandPreset({observed_passband:b}));
 }
 assert.equal(observedLabel({name:'Th 3-15 · K2 Campaign 11b',atlas_id:'th315',model_disabled:true}),'K2');
-console.log('Periodic exposure math, 17 native filters, 13 preview filters and K2 labels passed.');
+console.log('Periodic exposure math, 17 native filters, geometry-specific previews and K2 labels passed.');

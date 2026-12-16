@@ -1,5 +1,6 @@
 // Read the frozen NumPy archives without converting their float64 coefficients.
 // Only the verified np.savez_compressed files in this manifest are supported.
+import {methodsFor} from './availability.mjs';
 const decoder = new TextDecoder();
 
 async function fetchAsset(name) {
@@ -73,6 +74,9 @@ export async function openRuntime() {
     const index = manifest.bands.indexOf(band);
     if (index < 0 || !['direct', 'corrected'].includes(method) || (!index && method === 'corrected'))
       throw Error('Unknown multiband model');
+    if (!methodsFor(band, family).includes(method) ||
+        (index >= 13 && !manifest.validated?.[band]?.[family]?.includes(method)))
+      throw Error('Preview method unavailable for this filter, geometry and atmosphere');
     const name = family + '--' + band.replace(':', '_') + '.npz';
     const data = await verified(name, manifest);
     const scaled = method === 'direct' && manifest.direct_kernels.includes(name);

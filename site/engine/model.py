@@ -44,17 +44,17 @@ SURVEY_SHA256 = {
     "GaiaDR3:G": "f3dec62a7072670cbaef4d6c8db93bff771f60c93c207844453e9c1c8618a950",
     "Kepler:mean": "c9a4226f11527f3a85f3444fb0935de82a03545f31d7f747dff200cf6ec59dfd"
 }
-CLASSIC_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
+ORIGINAL_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
                  "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J", *SURVEY_SHA256)
 WFC_BANDS = ("INTWFC:g", "INTWFC:r", "INTWFC:i")
-# These four responses also have native tables but no frozen preview weights.
-NATIVE_ONLY_SHA256 = {
+# Verify downloaded tables independently of any browser preview.
+OPTICAL_SHA256 = {
     "Cousins:R": "1212814bbce2dfa1d558c113dcef8bb4a722f23035da156e4b8e43fbc18c04b5",
     "SDSS:u": "9e32f996e0cd41a87c012440d9bd225cc7b98c9ead199ff23a1ac3253c2d5774",
     "SDSS:i": "362b1a0f0740afcd9171e5c25c4a43ca279ea676d00a14c79d37b240fbcd2f09",
     "SDSS:z": "c544cc4265d5d6d79ed85fd3b7100e6ab9e63c118776455d2495523719caabfe"
 }
-MODEL_BANDS = CLASSIC_BANDS + tuple(NATIVE_ONLY_SHA256)
+MODEL_BANDS = ORIGINAL_BANDS + tuple(OPTICAL_SHA256)
 SUPPORTED_BANDS = MODEL_BANDS + WFC_BANDS
 
 
@@ -439,7 +439,7 @@ def _ensure_matched_band(band):
     from astropy.io import fits
     installed = phoebe.list_installed_passbands(full_dict=True)
     required = MULTIBAND_CONTENT
-    expected = SURVEY_SHA256.get(band) or NATIVE_ONLY_SHA256.get(band)
+    expected = SURVEY_SHA256.get(band) or OPTICAL_SHA256.get(band)
     def fingerprint(info):
         return hashlib.sha256(Path(info["fname"]).read_bytes()).hexdigest()
     cached = installed.get(band, {})

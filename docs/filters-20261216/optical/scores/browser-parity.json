@@ -1,0 +1,400 @@
+[
+  {
+    "family": "detached",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 4.551914400963142e-15
+  },
+  {
+    "family": "detached",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 4.551914400963142e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 8.992806499463768e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 5.10702591327572e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 5.10702591327572e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 6.439293542825908e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 4.551914400963142e-15
+  },
+  {
+    "family": "detached",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 4.440892098500626e-15
+  },
+  {
+    "family": "contact",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.596323321948148e-14
+  },
+  {
+    "family": "contact",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.785061236134425e-14
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.363176486776865e-14
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.2299497238218464e-14
+  },
+  {
+    "family": "contact",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 7.549516567451064e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 1.5987211554602254e-14
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 6.217248937900877e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 6.328271240363392e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 8.992806499463768e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 3.219646771412954e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 9.769962616701378e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 5.995204332975845e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "blackbody",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.2823075934420558e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 6.661338147750939e-16
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.3766765505351941e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.1657341758564144e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 6.661338147750939e-16
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.0658141036401503e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 6.661338147750939e-16
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "Cousins:R",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.0880185641326534e-14
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "Cousins:R",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:u",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 83,
+    "max_absolute_error": 6.328271240363392e-15
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:u",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 6.439293542825908e-15
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:z",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.9206858326015208e-14
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "SDSS:z",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  }
+]

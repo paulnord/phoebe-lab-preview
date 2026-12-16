@@ -1,4 +1,4 @@
-# Examples picker (v0.2.2 development)
+# Examples picker (v0.2.3 development)
 
 Select **Examples** to browse Geometry demos and Observed binaries. Native Colab also offers **Compare filters** and Hot compact binaries. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
@@ -56,7 +56,7 @@ The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calc
 observations. Examples start with their supported matched band or their existing
 labeled proxy. Choose the observed filter separately when loading a text curve.
 If the chosen band cannot be calculated for the current atmosphere, no curve is
-substituted. The development notebook offers 17 general model filters. [Thirteen support instant previews](INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). For Cousins R and SDSS u, i and z, release a slider to recalculate with native PHOEBE. The first calculation downloads and verifies that filter’s table. Each contains blackbody, CK2004 and TMAP sdO data.
+substituted. The development notebook offers 17 general model filters. For Cousins R and SDSS u, i and z, the [validated previews](filters-20261216/optical/README.md#development-availability) depend on geometry and atmosphere. The menu shows only the methods available for that combination. Release a slider to recalculate with native PHOEBE. The first calculation downloads and verifies that filter’s table. Each contains blackbody, CK2004 and TMAP sdO data.
 The V693 Cas example opens in TESS. Imported curves in these filters start in their declared band.
 The Th 3-15 OGLE I and PHR J1040−5417 Gaia G presets start with two blackbodies.
 A CK2004 companion enables experimental previews where its atmosphere table covers the star.

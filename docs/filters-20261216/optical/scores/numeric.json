@@ -1,0 +1,250 @@
+{
+  "Cousins:R": {
+    "blackbody": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "contact": {
+      "corrected": {
+        "blind": "sample",
+        "validation": "sample, pooled"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "detached": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_primary": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_secondary": {
+      "corrected": {
+        "blind": "sample",
+        "validation": "pooled"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "tmap_sdO": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    }
+  },
+  "SDSS:i": {
+    "blackbody": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "contact": {
+      "corrected": {
+        "blind": "sample",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "detached": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_primary": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_secondary": {
+      "corrected": {
+        "blind": "sample",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "tmap_sdO": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    }
+  },
+  "SDSS:u": {
+    "blackbody": {
+      "corrected": {
+        "blind": "",
+        "validation": "coverage"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "contact": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "detached": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_primary": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_secondary": {
+      "corrected": {
+        "blind": "sample",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "tmap_sdO": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    }
+  },
+  "SDSS:z": {
+    "blackbody": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "contact": {
+      "corrected": {
+        "blind": "sample",
+        "validation": "sample, pooled"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "detached": {
+      "corrected": {
+        "blind": "",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_primary": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "semi_secondary": {
+      "corrected": {
+        "blind": "sample",
+        "validation": ""
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    },
+    "tmap_sdO": {
+      "corrected": {
+        "blind": "sample, pooled, p95",
+        "validation": "sample, pooled, p95"
+      },
+      "release_direct": {
+        "blind": "",
+        "validation": ""
+      }
+    }
+  }
+}

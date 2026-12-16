@@ -8,6 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 from examples_picker_helpers import load_example
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())
 DATA = json.loads((ROOT / "site/examples/filter-comparison.json").read_text())
 
 
@@ -36,7 +37,13 @@ def check_filters(url):
                 )
                 expect(select).to_have_value(band)
                 expect(save).to_be_enabled(timeout=155000)
-                expect(page.locator("#multiband-controls")).to_be_hidden()
+                options = RELEASE["validated"][band]["detached"]
+                method = page.locator("#multiband-method")
+                assert set(method.evaluate("s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)")) == set(options)
+                if options:
+                    expect(method).to_have_value("corrected" if "corrected" in options else "direct")
+                else:
+                    expect(page.locator("#multiband-controls")).to_be_hidden()
                 expect(page.locator("#fit-button")).to_be_enabled()
                 expect(page.locator("#passband-comparison")).to_have_text(
                     f"Observed: {label} · Model: {label}"
@@ -80,6 +87,23 @@ def check_filters(url):
             expect(page.locator("#fit-button")).to_be_disabled()
             expect(page.locator("#multiband-controls")).to_be_visible()
             expect(save).to_be_enabled(timeout=155000)
+            # Published observations are a separate import and display check.
+            # Preserve the Cousins I identification, original HJD and differential magnitudes.
+            observed = ROOT / "site/examples/observed-sz-her-cousins-i.csv"
+            page.locator("#import-button").click()
+            page.locator("#data-file").set_input_files(observed)
+            page.locator("#import-passband").select_option("Cousins:I")
+            page.locator("#x-kind").select_option("time")
+            page.locator("#y-kind").select_option("magnitude")
+            page.locator("#import-period").fill("0.8180837")
+            page.locator("#import-epoch").fill("2454588.167997")
+            page.locator("#load-file-button").click()
+            expect(page.locator("#dataset-name")).to_have_text(observed.name)
+            expect(select).to_have_value("Cousins:I")
+            expect(save).to_be_enabled(timeout=155000)
+            count = page.locator("#light-curve").evaluate("c=>c.chart.data.phase.length")
+            assert count == len(observed.read_text().splitlines())-1 == 417
+            print("SZ Her import verified", count, "Cousins I samples")
             assert not errors, errors
             print("Cross-filter fit disabled and SDSS r preview restored.", flush=True)
         except Exception:

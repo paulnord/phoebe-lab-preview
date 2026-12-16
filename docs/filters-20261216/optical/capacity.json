@@ -1,0 +1,26 @@
+{
+  "cabbage": {
+    "cpu": 32,
+    "available_gib": 116.50737762451172,
+    "load": 6.8095703125,
+    "workers": 21
+  },
+  "ada": {
+    "cpu": 32,
+    "available_gib": 118.22660827636719,
+    "load": 5.69384765625,
+    "workers": 26
+  },
+  "boole": {
+    "cpu": 32,
+    "available_gib": 121.53531265258789,
+    "load": 5.88525390625,
+    "workers": 26
+  },
+  "somerville": {
+    "cpu": 32,
+    "available_gib": 86.17205810546875,
+    "load": 5.07958984375,
+    "workers": 23
+  }
+}
