@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2.1 · OU 5';
+  if (label) label.textContent = 'DEV 0.2.2 · 17 FILTERS';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -156,14 +156,15 @@ function updateBandControls(){
     !colabNativeMode?'Open the native Colab notebook for more filters.':
     bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':
     wfc?'TMAP sdO + CK2004 · native only. Each residual uses the logged exposure time. Load another Ou 5 example to switch WFC data.':
+    !CLASSIC_BANDS.includes(band)?'Native PHOEBE only. Release the slider to calculate the curve.':
     state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
     band==='Kepler:mean'?'Instantaneous Kepler response. Exposure and dilution are unmodeled.':'Native PHOEBE runs in the selected band.';
   const method=$('multiband-method');
   $('multiband-controls').hidden=!state.dataset || !canPreviewBand();
   method.disabled=state.fitting;
   method.options[0].textContent=band==='Johnson:V'?'Classic V':'Classic + Δ';
-  $('multiband-help').textContent=method.value==='direct'?'13-filter update · experimental Direct preview.':
-    band==='Johnson:V'?'Try Direct in the 13-filter update.':'Experimental · adds a correction to Classic V.';
+  $('multiband-help').textContent=method.value==='direct'?'Experimental · predicts this filter directly.':
+    band==='Johnson:V'?'Try Direct for an independent preview.':'Experimental · adds a correction to Classic V.';
   const line=$('passband-comparison');
   line.textContent=bandDescription();line.hidden=!state.dataset;
 }
@@ -903,7 +904,7 @@ function updateControlValues() {
     : 'Watch the relative depths of the two eclipses.';
   const mode=modeOf(state.parameters),contact=mode==='contact',semi=mode==='semi';
   $('geometry-'+mode).checked=true;$('donor').value=state.parameters.donor;$('donor-row').hidden=!semi;
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
   $('geometry-explanation').textContent=contact
     ? 'Contact: one fill-out factor controls the connected common envelope.'
     : semi
@@ -1091,7 +1092,7 @@ function unavailableReason() {
   if(bandUnavailable() && !observationsOnly())return 'No live '+bandLabel(selectedBand())+' curve with these settings';
   if(examplesOnly())return state.dataset?.saved_starter ? 'Saved starter · live calculations unavailable' : 'Published observations only · no matched native passband for this example';
   if(usesMultiband())return (multiband.reason() || 'Preview unavailable')+' · release for native PHOEBE';
-  if(selectedBand()!=='Johnson:V')return 'No instant preview in '+selectedBand()+' · release for native PHOEBE';
+  if(selectedBand()!=='Johnson:V')return 'No instant preview in '+bandLabel(selectedBand())+' · release for native PHOEBE';
   if(isHot(state.parameters))return 'No validated instant preview for these settings · release for native PHOEBE';
   const invalid=unphysicalReason();if(invalid)return invalid;
   if(state.parameters.primary_mass!==1.2 || state.parameters.primary_teff!==6300)
@@ -1200,7 +1201,7 @@ function setBusy(busy,fitting=false) {
   updateBandControls();
   $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('browse-examples').disabled=fitting||!exampleCatalogReady;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
   $('donor').disabled=fitting;$('distortion').disabled=fitting || modeOf(state.parameters)!=='detached';$('irradiation').disabled=fitting;
 }
 
@@ -2021,6 +2022,9 @@ function bindEvents() {
   $('import-button').onclick=()=>{$('import-error').textContent='';$('import-dialog').showModal();};
   $('x-kind').onchange=()=>$('timing-options').hidden=$('x-kind').value!=='time';
   $('data-file').onchange=async(e)=>{
+    // Hide the previous file's fields while reading. A new passband choice
+    // must belong to the file that will actually be loaded.
+    parsedFile=null;$('import-options').hidden=true;$('load-file-button').disabled=true;
     const file=e.target.files[0];if(!file)return;$('import-error').textContent='';
     try {
       if(/\.(phoebe|bundle|out|ps|model)$/i.test(file.name)) {
@@ -2029,6 +2033,7 @@ function bindEvents() {
       }
       if(file.size>5000000 && !file.name.toLowerCase().endsWith('.json'))throw Error('Choose a file smaller than 5 MB.');
       const text=await file.text();
+      if(e.target.files[0]!==file)return;
       if(file.name.toLowerCase().endsWith('.json')) {
         const project=JSON.parse(text);
         if(isNativeProjectJson(project)){

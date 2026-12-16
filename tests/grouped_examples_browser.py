@@ -23,7 +23,8 @@ HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").r
 CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
 FILTER_DATA = json.loads((ROOT / "site/examples/filter-comparison.json").read_text())
 FILTERS = {"filter-" + band.lower().replace(":", "-"): band for band in
-           json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())["bands"]}
+           FILTER_DATA["curves"]}
+assert len(FILTERS)==17 and {"Cousins:R","SDSS:u","SDSS:i","SDSS:z"} <= set(FILTERS.values())
 SZ_HER = {"observed-sz-her-b": ("Johnson:B", 435), "observed-sz-her": ("Johnson:V", 437),
           "observed-sz-her-i": ("Cousins:I", 417)}
 

@@ -16,7 +16,14 @@ def rows(name):
 def test_filter_comparison_covers_the_native_filters_on_one_phase_grid():
     data = json.loads((EXAMPLES / "filter-comparison.json").read_text())
     manifest = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())
-    assert set(data["curves"]) == set(manifest["bands"])
+    extra = {"Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z"}
+    assert len(manifest["bands"]) == 13 and extra.isdisjoint(manifest["bands"])
+    assert set(data["curves"]) == set(manifest["bands"]) | extra
+    assert len({curve["table_sha256"] for curve in data["curves"].values()}) == 17
+    sloan = [data["curves"]["SDSS:" + b] for b in "ugriz"]
+    for blue, red in zip(sloan, sloan[1:]):
+        assert blue["wavelength_nm"] < red["wavelength_nm"]
+        assert blue["flux"][0] > red["flux"][0]
     assert data["phase"] == [i / 256 - .5 for i in range(256)]
     assert data["phoebe"] == "2.5.4" and data["ntriangles"] == 1500
     assert data["truth"]["eccentricity"] == 0
