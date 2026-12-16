@@ -526,3 +526,5 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
   border-radius: 4px;
   font-size: 11px;
 }
+
+.orbit-temperature-controls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}

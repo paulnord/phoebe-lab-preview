@@ -4,6 +4,8 @@
 
 **[13-filter Direct update](docs/DIRECT_13.md)** · Run all cells and choose **Surface physics → Instant preview → Direct**. Classic V remains the default.
 
+**View stars & orbit → Surface temperature (estimate)** adds an optional heat map with two palettes, three scales, and adjustable gamma. It is off by default and does not affect the light curve or fit.
+
 Open **Examples → Compare filters**. See both eclipses of one simulated binary in all 13 filters. Try Johnson U and Johnson J, then choose **Load example** to run the selected band. For measured light curves, open **Observed binaries → SZ Herculis** and choose Johnson B, Johnson V or Cousins I. [How the examples work](docs/EXAMPLES_PICKER.md#compare-filters)
 
 To change just the model filter, use **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
