@@ -5,7 +5,7 @@ import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {previewDownload, previewIndicator} from './preview-download.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=filter-demos';
+import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-observed-1';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -22,7 +22,7 @@ import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
 import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=instant-preview-guide1';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
-import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=sz-her-bvi';
+import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=025-observed-1';
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-selector1';
 import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
@@ -2351,12 +2351,12 @@ const picker=$('example-choice');
 if(colabNativeMode){
   const filtersReady=preloadFilterExamples(picker).catch(error=>console.warn('Filter examples unavailable',error));
   const szHerV=picker.querySelector('option[value="observed-sz-her"]');
-  for(const key of ['observed-sz-her-b','observed-sz-her','observed-sz-her-i']){
+  for(const key of ['observed-sz-her-b','observed-sz-her','observed-sz-her-i','observed-sz-her-r']){
     const preset=OBSERVATION_EXAMPLES[key];
     const option=key===szHerV.value?szHerV:new Option(preset.name,key);
     option.dataset.szHerBand=bandLabel(preset.passband);
     if(key==='observed-sz-her-b')szHerV.before(option);
-    if(key==='observed-sz-her-i')szHerV.after(option);
+    if(key==='observed-sz-her-r'||key==='observed-sz-her-i')szHerV.after(option);
   }
   const staged=globalThis.PHOEBE_COLAB_NATIVE?.passbands?.['Bolometric:900-40000'];
   if(staged){

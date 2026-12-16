@@ -18,6 +18,8 @@ BASE = set(GEOMETRY_DEMOS) | {
     "observed-sz-her", "observed-v1128-tau", "examples/observed-v2612-oph.json",
     "examples/observed-v693-cas-tess.json",
 }
+V1128_EXTRA = {'observed-v1128-tau-b': ('Johnson:B', 555), 'observed-v1128-tau-r': ('Cousins:R', 617)}
+MORE_OBSERVED = {'examples/observed-j0016-sdss-u.json': 60, 'examples/observed-j0016-sdss-g.json': 60, 'examples/observed-j0016-sdss-r.json': 61, 'examples/observed-j0016-sdss-i.json': 61, 'examples/observed-j0016-sdss-z.json': 60, 'examples/observed-j0154-sdss-g.json': 61, 'examples/observed-j0154-sdss-r.json': 64, 'examples/observed-j0154-sdss-i.json': 63, 'examples/observed-j0154-sdss-z.json': 60, 'examples/observed-abcas-tess-s18.json': 3691, 'examples/observed-kw-per-johnson-u.json': 1196, 'examples/observed-kw-per-johnson-b.json': 1292, 'examples/observed-kw-per-johnson-v.json': 1295, 'examples/observed-as-eri-tess-s4.json':3684, 'examples/observed-j0154-2mass-j.json': 2961, 'examples/observed-j0154-2mass-h.json': 2962, 'examples/observed-j0154-2mass-k.json': 2956}
 HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]
        if not row["path"].startswith("examples/hot-synthetic-")}
 CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
@@ -26,7 +28,7 @@ FILTERS = {"filter-" + band.lower().replace(":", "-"): band for band in
            FILTER_DATA["curves"]}
 assert len(FILTERS)==21 and {"Cousins:R","SDSS:u","SDSS:i","SDSS:z","2MASS:J","2MASS:H","2MASS:Ks","INTWFC:i"} <= set(FILTERS.values())
 SZ_HER = {"observed-sz-her-b": ("Johnson:B", 435), "observed-sz-her": ("Johnson:V", 437),
-          "observed-sz-her-i": ("Cousins:I", 417)}
+          "observed-sz-her-r": ("Cousins:R", 439), "observed-sz-her-i": ("Cousins:I", 417)}
 
 
 class CatalogProbe(ProbeKernel):
@@ -69,7 +71,7 @@ def main():
             dialog = page.locator("#examples-dialog")
             expect(dialog).to_be_visible()
             keys = set(dialog.locator("input[type=radio]").evaluate_all("a=>a.map(x=>x.value)"))
-            assert keys == BASE | HOT | set(FILTERS) | set(SZ_HER) | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
+            assert keys == BASE | HOT | set(V1128_EXTRA) | set(MORE_OBSERVED) | set(FILTERS) | set(SZ_HER) | {"examples/observed-g2837.json", "hot-g2837-preview"}, keys
             count = len(kernel.calls)
             dialog.get_by_text("Compare filters", exact=True).click()
             comparison = dialog.locator(".filter-comparison")
@@ -82,8 +84,9 @@ def main():
             assert len(kernel.calls) == count
             dialog.get_by_text("Compare filters", exact=True).click()
             dialog.get_by_text("Observed binaries", exact=True).click()
+            dialog.get_by_text("Detached", exact=True).click()
             dialog.get_by_text("Kepler · KIC 4544587", exact=True).click()
-            dialog.get_by_text("Unfolded", exact=True).click()
+            dialog.get_by_text("Kepler · Unfolded", exact=True).click()
             assert len(kernel.calls) == count
             expect(page.locator("#dataset-name")).to_have_text("Example binary")
             page.keyboard.press("Escape")
@@ -113,6 +116,13 @@ def main():
                 assert not data["synthetic"] and "sigma" not in data and len(data["x"]) == count
                 assert data["observed_passband"] == case["parameters"]["model_passband"] == band
                 assert data["period"] == .8180837 and data["epoch"] == 2454588.167997
+            for key, (band, n) in V1128_EXTRA.items():
+                load_example(page,key)
+                expect(picker).to_have_value(band)
+                expect(export).to_be_enabled(timeout=15000)
+                data=kernel.inputs[-1]["dataset"]
+                assert len(data["x"]) == n and not data["synthetic"] and data["observed_passband"] == band
+                assert data["period"] == .305371 and data["epoch"] == 2454842.4996855
             for key, (geometry, donor, q) in GEOMETRY_DEMOS.items():
                 load_example(page, key)
                 selected_name = json.loads((ROOT / "site" / key).read_text())["name"]
@@ -144,6 +154,20 @@ def main():
             count = len(kernel.calls)
             page.wait_for_timeout(200)
             assert len(kernel.calls) == count, "observations-only example triggered compute"
+            for suffix, band, n in [('bp','BP',47), ('rp','RP',48)]:
+                calls = len(kernel.calls)
+                load_example(page, f'examples/observed-phr1040-gaia-{suffix}.json')
+                expect(page.locator("#dataset-name")).to_contain_text('Gaia DR3 ' + band)
+                expect(page.locator("#fit-button")).to_be_disabled()
+                expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
+                assert len(kernel.calls) == calls
+            for key,n in MORE_OBSERVED.items():
+                calls = len(kernel.calls)
+                load_example(page,key)
+                expect(page.locator("#dataset-name")).to_contain_text('AS Eridani' if 'as-eri' in key else 'AB Cassiopeiae' if 'abcas' in key else 'SDSS J001641.03' if 'j0016' in key else 'KW Per' if 'kw-per' in key else '2MASS J01542930+0053266')
+                expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
+                expect(page.locator("#fit-button")).to_be_disabled()
+                assert len(kernel.calls) == calls
             # Matched-band targets compute on release. K2 sends no compute.
             for slug, name, count, band in (
                 ("th315-ogle-i", "Th 3-15 · OGLE I", 396, "OGLE-IV:I"),
@@ -242,7 +266,7 @@ def main():
             options = public.locator("#examples-dialog input[type=radio]")
             expect(public.locator("#examples-dialog")).to_be_visible()
             plain_keys = set(options.evaluate_all("a=>a.map(x=>x.value)"))
-            assert plain_keys == BASE, (plain_keys-BASE, BASE-plain_keys)
+            assert plain_keys == BASE | set(V1128_EXTRA) | set(MORE_OBSERVED), plain_keys
             expect(public.locator("#examples-groups")).not_to_contain_text("Hot compact binaries")
             browser.close()
     finally:

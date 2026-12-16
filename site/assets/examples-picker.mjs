@@ -29,21 +29,41 @@ export async function preloadFilterExamples(select) {
 }
 
 const observed={
-  'examples/kepler-4544587.json':['Kepler · KIC 4544587','Folded','Kepler · 29.4 min cadence · RVs'],
-  'examples/kepler-4544587-time.json':['Kepler · KIC 4544587','Unfolded','Kepler · 29.4 min cadence · RVs'],
-  'kepler-tuned':['Kepler · KIC 4544587','Tuned starting model','Kepler · 29.4 min cadence · RVs'],
-  'observed-sz-her':['Ground-based Johnson V','SZ Her','Semi-detached · secondary fills its lobe'],
-  'observed-v1128-tau':['Ground-based Johnson V','V1128 Tau','Contact'],
-  'examples/observed-v2612-oph.json':['Ground-based Johnson V','V2612 Oph','Contact · RVs'],
-  'examples/observed-v693-cas-tess.json':['TESS','V693 Cas','Contact · TESS photometry'],
+  'examples/observed-abcas-tess-s18.json':['Semi-detached', 'AB Cassiopeiae', 'TESS Sector 18', 'TESS SAP photometry · every fourth retained sample · observations only'],
+  'examples/observed-j0154-sdss-z.json':['Detached', '2MASS J01542930+0053266', 'SDSS z', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-i.json':['Detached', '2MASS J01542930+0053266', 'SDSS i', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-r.json':['Detached', '2MASS J01542930+0053266', 'SDSS r', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-g.json':['Detached', '2MASS J01542930+0053266', 'SDSS g', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-z.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS z', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-i.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS i', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-r.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS r', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-g.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS g', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-u.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS u', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-kw-per-johnson-v.json':['Near-contact', 'KW Per', 'Johnson V', 'Published phase photometry · observations only'],
+  'examples/observed-kw-per-johnson-b.json':['Near-contact', 'KW Per', 'Johnson B', 'Published phase photometry · observations only'],
+  'examples/observed-kw-per-johnson-u.json':['Near-contact', 'KW Per', 'Johnson U', 'Published phase photometry · observations only'],
+  'observed-v1128-tau-r':['Contact', 'V1128 Tau', 'Cousins R', 'Published photometry'],
+  'observed-v1128-tau-b':['Contact', 'V1128 Tau', 'Johnson B', 'Published photometry'],
+  'examples/observed-as-eri-tess-s4.json':['Semi-detached','AS Eridani','TESS Sector 4','MAST SPOC photometry · observations only'],
+  'examples/observed-j0154-2mass-k.json':['Detached','2MASS J01542930+0053266','2MASS Ks','IRSA calibration time series · observations only'],
+  'examples/observed-j0154-2mass-h.json':['Detached','2MASS J01542930+0053266','2MASS H','IRSA calibration time series · observations only'],
+  'examples/observed-j0154-2mass-j.json':['Detached','2MASS J01542930+0053266','2MASS J','IRSA calibration time series · observations only'],
+  'examples/kepler-4544587.json':['Detached','Kepler · KIC 4544587','Kepler · Folded','29.4 min cadence · RVs'],
+  'examples/kepler-4544587-time.json':['Detached','Kepler · KIC 4544587','Kepler · Unfolded','29.4 min cadence · RVs'],
+  'kepler-tuned':['Detached','Kepler · KIC 4544587','Kepler · Tuned starting model','29.4 min cadence · RVs'],
+  'observed-sz-her':['Semi-detached','SZ Herculis','Johnson V','Published photometry · secondary fills its lobe'],
+  'observed-v1128-tau':['Contact','V1128 Tau','Johnson V','Published photometry'],
+  'examples/observed-v2612-oph.json':['Contact','V2612 Oph','Johnson V','Published photometry · RVs'],
+  'examples/observed-v693-cas-tess.json':['Contact','V693 Cas','TESS','Published photometry'],
 };
 const hotNames={
   m31:'M 3-1',th315:'Th 3-15',phr1040:'PHR J1040−5417',g2837:'PN G283.7−05.1',abell46:'Abell 46 / V477 Lyr',
   abell63:'Abell 63 / UU Sge',ou5:'Ou 5',hen211:'Hen 2-11',hen2155:'Hen 2-155',
 };
 const hotOrder=Object.keys(hotNames);
-const geometry='Geometry demos', binaries='Observed binaries', hot='Hot compact binaries';
-const sections=[compare,geometry,binaries,hot];
+const geometry='Geometry', binaries='Observed binaries', simulated='Simulated examples', hot='Hot compact binaries';
+const sections=[binaries,simulated];
+const categories={ [binaries]:['Detached','Semi-detached','Contact',hot,'Near-contact','Unclassified'],[simulated]:[geometry,compare] };
 const geometryDemos={
   'examples/demo-semi-primary.json':['Semi-detached','Primary fills its Roche lobe'],
   'examples/demo-semi-secondary.json':['Semi-detached','Secondary fills its Roche lobe'],
@@ -54,16 +74,16 @@ const geometryDemos={
 export function exampleEntry(option) {
   const key=option.value,label=option.textContent;
   const demo=filterExamples.get(key);
-  if(demo)return {section:compare,group:'',key,label,demo};
-  if(option.dataset.szHerBand)return {section:binaries,group:'SZ Herculis',key,
+  if(demo)return {section:simulated,category:compare,group:'',key,label,demo};
+  if(option.dataset.szHerBand)return {section:binaries,category:'Semi-detached',group:'SZ Herculis',key,
     label:option.dataset.szHerBand,detail:'Published photometry · semi-detached · secondary fills its lobe'};
   if(geometryDemos[key]){
     const [group,title]=geometryDemos[key];
-    return {section:geometry,group,key,label:title,detail:'Simulated Johnson V'};
+    return {section:simulated,category:geometry,group,key,label:title,detail:'Simulated Johnson V'};
   }
   if(observed[key]){
-    const [group,title,detail]=observed[key];
-    return {section:binaries,group,key,label:title,detail};
+    const [category,group,title,detail]=observed[key];
+    return {section:binaries,category,group,key,label:title,detail};
   }
   if(option.parentElement?.id==='hot-example-group'){
     // Keep these regression fixtures in the loader for existing links, not in the menu.
@@ -81,9 +101,9 @@ export function exampleEntry(option) {
       detail='Ground-based V observations · Johnson V model proxy';
       title='JKT V';
     }
-    return {section:hot,group,key,label:title,detail};
+    return {section:binaries,category:hot,group,key,label:title,detail};
   }
-  return {section:geometry,group:'Detached',key,label,detail:'Simulated Johnson V'};
+  return {section:simulated,category:geometry,group:'Detached demos',key,label,detail:'Simulated Johnson V'};
 }
 
 export function bindExamplesPicker(loadExample) {
@@ -140,23 +160,28 @@ export function bindExamplesPicker(loadExample) {
       .map(exampleEntry).filter(Boolean);
     const added=new Map();
     for(const section of sections){
-      const members=entries.filter(entry=>entry.section===section);
+      const sectionEntries=entries.filter(entry=>entry.section===section);
+      if(!sectionEntries.length)continue;
+      const outer=disclosure(groups,section);outer.className='examples-section';
+      const inner=element('div',null,outer);
+      for(const category of categories[section]){
+      const members=sectionEntries.filter(entry=>entry.category===category);
       if(!members.length)continue;
-      const collection=disclosure(groups,section);collection.className='examples-section';
+      const collection=disclosure(inner,category);
       const body=element('div',null,collection);
       const names=[...new Set(members.map(entry=>entry.group))];
-      if(section===compare){
+      if(category===compare){
         collection.classList.add('filter-comparison');
         element('p','One simulated binary in '+members.length+' filters. Each curve uses the same scale. The percentages show how much light is lost at each eclipse.',body);
         filterRow(body);
       }
-      if(section===hot)names.sort((a,b)=>{
+      if(category===hot)names.sort((a,b)=>{
         const order=name=>{const i=hotOrder.findIndex(key=>hotNames[key]===name);return i<0?100:i;};
         return order(a)-order(b);
       });
       for(const name of names){
         const subgroup=members.filter(entry=>entry.group===name);
-        const nest=name&&(section!==hot||subgroup.length>1);
+        const nest=Boolean(name);
         const list=element('div',null,nest?disclosure(body,name):body);list.className='examples-choices';
         for(const entry of subgroup){
           const label=element('label',null,list);label.className='example-card';
@@ -172,6 +197,7 @@ export function bindExamplesPicker(loadExample) {
           added.set(entry.key,{radio,entry});
         }
       }
+    }
     }
     const current=added.get(select.value)??added.values().next().value;
     if(!current)return;

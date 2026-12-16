@@ -1,6 +1,6 @@
-# Examples picker (v0.2.4 development)
+# Examples picker (v0.2.5 development)
 
-Select **Examples** to browse Geometry demos and Observed binaries. Native Colab also offers **Compare filters** and Hot compact binaries. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
+Select **Examples** to browse **Observed binaries** first, grouped by geometry and target, then **Simulated examples**. Native Colab adds Hot compact binaries and **Simulated examples → Compare filters**. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
 ### Compare filters
 
@@ -25,7 +25,7 @@ For an inclination recovery check, change the starting inclination from 87.5° t
 
 Add missing examples with `python tools/generate_filter_examples.py` or rebuild the entire file with `python tools/generate_filter_examples.py --all` under PHOEBE 2.5.4 with the Dev 0.2 tables in `PHOEBE_PBDIR`. The file records the generating parameters, mesh, phase grid and passband fingerprints. Native deep links use the lower-case passband key with a hyphen, for example `?example=filter-johnson-j`.
 
-For measured curves, open **Observed binaries → SZ Herculis**. Johnson B, Johnson V and Cousins I share one starting geometry and ephemeris. Each uses the original observation times for its filter. See the [photometry notes](../site/examples/OBSERVATIONS.md#semi-detached-sz-herculis).
+For measured curves, open **Observed binaries → Semi-detached → SZ Herculis**. Johnson B/V and Cousins R/I share one starting geometry and ephemeris. Each uses the original observation times for its filter. See the [photometry notes](../site/examples/OBSERVATIONS.md#semi-detached-sz-herculis).
 
 ### Geometry and other examples
 
@@ -47,10 +47,18 @@ optional G283.7 preview preset still requires matching passband fingerprints.
 
 Browser integration: `python tests/grouped_examples_browser.py`.
 
+### Additional measured examples
+
+- **V1128 Tau:** Johnson B (555), Johnson V (690) and Cousins R (617); matched-band native models start from the same documented geometry. [Published CCD photometry](https://doi.org/10.1088/0004-6256/148/6/126).
+- **KW Per:** Johnson U/B/V, near-contact, observations only; phases are the original [published phase columns](https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J/A%2BA/373/950/table4&-out.all=1&-out.max=unlimited), without invented times.
+- **AB Cas and AS Eri:** matched TESS SPOC aperture-photometry samples, each displaying every fourth accepted quality-zero measurement across the sector. Phase alignment uses each example's documented ephemeris. Observations only.
+- **2MASS J01542930+0053266:** detached system with near-infrared [2MASS calibration J/H/Ks](https://doi.org/10.26131/IRSA106) and optical SDSS Stripe 82 bands. The archive labels are retained; 2MASS J is not Johnson J. Observations only.
+- **SDSS J001641.03−000925.2:** short-period contact candidate with SDSS u/g/r/i/z. The [Stripe 82 archive](https://faculty.washington.edu/ivezic/sdss/catalogs/S82variables.html) supplies photometry and measurement errors. Display times assume the archive's MJD is UTC and are not precision eclipse timings. Observations only.
+
 ### Additional observed hot binaries
 
 - **Th 3-15:** [OGLE-IV Cousins I](https://www.astrouw.edu.pl/ogle/ogle4/OCVS/blg/short_period_ecl/phot/I/OGLE-BLG-ECL-000009.dat), 396 magnitudes and formal uncertainties, and two MAST Kepler/K2 PDCSAP time series (Campaign 11a: 1,043; 11b: 2,012) for EPIC 251248559. K2 uses the [Jacoby et al. orbital period](https://doi.org/10.1093/mnras/stab2045) and its own display epoch and normalization. K2 exposures are long relative to the period and the aperture is strongly diluted; these datasets are intentionally separate from OGLE.
-- **PHR J1040−5417:** 46 quality-selected [Gaia DR3 G epochs](https://www.cosmos.esa.int/web/gaia/dr3) for source 5353877945092382336. Phase zero is illustrative, not an observed eclipse time. The overlapping DR2 release is not a second independent light curve.
+- **PHR J1040−5417:** 46 quality-selected [Gaia DR3 G epochs](https://www.cosmos.esa.int/web/gaia/dr3) for source 5353877945092382336. The same source also provides 47 BP and 48 RP observations, shown as observations only. Phase zero is illustrative, not an observed eclipse time. The overlapping DR2 release is not a second independent light curve.
 
 The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calculation when loaded and when a slider is released. Both stars are modeled as blackbodies with manual limb darkening in the observed band. PHOEBE fetches the two small official blackbody tables on first use, without changing the Johnson V startup. The trial parameters are in Dataset details. A saved starter can show while the first native run is pending; it is not a published solution. The Gaia points do not constrain the depth of the model eclipse. Automatic fitting and instant previews are unavailable for these two-blackbody presets. The K2 light curves remain observations only: no smearing/dilution model has been applied. No raw images or spectra are bundled.
 
@@ -70,7 +78,7 @@ The header and printout label cross-filter comparisons. Fitting requires matchin
 
 ### Ou 5
 
-Open **Examples → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
+Open **Examples → Observed binaries → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
 
 To try a different passband, keep the WFC observations loaded and change **Surface physics → Model passband**. The original heating efficiency stays fixed. **Shape only** means that the observed and modeled filters differ. Automatic fitting stays disabled for hot primaries.
 
