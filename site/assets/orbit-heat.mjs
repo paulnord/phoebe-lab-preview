@@ -22,9 +22,22 @@ const palettes={
   thermal:[[36,21,79],[96,48,128],[155,59,118],[201,80,85],[233,117,52],[245,182,66]],
   rainbow:[[58,25,130],[29,87,217],[0,176,219],[52,189,83],[249,221,43],[224,49,40]],
 };
-export function temperatureColor(value,min,max,mode='thermal'){
+const clamp01=t=>Math.max(0,Math.min(1,t));
+const exponent=g=>Number.isFinite(g)&&g>0?g:1;
+export function heatFraction(value,min,max,scale='linear',gamma=1){
+  if(!(max>min))return 0;
+  const raw=scale==='log'&&min>0?
+    Math.log(Math.max(min,value)/min)/Math.log(max/min):(value-min)/(max-min);
+  return clamp01(raw)**exponent(gamma);
+}
+export function heatValueAtColor(f,min,max,scale='linear',gamma=1){
+  if(!(max>min))return min;
+  const raw=clamp01(f)**(1/exponent(gamma));
+  return scale==='log'&&min>0?min*(max/min)**raw:min+(max-min)*raw;
+}
+export function temperatureColor(value,min,max,mode='thermal',scale='linear',gamma=1){
   const palette=mode==='rainbow'?palettes.rainbow:palettes.thermal;
-  const t=Math.max(0,Math.min(1,(value-min)/Math.max(1,max-min)))*(palette.length-1);
+  const t=heatFraction(value,min,max,scale,gamma)*(palette.length-1);
   const lo=Math.floor(t),hi=Math.ceil(t),f=t-lo;
   return 'rgb('+palette[lo].map((v,i)=>Math.round(v*(1-f)+palette[hi][i]*f)).join(',')+')';
 }
