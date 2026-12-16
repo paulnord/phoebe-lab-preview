@@ -46,7 +46,20 @@ SURVEY_SHA256 = {
 }
 CLASSIC_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
                  "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J", *SURVEY_SHA256)
-MODEL_BANDS = CLASSIC_BANDS
+WFC_BANDS = ("INTWFC:g", "INTWFC:r", "INTWFC:i")
+MODEL_BANDS = CLASSIC_BANDS + WFC_BANDS
+
+
+@lru_cache(maxsize=1)
+def _ou5():
+    path = Path(__file__).with_name("ou5_native.py")
+    spec = importlib.util.spec_from_file_location("phoebe_lab_ou5", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+
 # All non-V filters require the full native corpus table profile.
 MULTIBAND_CONTENT = ("blackbody:Inorm", "ck2004:Imu", "ck2004:Inorm", "ck2004:ld", "ck2004:ldint",
                      "tmap_sdO:Imu", "tmap_sdO:Inorm", "tmap_sdO:ld", "tmap_sdO:ldint")
@@ -409,6 +422,9 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
 def _ensure_matched_band(band):
     if band not in MODEL_BANDS or band == "Johnson:V" or sys.platform == "emscripten":
         raise ValueError("This matched passband is available only in native Colab.")
+    if band in WFC_BANDS:
+        _ou5().reference(band)
+        return _ou5().MANIFEST[band]["table_sha256"]
     import ast
     import tempfile
     import urllib.request
@@ -456,7 +472,7 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
     atm = p["hot_atmosphere"]
     band = p.get("_matched_passband", "Johnson:V")
     pair_gravity = p.get("_paired_blackbody_gravity")
-    key = (atm, band, pair_gravity)
+    key = (atm, band, pair_gravity, p.get("_ou5", False))
     if band != "Johnson:V":
         _ensure_matched_band(band)
     if key not in _hot_bundles:
@@ -483,6 +499,8 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
             b.set_value_all("ld_func_bol", value="linear")
             b.set_value_all("ld_coeffs_bol", value=[.30])
             b.set_value("gravb_bol", component="secondary", value=pair_gravity)
+        if p.get("_ou5"):
+            _ou5().configure(b)
         _hot_bundles[key] = b
     b = _hot_bundles[key]
     b.set_value("period", component="binary", value=p["period"])
@@ -687,6 +705,11 @@ def _check_native_passband(dataset, p):
     if observed and observed not in MODEL_BANDS and "model_passband" not in p:
         raise ValueError("Choose a model passband explicitly for these observations.")
     selected = p.get("model_passband", inferred or observed or "Johnson:V")
+    if selected in WFC_BANDS or observed in WFC_BANDS:
+        if sys.platform == "emscripten" or (selected in WFC_BANDS and selected != observed):
+            raise ValueError("Choose the corresponding native Ou 5 example for this WFC band.")
+        _ou5().validate(dataset, p)
+        p["_ou5"] = True
     companion = p.get("companion_atmosphere", "blackbody" if inferred else "ck2004")
     if companion == "blackbody" and not inferred:
         raise ValueError("Two blackbodies require the Th 3-15 or PHR J1040−5417 stellar preset.")
@@ -711,12 +734,25 @@ def compute(payload):
     p = parameters(payload.get("parameters", {}))
     _check_native_passband(payload["dataset"], p)
     quality = "refined" if payload.get("quality") == "refined" else "preview"
+    if p.get("_ou5"):
+        return _ou5_result(p, quality, payload["dataset"], started, 129)
     phases, flux = _geometry(p, quality)
     return _curve_result(p, quality, phases, flux, payload["dataset"], started)
 
 
 def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
     comparison = _comparison(phases, flux, dataset, p, fitted_count)
+    return _curve_metadata(p, quality, phases, dataset, started, comparison,
+                           _cadence_average(phases, flux, phases, dataset, p) * comparison["normalization"])
+
+
+def _ou5_result(p, quality, dataset, started, count):
+    phases, curve, comparison, extra = _ou5().calculate(
+        p, dataset, quality, count, observations, _hot_primary_flux)
+    return {**_curve_metadata(p, quality, phases, dataset, started, comparison, curve), **extra}
+
+
+def _curve_metadata(p, quality, phases, dataset, started, comparison, curve):
     return {
         "parameters": {k: v for k, v in p.items() if not k.startswith("_")},
         **({"secondary_atmosphere": "blackbody", "secondary_gravb_bol": p["_paired_blackbody_gravity"]}
@@ -724,7 +760,7 @@ def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
         "passband": p.get("_matched_passband", "Johnson:V"),
         **({"passband_sha256": _ensure_matched_band(p["_matched_passband"])} if "_matched_passband" in p else {}),
         "quality": quality, "phases": phases.tolist(),
-        "model": (_cadence_average(phases, flux, phases, dataset, p) * comparison["normalization"]).tolist(),
+        "model": curve.tolist(),
         **({"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}
            if dataset.get("integration_seconds") else {}),
         "comparison": comparison, "seconds": time.perf_counter() - started,
@@ -783,6 +819,9 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
     plot_count = payload.get("plot_phases", 513)
     if type(plot_count) is not int or plot_count not in (129, 513):
         raise ValueError("Choose 129 or 513 plot phases.")
+    if p.get("_ou5"):
+        yield {"type": "result", "result": _ou5_result(p, quality, payload["dataset"], started, plot_count)}
+        return
     if p.get("hot_atmosphere"):
         phases, flux = _raw_model(p, quality, phases=np.linspace(-.5,.5,plot_count))
         result = _curve_result(p, quality, phases, flux, payload["dataset"], started, fitted_count)

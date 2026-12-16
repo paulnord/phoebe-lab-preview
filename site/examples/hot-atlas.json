@@ -60,6 +60,24 @@
     },
     {
       "id": "ou5",
+      "path": "examples/ou5-int-wfc-g.json",
+      "label": "Ou 5 · INT/WFC g (64)",
+      "detail": "Live PHOEBE · TMAP + CK2004 · 64 WFC points"
+    },
+    {
+      "id": "ou5",
+      "path": "examples/ou5-int-wfc-r.json",
+      "label": "Ou 5 · INT/WFC r (67)",
+      "detail": "Live PHOEBE · TMAP + CK2004 · 67 WFC points"
+    },
+    {
+      "id": "ou5",
+      "path": "examples/ou5-int-wfc-i.json",
+      "label": "Ou 5 · INT/WFC i (93)",
+      "detail": "Live PHOEBE · TMAP + CK2004 · 93 WFC points"
+    },
+    {
+      "id": "ou5",
       "label": "Ou 5 · Sloan g / Super-SDSS gₛ (1,515)",
       "path": "examples/hot-atlas-ou5-g.json"
     },

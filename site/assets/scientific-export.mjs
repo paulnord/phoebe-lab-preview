@@ -19,6 +19,9 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
   rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
             {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
             {name:'passband',value:result?.passband??modelBand(dataset,parameters),unit:null,role:observedBand(dataset)?(observedBand(dataset)===(result?.passband??modelBand(dataset,parameters))?'Matched to the observations':'Comparison over '+bandLabel(observedBand(dataset))+' observations'):'Observed filter not specified'});
+  if(result?.integration_method==='per_exposure_gauss_legendre')rows.push(
+    {name:'exposure_integration',value:result.integration_nodes,unit:'nodes',role:'Gauss–Legendre flux averages over individual logged exposures'},
+    {name:'magnitude_offset_points',value:result.comparison.offset_points,unit:'points',role:'WFC measurements at absolute phases 0.07 to 0.43'});
   if(dataset?.integration_seconds)rows.push({name:'integration_seconds',value:dataset.integration_seconds,
     unit:'s',role:'centered boxcar on the interpolated periodic curve'});
   if(parameters.hot_atmosphere && parameters.hot_atmosphere!=='standard'){
@@ -41,15 +44,19 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
     observations:{name:dataset?.name||null,count:dataset?.x?.length||0,
       coordinate:dataset?.x_kind||null,brightness:dataset?.y_kind||null,passband:observedBand(dataset),
       integration_seconds:dataset?.integration_seconds??null,time_system:dataset?.time_system||null,provenance:dataset?.provenance||null,
+      ...(dataset?.exposure_seconds?{exposure_seconds:dataset.exposure_seconds,
+        source_indices:dataset.source_indices,ing_runs:dataset.ing_runs}:{}),
       has_point_uncertainties:!!dataset?.sigma},
-    computation:{quality,native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
+    computation:{quality,...(result?.mesh_target?{mesh_target:result.mesh_target,source:result.source,
+      bolometric_sha256:result.bolometric_sha256,integration_method:result.integration_method}:{}),native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
       engine_version:authoritative?'PHOEBE 2.5.4':null,passband_sha256:result?.passband_sha256??null,model_phase_count:authoritative?result.phases.length:null},
     fit:result?.fit?{parameters:[...result.fit.parameters],objective_phases:result.fit.objective_phases,
       evaluations:result.fit.evaluations,converged:result.fit.converged,
       message:result.fit.message||null,uncertainties:null,
       note:'PHOEBE Lab does not estimate parameter uncertainties or uniqueness.'}:null,
     statistics:authoritative?{residual_rms:comparison?.rms??null,reduced_chi2:comparison?.reduced_chi2??null,
-      normalized_flux:true}:null,
+      ...(comparison?.weighted_rms_mag!=null?{weighted_rms_mag:comparison.weighted_rms_mag,
+        chi2_units:'magnitude',offset_points:comparison.offset_points}:{}),normalized_flux:true}:null,
   };
 }
 

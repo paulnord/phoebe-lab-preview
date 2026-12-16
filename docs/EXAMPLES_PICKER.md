@@ -1,4 +1,4 @@
-# Examples picker (v0.2.0 development)
+# Examples picker (v0.2.1 development)
 
 Select **Examples** to browse Geometry demos and Observed binaries. Native Colab also offers **Compare filters** and Hot compact binaries. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
@@ -51,3 +51,19 @@ The Th 3-15 OGLE I and PHR J1040−5417 Gaia G presets start with two blackbodie
 A CK2004 companion enables experimental previews where its atmosphere table covers the star.
 The Th 3-15 starting secondary is outside that range. The KIC 4544587 examples include a 29.4-minute average. Th 3-15 K2 remains observations only.
 The header and printout label cross-filter comparisons. Fitting requires matching filters.
+
+### Ou 5
+
+Open **Examples → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
+
+| INT/WFC filter | Exposures | Effective heating | Weighted RMS (mag) |
+|---|---:|---:|---:|
+| g | 64 | 0.67 | 0.02758 |
+| r | 67 | 0.78 | 0.01764 |
+| i | 93 | 0.97 | 0.02011 |
+
+These are fixed-parameter shape comparisons based on [Jones et al. (2022), Table 2](https://arxiv.org/html/2112.09505#S3). Each band includes two probable WFC survey exposures in addition to the targeted observations. Matching the [ING logs](https://www.ing.iac.es/astronomy/observing/inglogs.php) identified 156 WHT/ACAM measurements in the same published series. Those points use a different instrument response and are excluded here.
+
+The model uses [INT/WFC throughput curves](https://www.ing.iac.es/astronomy/instruments/wfc/performance.html#throughput), photon weighting, a TMAP sdO primary with trial helium abundance log₁₀(He) = −0.97 and a CK2004 secondary. Band-dependent heating approximates line emission. The high r and i coefficients exceed PHOEBE’s usual guidance for cool convective stars. Each comparison adjusts one magnitude offset using inverse-variance weights outside eclipse (0.07 < |phase| < 0.43). Absolute colors cannot be inferred from those offsets.
+
+The starting curve has 5,201 phases and a target of 6,000 triangles per star. For residuals, PHOEBE fluxes are averaged at 15 Gauss–Legendre nodes across each logged exposure. Editing a parameter runs native PHOEBE with five nodes and 600 triangles per star, or 15 nodes and 1,500 triangles for a refined calculation. Edits can take tens of seconds. The graph and curve CSV show the instantaneous model. The parameter export records the exposure durations and source rows. The [manifest](../site/engine/ou5/manifest.json) identifies the WFC, bolometric and reference files by SHA-256. The custom atmosphere grids cover the neighborhood of this binary. Extrapolation is disabled.

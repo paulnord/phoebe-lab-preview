@@ -1,6 +1,6 @@
 import {integrateCurve} from './cadence.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
-import {CLASSIC_BANDS,MODEL_BANDS,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
+import {CLASSIC_BANDS,MODEL_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
 import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=filter-demos';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2 · 13 FILTERS';
+  if (label) label.textContent = 'DEV 0.2.1 · OU 5';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -102,15 +102,17 @@ const matchedBand=d=>d?.live_blackbody_passband===d?.native_passband &&
 const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
-const cadenceLabel=()=>state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
+const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
 const previewMethod=()=>$('multiband-method').value;
-const canPreviewBand=()=>colabNativeMode && CLASSIC_BANDS.includes(selectedBand()) &&
+const canPreviewBand=()=>colabNativeMode && !ou5Band(state.dataset) && CLASSIC_BANDS.includes(selectedBand()) &&
   !twoBlackbodies() && !examplesOnly();
 const usesMultiband=()=>canPreviewBand() && (selectedBand()!=='Johnson:V' || previewMethod()==='direct');
 const multiband=multibandPreview(previewChoiceChanged);
 
 const matchesCurrentBand=r=>r && (r.passband??'Johnson:V')===selectedBand();
-const cadenceMatches=r=>(r.integration_seconds??0)===(state.dataset?.integration_seconds??0);
+const cadenceMatches=r=>ou5Band(state.dataset)
+  ? r.integration_method==='per_exposure_gauss_legendre' && r.comparison?.exposure_seconds?.length===state.dataset.x.length
+  : (r.integration_seconds??0)===(state.dataset?.integration_seconds??0);
 let nativeFailureRevision=-1;
 const observationsOnly=()=>!!(state.dataset?.model_disabled || state.dataset?.native_preview_blocked);
 const modelBandUnchosen=()=>!!state.dataset?.observed_passband && !state.parameters.model_passband &&
@@ -131,6 +133,13 @@ function bandDescription(){
 }
 function updateBandControls(){
   const select=$('model-passband'), band=selectedBand(), obs=observedBand(state.dataset), p=state.parameters;
+  const wfc=ou5Band(state.dataset);
+  const local=select.querySelector('[data-wfc]');
+  if(local && local.value!==wfc)local.remove();
+  if(wfc && local?.value!==wfc){
+    const option=new Option(bandLabel(wfc),wfc);
+    option.dataset.wfc='true';select.add(option);
+  }
   select.value=(modelBandUnchosen()||observationsOnly())?'':band;
   $('companion-controls').hidden=!colabNativeMode || !matchedBand(state.dataset);
   $('companion-atmosphere').disabled=state.fitting;
@@ -146,6 +155,7 @@ function updateBandControls(){
     twoBlackbodies()?'Two blackbodies · native only · preview unavailable.':
     !colabNativeMode?'Open the native Colab notebook for more filters.':
     bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':
+    wfc?'TMAP sdO + CK2004 · native only. Each residual uses the logged exposure time. Load another Ou 5 example to switch WFC data.':
     state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
     band==='Kepler:mean'?'Instantaneous Kepler response. Exposure and dilution are unmodeled.':'Native PHOEBE runs in the selected band.';
   const method=$('multiband-method');
@@ -357,7 +367,7 @@ const previewColor=curve=>({good:'#248a5a',caution:'#c39b0b',outside:'#c43d3d'})
 const withConfidence=curve=>curve ? {...curve,previewConfidence:previewTier(curve)} : null;
 const syntheticV={synthetic:true,atlas_id:'synthetic-panel',native_passband:'Johnson:V'};
 function approximateView() {
-  if(!state.dataset || examplesOnly() || twoBlackbodies())return null;
+  if(!state.dataset || ou5Band(state.dataset) || examplesOnly() || twoBlackbodies())return null;
   const band=selectedBand(), p=state.parameters;
   if(!usesMultiband()){
     if(band!=='Johnson:V')return null;
@@ -561,6 +571,7 @@ function showAgreement(preview, exact, complete) {
 }
 
 function timingDisplay() {
+  if(ou5Band(state.dataset))return null; // An instantaneous curve cannot reproduce variable exposure times.
   if(examplesOnly() || (selectedBand()==='Johnson:V' && isHot(state.parameters) && hotNativeHistory.get(supportKey(state.dataset,state.parameters))===false))return null;
   const sameGeometry=(curve,ignorePeriod)=>matchesCurrentBand(curve) && curve?.parameters && curve.quality===state.quality && curve.phases.length>=plotPhases() &&
     ['hot_atmosphere','hot_efficiency','hot_loghefrac','companion_atmosphere'].every(key=>curve.parameters[key]===state.parameters[key]) &&
@@ -850,7 +861,7 @@ function updateControlValues() {
   $('hot-preview-note').textContent=hotSpec && !examplesOnly() ?
     'Local preview ranges at the tested geometry · '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · '):'';
 
-  $('hot-atmosphere').disabled=matchedBand(state.dataset)||modeOf(state.parameters)!=='detached'||state.fitting;
+  $('hot-atmosphere').disabled=!!ou5Band(state.dataset)||matchedBand(state.dataset)||modeOf(state.parameters)!=='detached'||state.fitting;
   updateBandControls();
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
     const zoom=zoomOptions[key];
@@ -892,7 +903,7 @@ function updateControlValues() {
     : 'Watch the relative depths of the two eclipses.';
   const mode=modeOf(state.parameters),contact=mode==='contact',semi=mode==='semi';
   $('geometry-'+mode).checked=true;$('donor').value=state.parameters.donor;$('donor-row').hidden=!semi;
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||matchedBand(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
   $('geometry-explanation').textContent=contact
     ? 'Contact: one fill-out factor controls the connected common envelope.'
     : semi
@@ -1189,7 +1200,7 @@ function setBusy(busy,fitting=false) {
   updateBandControls();
   $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('browse-examples').disabled=fitting||!exampleCatalogReady;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||matchedBand(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!CLASSIC_BANDS.includes(selectedBand());
   $('donor').disabled=fitting;$('distortion').disabled=fitting || modeOf(state.parameters)!=='detached';$('irradiation').disabled=fitting;
 }
 
@@ -1316,6 +1327,7 @@ function startEngine() {
         if(data.result.surface_workers>1)text+= ' · '+data.result.surface_workers+' workers';
         if(data.result.source==='reused_geometry')text=`Exact PHOEBE · ${data.result.phases.length} phases · updated observation comparison`;
         if(data.result.source==='stored_exact')text=`Exact PHOEBE · ${data.result.phases.length} phases · saved reference for these settings`;
+        if(data.result.source==='ou5_reference')text='Saved PHOEBE model · '+bandLabel(selectedBand())+' · 5,201 phases';
         if(data.result.fit) {text=`Local fit complete · ${data.result.fit.objective_phases}-phase search · ${data.result.phases.length}-point curve · ${data.result.fit.evaluations} model evaluations · ${data.result.seconds.toFixed(1)} s`;toast(data.result.fit.converged?'Local fit completed. Inspect the residuals before accepting the model.':'The short fit reached its stopping limit. Inspect the residuals and starting values.');}
         status(text);drawPlots();updateStats();
         scheduleOrbitSurface();
@@ -1697,7 +1709,8 @@ function updateStats() {
   const current=state.result?.revision===state.revision ? state.result : null;
   const live=timingRevision===state.revision ? liveTiming : null;
   const c=current?.comparison;$('rms-stat').textContent=c?c.rms.toFixed(4):'—';$('chi-stat').textContent=c?.reduced_chi2!=null?c.reduced_chi2.toFixed(2):'—';
-  $('chi-note').textContent=!current && live?'Waiting for completed PHOEBE result':c?.reduced_chi2!=null?'Uses measurement errors':'Add errors to estimate χ²';
+  const wfc=c?.weighted_rms_mag;
+  $('chi-note').textContent=Number.isFinite(wfc)?'Weighted RMS '+wfc.toFixed(5)+' mag':!current && live?'Waiting for completed PHOEBE result':c?.reduced_chi2!=null?'Uses measurement errors':'Add errors to estimate χ²';
 }
 
 function installDataset(dataset,parameters=null,session=null) {
@@ -1757,6 +1770,8 @@ function validateDataset(d) {
   if(!['time','phase'].includes(d.x_kind)||!['flux','magnitude'].includes(d.y_kind))throw Error('Choose the coordinate and brightness formats.');
   if(!d.x.every(Number.isFinite)||!d.y.every(Number.isFinite))throw Error('Some selected data values are missing or non-numeric.');
   if(d.y_kind==='flux'&&d.y.some(v=>v<=0))throw Error('Flux values must be greater than zero.');
+  if(ou5Band(d) && (!Array.isArray(d.exposure_seconds) || d.exposure_seconds.length!==d.x.length ||
+     d.exposure_seconds.some(t=>!Number.isFinite(t)||t<=0)))throw Error('Missing Ou 5 exposure times. Reload the WFC example.');
   if(d.saved_starter){
     const c=d.saved_starter;
     if((d.model_disabled!==true && !matchedBand(d)) || d.y_kind!=='magnitude' || d.x_kind!=='time' ||
@@ -1938,6 +1953,8 @@ function bindEvents() {
     if(!state.dataset)return null;
     const exact=!!currentExact(),record=parameterRecord();
     const notes=[];
+    if(ou5Band(state.dataset))notes.push('Ou 5 · WFC only · individual exposure times · one magnitude offset outside eclipse.'+
+      (exact?' Weighted RMS '+state.result.comparison.weighted_rms_mag.toFixed(5)+' mag.':''));
     if(savedStarter())notes.push('Saved matched-band PHOEBE starter. '+(state.dataset.provenance?.model_note??""));
     if(twoBlackbodies()&&!examplesOnly())notes.push('Both stars modeled as blackbodies in '+selectedBand()+'. Only the flux scale is matched automatically; physical parameters are not fitted.');
     if(state.dataset.model_passband_proxy&&selectedBand()==='Johnson:V')notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');
@@ -2026,7 +2043,7 @@ function bindEvents() {
             const [lo,hi]=limitsFor(key,spec.min,spec.max,model);
             if(!Number.isFinite(value)||value<lo||value>hi)throw Error(`The saved ${key} value is outside this app’s supported range.`);
           }
-          if(model.model_passband!=null&&!MODEL_BANDS.includes(model.model_passband))throw Error('Unsupported model passband.');
+          if(model.model_passband!=null&&!MODEL_BANDS.includes(model.model_passband)&&model.model_passband!==ou5Band(project.dataset))throw Error('Unsupported model passband.');
           if(model.hot_atmosphere!=null&&!['standard','blackbody','tmap_sdO'].includes(model.hot_atmosphere))throw Error('Unsupported hot atmosphere.');
           if(isHot(model)&&modeOf(model)!=='detached')throw Error('Hot-primary mode requires a detached model.');
           for(const key of ['contact','semidetached','distortion','irradiation'])if(model[key]!=null&&typeof model[key]!=='boolean')throw Error(`The saved ${key} setting is invalid.`);

@@ -29,7 +29,7 @@ def main():
             slider = page.locator('#range-inclination')
             legend = page.locator('.chart-legend span:last-child')
             expect(export).to_be_enabled(timeout=15000)
-            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2 · 13 FILTERS')
+            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.1 · OU 5')
             page.locator('#effects summary').click()
             expect(picker).to_have_value('Johnson:V')
             expect(method).to_have_value('corrected')
