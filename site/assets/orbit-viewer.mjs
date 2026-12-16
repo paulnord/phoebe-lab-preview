@@ -1,4 +1,4 @@
-import {facetCenter,facetNormal,irradiatedTemperature,temperatureColor,sphereDirections,ringFaces} from './orbit-heat.mjs';
+import {facetCenter,facetNormal,irradiatedTemperature,temperatureColor,sphereDirections,ringFaces} from './orbit-heat.mjs?v=palette1';
 import {displayedPhase,phaseLabel,phaseTicks,tracePhaseCurve} from './phase-display.mjs';
 import {tidalOutline,tidalSurfaceModel} from './stellar-shapes.mjs?v=camera-detail1';
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
@@ -94,7 +94,7 @@ export function orthographicScale(width,height,radius,zoom=1) {
 }
 
 const zero=[0,0,0];
-function thermalView(p, r, extents){
+function thermalView(p, r, extents, palette){
   const t=[p.primary_teff,p.primary_teff*p.temperature_ratio];
   const e=p.irradiation&&!p.contact?[.6,p.hot_atmosphere?Number(p.hot_efficiency??.6):.6]:[0,0];
   const lower=Math.floor(Math.min(...t)/100)*100;
@@ -104,7 +104,7 @@ function thermalView(p, r, extents){
   return {range:[lower,upper],paint(k,vertices,origin,other){
     const normal=facetNormal(vertices,origin),center=facetCenter(vertices);
     const offset=other.map((value,i)=>value-center[i]);
-    return temperatureColor(irradiatedTemperature(t[k],t[1-k],r[1-k],normal,offset,e[k]),lower,upper);
+    return temperatureColor(irradiatedTemperature(t[k],t[1-k],r[1-k],normal,offset,e[k]),lower,upper,palette);
   }};
 }
 const thermalFaces=[ringFaces(12,20),ringFaces(18,32)];
@@ -337,7 +337,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   const dialog=id('dialog'), speed=id('speed'),scrub=id('phase'),play=id('play'),view=id('view'),detail=id('detail');
   const cameraControls=id('camera'),azimuth=id('azimuth'),elevation=id('elevation'),cameraReadout=id('camera-readout'),sky=id('sky');
   const zoom=id('zoom'),zoomReadout=id('zoom-readout'),zoomReset=id('zoom-reset');
-  const heatToggle=id('heat'),heatLegend=id('heat-legend');
+  const heatToggle=id('heat'),heatLegend=id('heat-legend'),heatPalette=id('heat-palette'),paletteControl=id('palette-control');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=false,phase=0,start=-.25,last=0,frame=0,key='',paint,launcher,lastAvailable=null,drag=null;
   const cameraView=()=>view.value==='free'?{mode:'free',azimuth:Number(azimuth.value),elevation:Number(elevation.value)}:view.value;
@@ -360,15 +360,16 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
     scrub.min=String(start);
     scrub.max=String(start+1);
     const camera=cameraView();
-    const k=[view.value,detail.value,azimuth.value,elevation.value,p.contact,p.semidetached,p.donor,p.inclination,p.eccentricity,p.omega,p.mass_ratio,p.radius_primary,p.radius_secondary,p.distortion,heatToggle?.checked,heatToggle?.checked?[p.primary_teff,p.temperature_ratio,p.irradiation,p.hot_atmosphere,p.hot_efficiency].join(','):'',surface?.key,surface?.status].join('/');
+    const k=[view.value,detail.value,azimuth.value,elevation.value,p.contact,p.semidetached,p.donor,p.inclination,p.eccentricity,p.omega,p.mass_ratio,p.radius_primary,p.radius_secondary,p.distortion,heatToggle?.checked,heatToggle?.checked?[p.primary_teff,p.temperature_ratio,p.irradiation,p.hot_atmosphere,p.hot_efficiency,heatPalette?.value].join(','):'',surface?.key,surface?.status].join('/');
     if(k!==key){
       key=k;
       const constrained=p.contact||p.semidetached,detachedSurface=constrained?null:tidalSurfaceModel(p,detail.value);
       const nativeMesh=constrained?surface?.mesh:null;
-      const wanted=Boolean(heatToggle?.checked);
+      const wanted=Boolean(heatToggle?.checked),palette=heatPalette?.value;
+      if(paletteControl)paletteControl.hidden=!wanted;
       const radii=nativeMesh?[nativeMesh.radius_over_sma?.primary,nativeMesh.radius_over_sma?.secondary]:[p.radius_primary,p.radius_secondary];
       const heat=wanted&&(!constrained||nativeMesh)&&radii.every(Number.isFinite)?
-        thermalView(p,radii,detachedSurface?.extents??radii):null;
+        thermalView(p,radii,detachedSurface?.extents??radii,palette):null;
       if(heatLegend){
         heatLegend.hidden=!heat;
         if(heat){
@@ -376,7 +377,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
           id('heat-low').textContent=lo.toLocaleString()+' K';
           id('heat-high').textContent=hi.toLocaleString()+' K';
           id('heat-gradient').style.background='linear-gradient(90deg,'+
-             Array.from({length:6},(_,i)=>temperatureColor(lo+(hi-lo)*i/5,lo,hi)).join(',')+')';
+             Array.from({length:6},(_,i)=>temperatureColor(lo+(hi-lo)*i/5,lo,hi,palette)).join(',')+')';
         }
       }
       paint=nativeMesh?nativeOrbitPainter(p,camera,nativeMesh,false,heat):constrained?(canvas=>{canvas.width=Math.max(1,canvas.clientWidth);canvas.height=Math.max(1,canvas.clientHeight);canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}):orbitPainter(p,camera,detachedSurface,false,heat,detail.value);
@@ -432,6 +433,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   scrub.addEventListener('input',()=>{phase=Number(scrub.value);run(false);});
   view.addEventListener('change',()=>{syncCameraControls();draw();});
   heatToggle?.addEventListener('change',draw);
+  heatPalette?.addEventListener('change',draw);
   detail.addEventListener('change',()=>{key='';setDetail(detail.value);draw();});
   for(const control of [azimuth,elevation])control.addEventListener('input',()=>{syncCameraControls();draw();});
   zoom.addEventListener('input',()=>{syncZoom();draw();});

@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import {bindOrbitViewer} from '../site/assets/orbit-viewer.mjs';
-import {irradiatedTemperature as T,ringFaces,sphereDirections} from '../site/assets/orbit-heat.mjs';
+import {irradiatedTemperature as T,ringFaces,sphereDirections,temperatureColor} from '../site/assets/orbit-heat.mjs';
 assert.equal(T(5000,10000,.2,[-1,0,0],[1,0,0],1),5000);
 assert.ok(T(5000,10000,.2,[1,0,0],[1,0,0],1)>T(5000,10000,.2,[1,0,0],[2,0,0],1));
 for(const [r,n] of [[12,20],[18,32]])assert.equal(ringFaces(r,n).length,2*sphereDirections(r,n).length-4);
+const linear=c=>{c=Number(c)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};
+const luminance=css=>css.match(/\d+/g).map(linear).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const luminances=Array.from({length:101},(_,i)=>luminance(temperatureColor(i,0,100)));
+assert.ok(luminances.every((v,i)=>i===0||v>=luminances[i-1]));
+assert.notEqual(temperatureColor(100,0,100),temperatureColor(100,0,100,'rainbow'));
 const dom={}, paints=[],noop=()=>{};
 function elt(){const cb={};return {value:'',hidden:false,checked:false,open:true,clientWidth:800,clientHeight:480,style:{setProperty:noop},addEventListener:(k,f)=>cb[k]=f,fire:k=>cb[k]?.(),setAttribute:noop,focus:noop,getContext(){return new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop,set(o,k,v){if(k==='fillStyle')paints.push(v);o[k]=v;return true;}});}};}
 globalThis.document={getElementById:id=>dom[id]??=elt(),querySelectorAll:()=>[]};globalThis.window={};globalThis.matchMedia=()=>({matches:true,addEventListener:noop});
@@ -13,9 +18,15 @@ const p={distortion:false,irradiation:true,inclination:85,eccentricity:0,omega:9
 const m={parameters:p};const draw=bindOrbitViewer(()=>m);draw();
 assert.equal(d('heat-legend').hidden,true);d('heat').checked=true;d('heat').fire('change');
 assert.equal(d('heat-legend').hidden,false);assert.ok(new Set(paints.filter(x=>typeof x==='string'&&x.startsWith('rgb('))).size>10);
-const lo=d('heat-low').textContent;d('phase').value='.23'; d('phase').fire('input');assert.equal(d('heat-low').textContent,lo);
+const lo=d('heat-low').textContent, hi=d('heat-high').textContent, goldLegend=d('heat-gradient').style.background;
+assert.equal(d('palette-control').hidden,false);
+d('heat-palette').value='rainbow';d('heat-palette').fire('change');
+assert.notEqual(d('heat-gradient').style.background,goldLegend);
+assert.equal(d('heat-low').textContent,lo);assert.equal(d('heat-high').textContent,hi);
+d('phase').value='.23'; d('phase').fire('input');assert.equal(d('heat-low').textContent,lo);
 p.contact=true;draw();assert.equal(d('heat-legend').hidden,true);
 m.surface={status:'ready',key:'c',mesh:{schema:1,geometry:'contact',frame:'primary_origin',neck:.5,triangles_actual:10,radius_over_sma:{primary:.45,secondary:.4},components:[{triangles:[[[.1,.1,.1],[.1,.2,.3],[.2,.2,.3]]]},{triangles:[[[.9,.1,.1],[.9,.2,.3],[.8,.2,.3]]]}]}};
 draw();assert.equal(d('heat-legend').hidden,false);assert.match(d('shape-note').textContent,/common envelope/);
 d('heat').checked=false;d('heat').fire('change');assert.equal(d('heat-legend').hidden,true);
-console.log('Passed: temperature law, mesh topology, orbit toggle, scrub and contact states.');
+assert.equal(d('palette-control').hidden,true);
+console.log('Passed: temperature law, monotone palette, palette switch, stable scale, orbit toggle, scrub and contact states.');

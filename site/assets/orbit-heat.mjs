@@ -18,8 +18,12 @@ export function irradiatedTemperature(base,other,radius,normal,offset,efficiency
   const cos=Math.max(0,Math.min(1,dot(normal,offset)/d));
   return (base**4+efficiency*other**4*Math.min(1,radius/d)**2*cos)**.25;
 }
-const palette=[[36,32,100],[65,84,154],[38,147,175],[137,200,115],[252,224,96],[255,247,214]];
-export function temperatureColor(value,min,max){
+const palettes={
+  thermal:[[36,21,79],[96,48,128],[155,59,118],[201,80,85],[233,117,52],[245,182,66]],
+  rainbow:[[58,25,130],[29,87,217],[0,176,219],[52,189,83],[249,221,43],[224,49,40]],
+};
+export function temperatureColor(value,min,max,mode='thermal'){
+  const palette=mode==='rainbow'?palettes.rainbow:palettes.thermal;
   const t=Math.max(0,Math.min(1,(value-min)/Math.max(1,max-min)))*(palette.length-1);
   const lo=Math.floor(t),hi=Math.ceil(t),f=t-lo;
   return 'rgb('+palette[lo].map((v,i)=>Math.round(v*(1-f)+palette[hi][i]*f)).join(',')+')';

@@ -188,6 +188,9 @@
       <label>View / orientation <select id="orbit-view"><option value="earth">From Earth</option><option value="above">Above orbit</option><option value="free">Free orbit camera</option></select></label>
       <label>Surface detail <select id="orbit-detail"><option value="preview">Preview</option><option value="high" selected>High detail</option></select></label>
       <label><input id="orbit-heat" type="checkbox"> Surface temperature (estimate)</label>
+      <label id="orbit-palette-control" hidden>Temperature colors
+        <select id="orbit-heat-palette"><option value="thermal" selected>Violet to gold</option><option value="rainbow">Rainbow</option></select>
+      </label>
       <button id="orbit-play" class="button primary" type="button">Play</button>
       <label>Playback <select id="orbit-speed"><option value="16">16 sec/orbit</option><option value="8" selected>8 sec/orbit</option><option value="4">4 sec/orbit</option><option value="2">2 sec/orbit</option></select></label>
       <div class="orbit-zoom"><label for="orbit-zoom">Zoom</label><input id="orbit-zoom" type="range" min=".6" max="1.8" step=".05" value="1" aria-valuetext="100%"><output id="orbit-zoom-readout" for="orbit-zoom">100%</output><button id="orbit-zoom-reset" class="text-button" type="button" aria-label="Reset zoom to 100%">Reset 100%</button></div>
@@ -246,6 +249,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=surface-temperature1"></script>
+  <script type="module" src="./assets/app.js?v=surface-temperature-palette1"></script>
 </body>
 </html>
