@@ -35,15 +35,20 @@ point to close the orbit. These curves describe relative shape only. They
 cannot establish absolute colors. The browser applies the observation scale
 only after prediction.
 
-The pinned workbench includes the [original NumPy files](../site/experiment/classic-multiband/manifest.json)
+The pinned workbench includes the [frozen NumPy files](../site/experiment/classic-multiband/manifest.json)
 and verifies each file before use. On release, native PHOEBE loads any missing
 filter table from the PHOEBE service and calculates the selected band.
 The exact result records the table fingerprint. A failed calculation leaves
 scientific exports disabled. The new survey filters require verified full CK2004, blackbody and TMAP-sdO tables.
 
-### Direct for irradiated hot primaries
+### Direct across 13 filters
 
-[The heating experiment](DIRECT_HEATING.md) covers OGLE-IV I, Gaia DR3 G and Kepler/K2 with a CK2004 companion. Direct uses a phase-dependent heating correction for strongly irradiated systems. The correction has separate checksums and is retained when repackaging the original archives.
+The [13-filter update](DIRECT_13.md) compares Direct with the previous Dev build.
+Each selected kernel scales its 17 inputs before calculating the Gaussian distance.
+Classic V and the band corrections keep their original coefficients. The
+[earlier heating experiment](DIRECT_HEATING.md) describes the phase model
+for hot primaries with a CK2004 companion. The new manifest identifies which
+filters and atmospheres have a heating model. All models use separate checksums.
 
 ### Survey examples
 

@@ -29,6 +29,11 @@ Implementation aids: [source and tests](https://github.com/paulnord/phoebe-lab-p
 
 ### Dev 0.2.0 additions to M04–M07
 
+The [13-filter update](DIRECT_13.md) labels the native Colab workbench
+and applies learned distance scales to selected Direct models. Verify the
+build label and the default Classic V selection in the multiband browser test.
+Check both the unchanged band corrections and Direct against the Python reference.
+
 Native Colab opens in Classic Johnson V. It supports the thirteen [multiband filters](INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020)
 and keeps the observation filter independent. A model filter change invalidates
 the old curve. A preview method change preserves the current exact result.

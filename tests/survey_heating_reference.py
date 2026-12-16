@@ -1,4 +1,4 @@
-"""Independent Python replay of the six frozen survey Direct heating fits."""
+"""Independent Python replay of the passband-specific Direct heating fits."""
 
 import json
 from pathlib import Path
@@ -38,7 +38,7 @@ def features(p):
     ci = np.cos(i)
     inp = []
     shape = []
-    for table in L[1, 1:]:
+    for table in L[1]:
         first, sec, day = np.interp([np.log(t), np.log(u), lday], lt, table)
         weight = np.exp(sec - first) * (s / r) ** 2
         heat = weight * np.expm1(day - sec)
@@ -113,7 +113,7 @@ def basis(d):
 
 
 def apply(d, b, spec, orig):
-    f = d["f"][:, b - 1]
+    f = d["f"][:, b]
     phi = np.column_stack(
         (
             np.ones(len(f)),
@@ -121,7 +121,7 @@ def apply(d, b, spec, orig):
             np.exp(-float(spec["gamma"][0]) * cdist(f, spec["centers"], "sqeuclidean")),
         )
     )
-    resid = np.einsum("ij,ijk->ik", phi @ spec["weights"], d["h"][:, b - 1])
+    resid = np.einsum("ij,ijk->ik", phi @ spec["weights"], d["h"][:, b])
     y = d["prior"][:, b] * np.exp(resid)
     y /= np.median(y, axis=1, keepdims=True)
     alpha = d["mix"][:, None]
@@ -134,13 +134,15 @@ def apply(d, b, spec, orig):
 
 
 def refine(d, b, spec, orig):
-    amp = d["h"][:, b - 1, 0].max(axis=1)
+    amp = d["h"][:, b, 0].max(axis=1)
     mix = d["mix"] * np.clip((amp - float(spec["gate"])) / 0.10, 0.0, 1.0)
     return apply(dict(d, mix=mix), b, spec, orig)
 
 
 def heated_prediction(group, band, rows, x, prior, original, index):
     model_path = ASSETS / (group + "--" + band.replace(":", "_") + "-heating.json")
+    if not model_path.is_file():
+        return original
     obj = json.loads(model_path.read_bytes())
     assert obj["family"] == group and obj["band"] == band
     spec = {k: np.array(obj[k]) for k in ("centers", "gamma", "weights", "gate")}

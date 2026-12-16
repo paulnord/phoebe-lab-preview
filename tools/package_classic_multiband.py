@@ -50,19 +50,24 @@ def package():
     payloads = {**original, **survey, "brightness.npz":buffer.getvalue(),
                 "roche.wasm":read(CLASSIC, "site/experiment/four-preview/kernel.wasm")}
     OUT.mkdir(parents=True, exist_ok=True)
-    # Retain this revision's six separately trained Direct heating models.
+    # The Direct overlays are versioned with the workbench. Validate every payload
+    # before writing anything, including the original Classic correction arrays.
     expected = json.loads((OUT / "manifest.json").read_bytes())
-    extra = {name: checksum for name, checksum in expected["sha256"].items() if name.endswith("-heating.json")}
-    assert len(extra) == 6
-    for name, checksum in extra.items():
+    assert expected["bands"] == bands
+    assert (expected["review"], expected["survey_review"], expected["classic"]) == (REVIEW, SURVEY, CLASSIC)
+    for name in expected["direct_kernels"]:
         data = (OUT / name).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == checksum
+        with np.load(io.BytesIO(payloads[name])) as old, np.load(io.BytesIO(data)) as new:
+            for key in old.files:
+                if not key.startswith("direct_"):
+                    assert np.array_equal(old[key], new[key])
         payloads[name] = data
+    for name in expected["sha256"]:
+        if name.endswith("-heating.json"):
+            payloads[name] = (OUT / name).read_bytes()
+    assert {k: hashlib.sha256(v).hexdigest() for k, v in payloads.items()} == expected["sha256"]
     for name, data in payloads.items():
         (OUT / name).write_bytes(data)
-    manifest = dict(heating_selection=expected["heating_selection"], review=REVIEW, survey_review=SURVEY, classic=CLASSIC, bands=bands,
-                    sha256={name:hashlib.sha256(data).hexdigest() for name,data in payloads.items()})
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":

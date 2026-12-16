@@ -15,8 +15,10 @@ from colab_ui_bridge_browser import ROOT, launcher, ProbeKernel
 experiment = Path(sys.argv[1]).resolve()
 staged = Path(sys.argv[2]).resolve()
 sys.path.insert(0, str(experiment))
-from common import GROUPS, MODELS, bands, model_name, systems
+from common import GROUPS, bands, model_name, systems
 from regress import prediction
+
+MODELS = ROOT / "site/experiment/classic-multiband"
 
 # Append the same asset readiness check as the pinned experiment. No observed light
 # curve, previous native result, or preview trained on this test set enters the page.
@@ -39,7 +41,7 @@ globalThis.batch = async ({group,band,method,rows}) => {
 
 
 def check(page):
-    lookup = {row["id"]: row["p"] for row in systems("test")}
+    lookup = {row["id"]: row["p"] for row in systems(staged.name)}
     worst = 0
     counts = dict(corrected=0, direct=0)
     for group in GROUPS:
@@ -49,8 +51,13 @@ def check(page):
         for band in (bands()[1:] if experiment.name=="survey3" else bands()):
             with np.load(MODELS / model_name(group, band)) as model:
                 for method in (["direct", "corrected"] if band != "Johnson:V" else ["direct"]):
-                    expected = prediction(model, x, prior, classic, method)
-                    if experiment.name=="survey3" and method=="direct" and group in ("blackbody", "tmap_sdO"):
+                    current, features = model, x
+                    if method == "direct" and "direct_scale" in model:
+                        scale = model["direct_scale"]
+                        current = dict(model, centers=model["centers"] * scale)
+                        features = x * scale
+                    expected = prediction(current, features, prior, classic, method)
+                    if method=="direct" and group in ("blackbody", "tmap_sdO"):
                         from survey_heating_reference import heated_prediction
                         expected = heated_prediction(group, band, rows, x, prior, expected, bands().index(band))
                     actual = page.evaluate("payload => batch(payload)", dict(

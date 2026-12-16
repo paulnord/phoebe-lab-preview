@@ -75,8 +75,11 @@ export async function openRuntime() {
       throw Error('Unknown multiband model');
     const name = family + '--' + band.replace(':', '_') + '.npz';
     const data = await verified(name, manifest);
-    const [centers, tuning, bias, weights] = await tensors(data,
-      ['centers', method + '_tuning', method + '_bias', method + '_weights']);
+    const scaled = method === 'direct' && manifest.direct_kernels.includes(name);
+    const [centers, tuning, bias, weights, scale] = await tensors(data,
+      ['centers', method + '_tuning', method + '_bias', method + '_weights', ...(scaled ? ['direct_scale'] : [])]);
+    if (scaled && (scale.length !== 17 || !scale.every(v => v > 0 && Number.isFinite(v))))
+      throw Error('Invalid Direct kernel scales');
     const [gamma, , order] = tuning;
     const cosine = family === 'contact' || family.startsWith('semi_');
     const count = centers.length / 17;
@@ -95,7 +98,7 @@ export async function openRuntime() {
           heating.centers.some(row => row.length !== 13) || heating.weights.length !== 86 ||
           heating.weights.some(row => row.length !== 12)) throw Error('Invalid Direct heating model');
     }
-    return {centers, gamma, order, bias, weights, count, cosine, method, band, heating,
+    return {centers, gamma, order, bias, weights, count, cosine, method, band, heating, scale,
             logT, v:table(0), target:table(index), constrain};
   }
   return {load};

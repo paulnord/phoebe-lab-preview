@@ -1,0 +1,73 @@
+{
+  "strata": {
+    "broad-detached/ordinary": {
+      "total": 115,
+      "goal": 24,
+      "seed": 2121184571,
+      "draws": 368
+    },
+    "broad-contact/ordinary": {
+      "total": 115,
+      "goal": 24,
+      "seed": 737979096,
+      "draws": 304
+    },
+    "broad-semi-primary/ordinary": {
+      "total": 115,
+      "goal": 24,
+      "seed": 1993685620,
+      "draws": 397
+    },
+    "broad-semi-secondary/ordinary": {
+      "total": 115,
+      "goal": 24,
+      "seed": 1162880486,
+      "draws": 370
+    },
+    "broad-hot/blackbody": {
+      "total": 115,
+      "goal": 24,
+      "seed": 4014343663,
+      "draws": 1526
+    },
+    "broad-hot/tmap_sdO": {
+      "total": 115,
+      "goal": 24,
+      "seed": 799632761,
+      "draws": 1838
+    },
+    "m31-overlap/blackbody": {
+      "total": 115,
+      "goal": 24,
+      "seed": 1461095706,
+      "draws": 383562
+    },
+    "m31-overlap/tmap_sdO": {
+      "total": 115,
+      "goal": 24,
+      "seed": 625908209,
+      "draws": 345424
+    },
+    "eccentric-grazing/ordinary": {
+      "total": 115,
+      "goal": 24,
+      "seed": 1173357675,
+      "draws": 776
+    },
+    "heated/blackbody": {
+      "total": 160,
+      "goal": 36,
+      "seed": 2734088772,
+      "draws": 2385
+    },
+    "heated/tmap_sdO": {
+      "total": 160,
+      "goal": 36,
+      "seed": 2353748176,
+      "draws": 2554
+    }
+  },
+  "sha256": "b6a48c6266ef6c57b0d939eb64f8b393647c55535f1b35c21eeb49fcd73e7fa5",
+  "min_gap": 1.0002681883580085,
+  "source_cells_excluded": 3674
+}

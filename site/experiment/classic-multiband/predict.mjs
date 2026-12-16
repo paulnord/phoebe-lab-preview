@@ -117,14 +117,15 @@ function describe(p, spec) {
   return {features, v:normalize(tables[0].flux), target:normalize(tables[1].flux), orbit, table:tables[1]};
 }
 
-function regress({centers, count, gamma, weights, bias}, features) {
+function regress({centers, count, gamma, weights, bias, scale}, features) {
   const kernel = new Float64Array(count);
   const lower = new Uint8Array(features.length), upper = new Uint8Array(features.length);
   for (let i = 0, offset = 0; i < count; ++i) {
     let d = 0;
     for (let k = 0; k < features.length; ++k) {
       const diff = features[k] - centers[offset++];
-      d += diff*diff;
+      const distance = scale ? diff*scale[k] : diff;
+      d += distance*distance;
       if (diff >= 0) lower[k] = 1;
       if (diff <= 0) upper[k] = 1;
     }

@@ -1,0 +1,826 @@
+group_id,stratum,neighborhood,ok,reason,failed_band,checksum
+d13-broad-detached-ordinary-000,broad-detached/ordinary,detached/3/-1/56,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-001,broad-detached/ordinary,detached/-3/-7/44,True,,,8b2f835b9f007f71270bb6c25f84570040c190a139493322849e54e7d14b0205
+d13-broad-detached-ordinary-002,broad-detached/ordinary,detached/10/-6/51,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-003,broad-detached/ordinary,detached/-2/0/43,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-004,broad-detached/ordinary,detached/-4/-1/46,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-005,broad-detached/ordinary,detached/2/-6/46,True,,,a83db06f0c2b5a642f321a7ed4d4417d9a8e1db395e406af4986b7c6856dca89
+d13-broad-detached-ordinary-006,broad-detached/ordinary,detached/-2/-2/53,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-007,broad-detached/ordinary,detached/6/-2/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-008,broad-detached/ordinary,detached/2/-5/42,True,,,b5b3096aa609ad0c5b3285d8323f6e1dafecf70079e4eebb6c5e3bb897d191b6
+d13-broad-detached-ordinary-009,broad-detached/ordinary,detached/-2/-6/54,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-010,broad-detached/ordinary,detached/7/0/48,True,,,3eafcbdaacbdf22ad9312dadc9cc3e09ee851bdf0d2ab2eca3dfc05e6ccb737e
+d13-broad-detached-ordinary-011,broad-detached/ordinary,detached/-1/-7/50,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-012,broad-detached/ordinary,detached/2/-3/47,True,,,1f5b53e347e9d4ef8dc1c259d4a1438c5fbfe07c92374eb88b76a326288faf0a
+d13-broad-detached-ordinary-013,broad-detached/ordinary,detached/1/-4/56,True,,,d3c0d5f4198e4ede881590b2821d966d8a206550d06ceaa9e87c1c77a322f56f
+d13-broad-detached-ordinary-014,broad-detached/ordinary,detached/-4/1/50,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-015,broad-detached/ordinary,detached/10/-6/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-016,broad-detached/ordinary,detached/5/1/48,True,,,dc8721067fb0cb56ea188e27a23bed7a18ee4e6b248cd6d2357f30f34778dff0
+d13-broad-detached-ordinary-017,broad-detached/ordinary,detached/9/-3/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-018,broad-detached/ordinary,detached/0/0/53,True,,,ecf31d8e694428e25548cdafea4571095ba2b1b2c4048aeddfff7a311ae599bd
+d13-broad-detached-ordinary-019,broad-detached/ordinary,detached/-1/0/49,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-020,broad-detached/ordinary,detached/-4/-6/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-021,broad-detached/ordinary,detached/8/1/53,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-022,broad-detached/ordinary,detached/-3/-1/52,True,,,f2b0496384a00adade14f4ecd7c27e95110be40a73bdccdf1d852647665711ca
+d13-broad-detached-ordinary-023,broad-detached/ordinary,detached/2/-6/53,True,,,1d3e3d8a80a839274ae6ea3a275211c685b3a321e848484c108b1aac9ebba565
+d13-broad-detached-ordinary-024,broad-detached/ordinary,detached/4/-5/53,True,,,c2baa37b6cef81b2d5e87908fc2fd72161813b648a96ea639eefd5c4a61c319d
+d13-broad-detached-ordinary-025,broad-detached/ordinary,detached/-1/0/52,True,,,981f8108b21f15dc0e77cd17c82a5f7bf25eb5c777cca0b610d516845f6f3a14
+d13-broad-detached-ordinary-026,broad-detached/ordinary,detached/-2/-6/54,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-027,broad-detached/ordinary,detached/9/-4/51,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-028,broad-detached/ordinary,detached/-1/-1/55,True,,,02b1d0b51587f91622b38977cb91100b79abe7ce4aa817905cba46212e43bf9b
+d13-broad-detached-ordinary-029,broad-detached/ordinary,detached/-3/-3/49,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-030,broad-detached/ordinary,detached/-2/-3/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-031,broad-detached/ordinary,detached/1/-7/52,True,,,4ebb3fbbcd52575af3b8b457c4b707366972f0123bd859f6c9a5e8d08e7d0b17
+d13-broad-detached-ordinary-032,broad-detached/ordinary,detached/-3/-5/45,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-033,broad-detached/ordinary,detached/-3/-2/47,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-034,broad-detached/ordinary,detached/6/-5/45,True,,,ef747d6facb2578044a113363f0c1b8d90a8cc3bbef73e7d807bdb22826c2553
+d13-broad-detached-ordinary-035,broad-detached/ordinary,detached/2/-1/49,True,,,3644ad00a9e29158b7f13bb2392b015147688e028e4d45dbaec561a53fecfb79
+d13-broad-detached-ordinary-036,broad-detached/ordinary,detached/-1/0/53,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-037,broad-detached/ordinary,detached/4/-7/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-038,broad-detached/ordinary,detached/9/-3/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-039,broad-detached/ordinary,detached/-2/-4/46,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-040,broad-detached/ordinary,detached/-2/-1/54,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-041,broad-detached/ordinary,detached/-1/1/50,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-042,broad-detached/ordinary,detached/0/-3/46,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-043,broad-detached/ordinary,detached/-4/-7/50,True,,,fe019f86836b0a3cc6713c8d297397037ccede0a261ed0792090e36ce29fe672
+d13-broad-detached-ordinary-044,broad-detached/ordinary,detached/10/0/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-045,broad-detached/ordinary,detached/-2/-2/53,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-046,broad-detached/ordinary,detached/9/-5/49,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-047,broad-detached/ordinary,detached/-3/-2/51,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-048,broad-detached/ordinary,detached/0/1/55,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-049,broad-detached/ordinary,detached/5/-1/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-050,broad-detached/ordinary,detached/3/-6/43,True,,,6729c328f6f3126e9986d18b76f4dd9d7428b5e5a006ca66cb3a270ef832df20
+d13-broad-detached-ordinary-051,broad-detached/ordinary,detached/-3/-4/53,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-052,broad-detached/ordinary,detached/3/-6/56,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-053,broad-detached/ordinary,detached/-3/1/44,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-054,broad-detached/ordinary,detached/8/-6/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-055,broad-detached/ordinary,detached/-2/-7/43,True,,,533bbee6b5f124ef7c006df302cbf88b04c7889ae582bc544a3b45b7e05b841d
+d13-broad-detached-ordinary-056,broad-detached/ordinary,detached/10/0/52,True,,,43acfd3758cd5dbf3719fb53c6a1334c16911cc89f93030bb585ab039be0d645
+d13-broad-detached-ordinary-057,broad-detached/ordinary,detached/-4/-5/47,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-058,broad-detached/ordinary,detached/9/-2/51,True,,,978a882cad563ef75d00afe3be90cc50032101171604d306db9bd243703e05f2
+d13-broad-detached-ordinary-059,broad-detached/ordinary,detached/-1/-5/45,True,,,45453cf4c34a4e1d8e73e09d3cbd6ce817aab307f66a24e07ae55205df135254
+d13-broad-detached-ordinary-060,broad-detached/ordinary,detached/1/-7/51,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-061,broad-detached/ordinary,detached/-3/-3/49,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-062,broad-detached/ordinary,detached/-2/-3/48,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-063,broad-detached/ordinary,detached/8/-4/49,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-064,broad-detached/ordinary,detached/-4/-1/45,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-065,broad-detached/ordinary,detached/10/-7/46,True,,,115c45983a563ed3d6d6fba9126a6691bb0e6ffcb6cd44b49e7f061b5ccbe099
+d13-broad-detached-ordinary-066,broad-detached/ordinary,detached/-2/0/54,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-067,broad-detached/ordinary,detached/-3/0/51,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-068,broad-detached/ordinary,detached/-3/-5/52,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-069,broad-detached/ordinary,detached/-2/-3/55,False,atmosphere coverage,joint,
+d13-broad-detached-ordinary-070,broad-detached/ordinary,detached/10/-4/43,True,,,c6cec8944b7b38df3efd03b218c42572fb298c002e7be4b2a2265fd7a2833869
+d13-broad-contact-ordinary-000,broad-contact/ordinary,contact/8/-6/53,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-001,broad-contact/ordinary,contact/6/-7/49,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-002,broad-contact/ordinary,contact/9/1/50,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-003,broad-contact/ordinary,contact/7/0/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-004,broad-contact/ordinary,contact/8/-4/43,True,,,e12f015260b229e97aa2278fd25792930c43b1580f7f01ed864f5b96fb23f6e4
+d13-broad-contact-ordinary-005,broad-contact/ordinary,contact/-3/-3/51,True,,,b7882bc1bf88bc43ce43d17b1169caf95f737572ab7f101cd79b2e405db9f626
+d13-broad-contact-ordinary-006,broad-contact/ordinary,contact/5/-5/50,True,,,7f9710b7ddfe54bf4e3de8b53b61b830ebd3e8c0f4319587611ade0cde2c134b
+d13-broad-contact-ordinary-007,broad-contact/ordinary,contact/3/-6/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-008,broad-contact/ordinary,contact/9/-1/46,True,,,eb55ec59514e9580ccce239e39c85d178f9b630b0fc4dd6f8018872b17bac292
+d13-broad-contact-ordinary-009,broad-contact/ordinary,contact/6/0/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-010,broad-contact/ordinary,contact/-3/-3/51,True,,,a1b40c36f2d5b62625522e5a2cda5f5e6adbcf7979ee4b46db847d280f735307
+d13-broad-contact-ordinary-011,broad-contact/ordinary,contact/5/-4/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-012,broad-contact/ordinary,contact/0/-5/44,True,,,e961fa469b401ee12927e122663f4c4f668688c49e8da794a73cc06f55686bff
+d13-broad-contact-ordinary-013,broad-contact/ordinary,contact/4/-2/52,False,surface mesh,joint,
+d13-broad-contact-ordinary-014,broad-contact/ordinary,contact/5/-3/49,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-015,broad-contact/ordinary,contact/7/-4/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-016,broad-contact/ordinary,contact/-4/-3/44,True,,,f49225ab7e5c95f3836d4e5437660151d9a90bd5c750026aefcddaa54d6f0407
+d13-broad-contact-ordinary-017,broad-contact/ordinary,contact/1/1/51,True,,,7cd997ecb571cd697c933977027fb153337de0049bf2195f7575ef589d783c8f
+d13-broad-contact-ordinary-018,broad-contact/ordinary,contact/8/-5/49,False,surface mesh,joint,
+d13-broad-contact-ordinary-019,broad-contact/ordinary,contact/-3/-4/47,True,,,b9282bb69397e5d5a3ba20e0ebd8fb9acbac18663b03c6c1c2487750a6159462
+d13-broad-contact-ordinary-020,broad-contact/ordinary,contact/7/-2/50,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-021,broad-contact/ordinary,contact/4/0/44,True,,,a8af9f4b9e98404066cfbec531c4fad0adfed2ecd2cc3967e6043b82193896df
+d13-broad-contact-ordinary-022,broad-contact/ordinary,contact/0/-7/51,True,,,088529b499734d820f1e028cbf95067ed89e85db6bfbf875f43ec572ac71b833
+d13-broad-contact-ordinary-023,broad-contact/ordinary,contact/9/-2/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-024,broad-contact/ordinary,contact/-1/-3/45,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-025,broad-contact/ordinary,contact/8/0/50,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-026,broad-contact/ordinary,contact/1/-4/50,True,,,6d7d60cc822546f6a9fbb4ff9ec98c2d871944232f0e3d51561f2ae47746e602
+d13-broad-contact-ordinary-027,broad-contact/ordinary,contact/-3/1/43,True,,,dbde6baa18d90a89bda72efb5db6be79aa0c9b46c9f1fed69f273bf33baf56aa
+d13-broad-contact-ordinary-028,broad-contact/ordinary,contact/8/-7/51,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-029,broad-contact/ordinary,contact/9/-5/48,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-030,broad-contact/ordinary,contact/7/-3/47,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-031,broad-contact/ordinary,contact/4/-7/49,True,,,b354bd84f800f7bbd126bc4c4cbe343ced204879d3abb21c1363c8c0439a39d8
+d13-broad-contact-ordinary-032,broad-contact/ordinary,contact/6/-6/51,False,surface mesh,joint,
+d13-broad-contact-ordinary-033,broad-contact/ordinary,contact/9/-3/47,True,,,a4dfad8944086e7731359665942545d9958d6dd3f6098d3ed8bec93ec29c8a49
+d13-broad-contact-ordinary-034,broad-contact/ordinary,contact/5/-2/51,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-035,broad-contact/ordinary,contact/8/-1/48,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-036,broad-contact/ordinary,contact/-2/-6/50,True,,,58a50f3343c4ca1d41e669a10ba6f7f49e8acac2c5515de8a59c99f96a617a4b
+d13-broad-contact-ordinary-037,broad-contact/ordinary,contact/3/-1/48,True,,,5fc7f173fa2d784cf0c494b7a17497438a47a2f829cfeceb4031368e702663fa
+d13-broad-contact-ordinary-038,broad-contact/ordinary,contact/6/-5/48,True,,,4243a586810ae228f8bb166e277e2789ddfff150a8ec9ee5b198b33bafc76203
+d13-broad-contact-ordinary-039,broad-contact/ordinary,contact/2/-2/45,True,,,f90a9ff9f3fac37d2e8a9077219778061632fb4dfef3fc11933791efda667032
+d13-broad-contact-ordinary-040,broad-contact/ordinary,contact/8/-3/49,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-041,broad-contact/ordinary,contact/3/1/47,True,,,bada99d03cd19d6183125800b4b256080e2d26f997d6dc4bd791454242dc68c6
+d13-broad-contact-ordinary-042,broad-contact/ordinary,contact/7/-2/51,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-043,broad-contact/ordinary,contact/9/-4/51,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-044,broad-contact/ordinary,contact/-1/-1/42,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-045,broad-contact/ordinary,contact/6/-7/47,True,,,73a939932fff176c2f8ada699f5c8d9929d7a5f44b74d15cf8b8caf732cbc4b6
+d13-broad-contact-ordinary-046,broad-contact/ordinary,contact/4/-6/44,False,surface mesh,joint,
+d13-broad-contact-ordinary-047,broad-contact/ordinary,contact/7/-3/48,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-048,broad-contact/ordinary,contact/-4/-3/44,False,surface mesh,joint,
+d13-broad-contact-ordinary-049,broad-contact/ordinary,contact/6/-3/52,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-050,broad-contact/ordinary,contact/1/-7/51,True,,,4fa844ec99c2eda59ef272827163a953b384593f27a7feb57f4628f07965731c
+d13-broad-contact-ordinary-051,broad-contact/ordinary,contact/8/-1/49,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-052,broad-contact/ordinary,contact/8/-5/50,False,atmosphere coverage,joint,
+d13-broad-contact-ordinary-053,broad-contact/ordinary,contact/1/1/51,True,,,f5355fb161b297a1d9a7382245c4dcbe8fde682d63f2d0ef72deb99d91a42851
+d13-broad-contact-ordinary-054,broad-contact/ordinary,contact/4/-6/44,False,surface mesh,joint,
+d13-broad-contact-ordinary-055,broad-contact/ordinary,contact/-1/-3/45,True,,,26f4a5e915692e67e903d2df16041812aba5383d8dd00c8d467e3c9c9ab30525
+d13-broad-semi-primary-ordinary-000,broad-semi-primary/ordinary,semi_primary/8/-1/51,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-001,broad-semi-primary/ordinary,semi_primary/1/-4/44,True,,,f8840f5771638e3c4b75e0d07cd2ec8f2890f1eadd9e1a1d9ff83946f06667c4
+d13-broad-semi-primary-ordinary-002,broad-semi-primary/ordinary,semi_primary/7/-3/50,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-003,broad-semi-primary/ordinary,semi_primary/-1/-2/53,True,,,139bb40b35e8c716cd89f7fcee274df89359e1c1bfbf32ec7c0e45c9eb8fc804
+d13-broad-semi-primary-ordinary-004,broad-semi-primary/ordinary,semi_primary/6/-5/51,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-005,broad-semi-primary/ordinary,semi_primary/5/-2/47,True,,,6107ce03ae56caee0b0a4170f28265a435a89e6d032cc972b9cdaf9a8f72357a
+d13-broad-semi-primary-ordinary-006,broad-semi-primary/ordinary,semi_primary/-3/-3/45,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-007,broad-semi-primary/ordinary,semi_primary/-4/-1/46,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-008,broad-semi-primary/ordinary,semi_primary/8/1/47,True,,,f89cd5c8279607bc15f5a95c1930bf6987f753ad5a0073c922569f3ccfeaf7fc
+d13-broad-semi-primary-ordinary-009,broad-semi-primary/ordinary,semi_primary/7/-2/49,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-010,broad-semi-primary/ordinary,semi_primary/1/-7/46,True,,,786ecbee976a05b2d02d62f321dc6a1b9215309952f7df25c35d2ec051796e0d
+d13-broad-semi-primary-ordinary-011,broad-semi-primary/ordinary,semi_primary/-4/1/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-012,broad-semi-primary/ordinary,semi_primary/6/-6/50,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-013,broad-semi-primary/ordinary,semi_primary/7/-6/50,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-014,broad-semi-primary/ordinary,semi_primary/4/-4/47,True,,,8ad338b991c96028a8a4554129f31c65ef6ac1f2604dc414d0133f54e97f36ea
+d13-broad-semi-primary-ordinary-015,broad-semi-primary/ordinary,semi_primary/-2/-1/48,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-016,broad-semi-primary/ordinary,semi_primary/8/-4/53,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-017,broad-semi-primary/ordinary,semi_primary/6/0/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-018,broad-semi-primary/ordinary,semi_primary/-1/-4/44,True,,,ede47cdb24a15acd53b5b4716f46a6eaf5fa18ce097415394cf256e46dd2e394
+d13-broad-semi-primary-ordinary-019,broad-semi-primary/ordinary,semi_primary/1/-5/47,True,,,07bd26e57a4365cf769bf84118ce3bf52ca7986f4d43c3d1b1c93963c91f3dfb
+d13-broad-semi-primary-ordinary-020,broad-semi-primary/ordinary,semi_primary/7/0/49,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-021,broad-semi-primary/ordinary,semi_primary/3/-5/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-022,broad-semi-primary/ordinary,semi_primary/7/-7/44,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-023,broad-semi-primary/ordinary,semi_primary/3/1/48,True,,,d281f2eb14c8f3eb4e7c0c54c568269f13f4b2b3de76063e31c37dd1753f348f
+d13-broad-semi-primary-ordinary-024,broad-semi-primary/ordinary,semi_primary/4/-6/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-025,broad-semi-primary/ordinary,semi_primary/2/-6/48,True,,,102c3c7a567aba37b6296df1c732a62f62adaf9c662882e8a66e4f4c1190fe21
+d13-broad-semi-primary-ordinary-026,broad-semi-primary/ordinary,semi_primary/5/-4/44,True,,,d41fe2c4d19d69c56b178a3637e96e50bb0b59c5a2aeafc458c6250c28c1e9ec
+d13-broad-semi-primary-ordinary-027,broad-semi-primary/ordinary,semi_primary/-1/-7/47,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-028,broad-semi-primary/ordinary,semi_primary/3/-2/53,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-029,broad-semi-primary/ordinary,semi_primary/-1/-5/50,True,,,37b28c54c8193d8268274e856f6f12a7846524cf59f78c04411c1fbfacc340d7
+d13-broad-semi-primary-ordinary-030,broad-semi-primary/ordinary,semi_primary/8/-5/48,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-031,broad-semi-primary/ordinary,semi_primary/5/-7/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-032,broad-semi-primary/ordinary,semi_primary/4/1/46,True,,,710ed73e64a207b62ecf37afe019e2582cd45b5c129edddb1b9b8ace0a4ffd82
+d13-broad-semi-primary-ordinary-033,broad-semi-primary/ordinary,semi_primary/-1/-4/49,True,,,3e512c713f89d279227d81bb009ce0836f8684015713622a37289ee6eac7c892
+d13-broad-semi-primary-ordinary-034,broad-semi-primary/ordinary,semi_primary/7/-3/52,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-035,broad-semi-primary/ordinary,semi_primary/3/-1/44,True,,,ee5495a77156b917d1f60cafc988ed84c37e8ef510dc6717437e9c2772b6be03
+d13-broad-semi-primary-ordinary-036,broad-semi-primary/ordinary,semi_primary/6/-6/51,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-037,broad-semi-primary/ordinary,semi_primary/0/-1/44,True,,,d89f5c39bb083829b7c36c346045d96bac7721b90c43f67d677309d36eb9aaf8
+d13-broad-semi-primary-ordinary-038,broad-semi-primary/ordinary,semi_primary/8/-6/49,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-039,broad-semi-primary/ordinary,semi_primary/-2/1/52,True,,,35904a8a5705f6d289782e016e87d0c6b50a8e419eb0f272a477ad549583685b
+d13-broad-semi-primary-ordinary-040,broad-semi-primary/ordinary,semi_primary/6/-3/50,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-041,broad-semi-primary/ordinary,semi_primary/7/-2/50,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-042,broad-semi-primary/ordinary,semi_primary/0/0/53,True,,,c2590b1867df0341eacb1c475dc6d394756910f7ebed38174ce4a51742070030
+d13-broad-semi-primary-ordinary-043,broad-semi-primary/ordinary,semi_primary/5/-5/42,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-044,broad-semi-primary/ordinary,semi_primary/5/-7/51,False,atmosphere coverage,joint,
+d13-broad-semi-primary-ordinary-045,broad-semi-primary/ordinary,semi_primary/7/-3/47,True,,,cbc051cb86f827406547d535771f17ce1eb3f9b85a6bfebebe0c9008515d5e6a
+d13-broad-semi-primary-ordinary-046,broad-semi-primary/ordinary,semi_primary/0/-4/49,True,,,bfb3afd5abcec5acb113cd605e22b6105ac78142992d54e3c96e0587aaa73360
+d13-broad-semi-primary-ordinary-047,broad-semi-primary/ordinary,semi_primary/0/-3/48,True,,,17c1bde1f7f07f75b367444d8c97b3293c77d36f10ed1cee540d653002310fcd
+d13-broad-semi-primary-ordinary-048,broad-semi-primary/ordinary,semi_primary/6/-6/48,True,,,2600baab7569a8af94139d9c65f062023cda6447c0419a0b53e3502c363e4aa8
+d13-broad-semi-primary-ordinary-049,broad-semi-primary/ordinary,semi_primary/2/-4/50,True,,,ea2695774224313a29690b112d771ba0a89ad8a35269e73d94661c230dfcfc41
+d13-broad-semi-primary-ordinary-050,broad-semi-primary/ordinary,semi_primary/-3/1/45,True,,,5c9fd5fa95a732f40c63196765bb54d6f20a9a5a888fff67a3d637bf76437f2a
+d13-broad-semi-secondary-ordinary-000,broad-semi-secondary/ordinary,semi_secondary/7/-2/51,True,,,da80fa1f2048c8fb40bd2676b44d692f45b6038c5b4450327628aae6e53f1746
+d13-broad-semi-secondary-ordinary-001,broad-semi-secondary/ordinary,semi_secondary/5/0/46,True,,,f6cc8e697323e1d929648852f8be845f6ddd2405a3b528e9291d9741a2bca233
+d13-broad-semi-secondary-ordinary-002,broad-semi-secondary/ordinary,semi_secondary/-3/-4/53,True,,,25b27033c9fef8ef3b83a61badcbcee882cc08343230eb097bbb29b0909b0cf5
+d13-broad-semi-secondary-ordinary-003,broad-semi-secondary/ordinary,semi_secondary/7/-6/50,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-004,broad-semi-secondary/ordinary,semi_secondary/-3/0/49,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-005,broad-semi-secondary/ordinary,semi_secondary/4/-4/43,True,,,f594e7e823d91cf9cf4ef11c867f638119ad9a52fdda49d631486bf224bf7839
+d13-broad-semi-secondary-ordinary-006,broad-semi-secondary/ordinary,semi_secondary/6/-7/50,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-007,broad-semi-secondary/ordinary,semi_secondary/-3/-6/46,True,,,8f59a61183626c1007c7bccd7d71e0b22bd7246d95a12ee77f6bf64ba5a21975
+d13-broad-semi-secondary-ordinary-008,broad-semi-secondary/ordinary,semi_secondary/-2/-1/45,True,,,7ea191b79aa4493355d2b91a61be86c84f22c15f6048397ad5dd62c81193c24b
+d13-broad-semi-secondary-ordinary-009,broad-semi-secondary/ordinary,semi_secondary/2/-5/51,True,,,074edbc5d31908c8d99ce5004299add4da61cee2ded65bb5b8f4481604057a13
+d13-broad-semi-secondary-ordinary-010,broad-semi-secondary/ordinary,semi_secondary/-3/1/46,True,,,17635210e29c04330dec63a756b0735c4695380de49a5ef57d837aea061e7293
+d13-broad-semi-secondary-ordinary-011,broad-semi-secondary/ordinary,semi_secondary/-2/0/45,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-012,broad-semi-secondary/ordinary,semi_secondary/8/-7/47,True,,,769eb903f814caf929e32d73725fc19d3b6b323e8c432f68c92448b4ebc6082b
+d13-broad-semi-secondary-ordinary-013,broad-semi-secondary/ordinary,semi_secondary/4/-3/44,True,,,03d0a8acbd0f4661bf6083bde3bde3a202df8efb8e93857678d742ada72a9679
+d13-broad-semi-secondary-ordinary-014,broad-semi-secondary/ordinary,semi_secondary/7/1/50,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-015,broad-semi-secondary/ordinary,semi_secondary/-4/-1/52,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-016,broad-semi-secondary/ordinary,semi_secondary/8/-5/51,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-017,broad-semi-secondary/ordinary,semi_secondary/-2/-2/48,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-018,broad-semi-secondary/ordinary,semi_secondary/1/-2/43,True,,,9500cac309c19d6e6c7243380926b0435f3cf9c403d741a364e1863f0f2a3a46
+d13-broad-semi-secondary-ordinary-019,broad-semi-secondary/ordinary,semi_secondary/3/-4/44,True,,,0519ea487e66e5b3fcc562bddab2651e29ec5712c84975ff3799cb4a105fdfcc
+d13-broad-semi-secondary-ordinary-020,broad-semi-secondary/ordinary,semi_secondary/7/-5/52,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-021,broad-semi-secondary/ordinary,semi_secondary/-1/-1/47,True,,,2b2529cb92be3cdf6f98db3748867464e5b562fc437fa075c3eafe15871f5c4f
+d13-broad-semi-secondary-ordinary-022,broad-semi-secondary/ordinary,semi_secondary/6/-2/53,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-023,broad-semi-secondary/ordinary,semi_secondary/4/-7/52,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-024,broad-semi-secondary/ordinary,semi_secondary/1/0/49,True,,,882850899da33681fd9459c39c9656c2dfed7fbcb0168f81f4965cc0d4952a0a
+d13-broad-semi-secondary-ordinary-025,broad-semi-secondary/ordinary,semi_secondary/0/1/51,True,,,d2cc0ce8aadbe62f88c821da4c9cebb8afaaf78562f4ec1f6cc4ff829359dc08
+d13-broad-semi-secondary-ordinary-026,broad-semi-secondary/ordinary,semi_secondary/-4/-5/43,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-027,broad-semi-secondary/ordinary,semi_secondary/8/-1/44,True,,,33d8cd7640e5c60cd6f8cdf6664cb3bef6eca6d042729469b534d47d26395551
+d13-broad-semi-secondary-ordinary-028,broad-semi-secondary/ordinary,semi_secondary/-1/-1/47,True,,,b6867a06dd9b2b579c4e55b8694ece61f95a746920f246c7b430cfa34f56ec13
+d13-broad-semi-secondary-ordinary-029,broad-semi-secondary/ordinary,semi_secondary/5/-4/48,True,,,2e637c3b7dd59096769769322d07ccfd6659ea75496ddac156ff021954c5b5c9
+d13-broad-semi-secondary-ordinary-030,broad-semi-secondary/ordinary,semi_secondary/-3/-4/47,True,,,2da18c88b0896865bd3e087e67bc57511d42d1c2dd59c91649e4c7916d8cfb31
+d13-broad-semi-secondary-ordinary-031,broad-semi-secondary/ordinary,semi_secondary/0/0/43,True,,,2fbe3f7ea4a332289d7a6ffbed7989036f5be546c63dda2459a93b8191fb261c
+d13-broad-semi-secondary-ordinary-032,broad-semi-secondary/ordinary,semi_secondary/1/1/48,True,,,50b85ca4636502098202865bc30c6669fc310577417c386880dfa4390118640d
+d13-broad-semi-secondary-ordinary-033,broad-semi-secondary/ordinary,semi_secondary/5/-3/52,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-034,broad-semi-secondary/ordinary,semi_secondary/3/-1/45,True,,,bfd14b9e951cd06c123d1cf5afa9530c8991e1df1ff020e46ce470380632d688
+d13-broad-semi-secondary-ordinary-035,broad-semi-secondary/ordinary,semi_secondary/-2/-5/49,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-036,broad-semi-secondary/ordinary,semi_secondary/8/0/52,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-037,broad-semi-secondary/ordinary,semi_secondary/6/-1/48,True,,,7527f229090bcd97d37cd2ab4edcd61463664783b2e1fb05467ef492166f25b3
+d13-broad-semi-secondary-ordinary-038,broad-semi-secondary/ordinary,semi_secondary/-4/-7/51,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-039,broad-semi-secondary/ordinary,semi_secondary/-2/-2/48,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-040,broad-semi-secondary/ordinary,semi_secondary/7/-4/49,False,atmosphere coverage,joint,
+d13-broad-semi-secondary-ordinary-041,broad-semi-secondary/ordinary,semi_secondary/-3/-6/52,True,,,48feb4f2d8260fecf75cf6b5cda9642c8bcce3e8bcf4f11ae733cd2a7e746f1e
+d13-broad-hot-blackbody-000,broad-hot/blackbody,detached/-2/-6/55,True,,,fad7f26742790c928b73bbd7a0cd8787541958a54e996b07eb2fa4dbe3c460cf
+d13-broad-hot-blackbody-001,broad-hot/blackbody,detached/-2/-1/59,True,,,58519a236fe6dd338baf8631e395e8cf401d57cc0d2815a13110d8a533966afe
+d13-broad-hot-blackbody-002,broad-hot/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-003,broad-hot/blackbody,detached/-3/-2/57,True,,,687ba5b6e2e368a6654bd1f5e5cfad19aba1eb126a14d166021a32a6e6ef22d6
+d13-broad-hot-blackbody-004,broad-hot/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-005,broad-hot/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-006,broad-hot/blackbody,detached/-3/-5/60,True,,,18d04f42a11c154911e7b84e34042c3ec3f7f3d11696e239172e7693047f47d3
+d13-broad-hot-blackbody-007,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-008,broad-hot/blackbody,detached/-6/-3/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-009,broad-hot/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-010,broad-hot/blackbody,detached/-2/-2/55,True,,,b33fc3fa1bbe0135d6a37b3ee58da3873bba6a6dc471517237aa961e8cf6148f
+d13-broad-hot-blackbody-011,broad-hot/blackbody,detached/-6/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-012,broad-hot/blackbody,detached/-2/0/62,True,,,9548f25304e83a00426cc83fd03f3f36a04645b64d273cee6c972e1e06e310e8
+d13-broad-hot-blackbody-013,broad-hot/blackbody,detached/-5/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-014,broad-hot/blackbody,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-015,broad-hot/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-016,broad-hot/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-017,broad-hot/blackbody,detached/-3/-5/60,True,,,649de75c3be9d684ae3d46436d6a7ae62e928a892dfe90da25026d9d61f94db3
+d13-broad-hot-blackbody-018,broad-hot/blackbody,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-019,broad-hot/blackbody,detached/-6/0/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-020,broad-hot/blackbody,detached/-4/-4/56,True,,,90853c263089631eada05e4666e28cdaae722495e7cbff551eb5d2c923ba80bb
+d13-broad-hot-blackbody-021,broad-hot/blackbody,detached/-2/-6/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-022,broad-hot/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-023,broad-hot/blackbody,detached/-3/-5/56,True,,,4f460980cfa536935a26ea61b3d13cf7503412e37ddae080bd1813dc08ec87ec
+d13-broad-hot-blackbody-024,broad-hot/blackbody,detached/-2/-5/59,True,,,9e14d13d9e9d0336f43549424f5fc3a561a127259ddfb1fe738ad91f285b2ff5
+d13-broad-hot-blackbody-025,broad-hot/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-026,broad-hot/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-027,broad-hot/blackbody,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-028,broad-hot/blackbody,detached/-5/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-029,broad-hot/blackbody,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-030,broad-hot/blackbody,detached/-4/-5/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-031,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-032,broad-hot/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-033,broad-hot/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-034,broad-hot/blackbody,detached/-2/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-035,broad-hot/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-036,broad-hot/blackbody,detached/-6/-2/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-037,broad-hot/blackbody,detached/-2/-2/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-038,broad-hot/blackbody,detached/-4/-5/55,True,,,93f6c0e85bf7435249a7d102889d136c0cec751770effb9cf480b37cb0112392
+d13-broad-hot-blackbody-039,broad-hot/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-040,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-041,broad-hot/blackbody,detached/-3/-5/60,True,,,dbb31877fab07350e049903543f2a1677f8130089f977b374c2789fed4e29f23
+d13-broad-hot-blackbody-042,broad-hot/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-043,broad-hot/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-044,broad-hot/blackbody,detached/-6/-4/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-045,broad-hot/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-046,broad-hot/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-047,broad-hot/blackbody,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-048,broad-hot/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-049,broad-hot/blackbody,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-050,broad-hot/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-051,broad-hot/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-052,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-053,broad-hot/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-054,broad-hot/blackbody,detached/-2/-3/55,True,,,2b9a10e5e37c99a5781e1fcb47ad6a36d7aca70180508151cdae34c2c0324bed
+d13-broad-hot-blackbody-055,broad-hot/blackbody,detached/-6/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-056,broad-hot/blackbody,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-057,broad-hot/blackbody,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-058,broad-hot/blackbody,detached/-4/-5/60,True,,,b95e9d765bfe267a77358d98259a4a91049a1e6f302c9d325f2f2a30619d542b
+d13-broad-hot-blackbody-059,broad-hot/blackbody,detached/-4/-5/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-060,broad-hot/blackbody,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-061,broad-hot/blackbody,detached/-5/-1/59,True,,,9e28a26b2b0d295a327fc8e01fc01f88f89910aa128e3ad1179608ff390d5b1f
+d13-broad-hot-blackbody-062,broad-hot/blackbody,detached/-5/0/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-063,broad-hot/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-064,broad-hot/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-065,broad-hot/blackbody,detached/-6/-3/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-066,broad-hot/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-067,broad-hot/blackbody,detached/-3/-5/56,True,,,bc26df2ddf6bf6d1d8ce11743787de13bdb2de11b176d6f7095ce20c40fe7e13
+d13-broad-hot-blackbody-068,broad-hot/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-069,broad-hot/blackbody,detached/-3/-5/56,True,,,ac73f125e57afd1d57319ca8c1b1ec29d6867a445c5aa4c6f2ac3e30aeae4873
+d13-broad-hot-blackbody-070,broad-hot/blackbody,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-071,broad-hot/blackbody,detached/-2/-5/59,True,,,07f4d5cfe0a8479100bb56b1dc58d96748f3848896af8b0c411e9229006407b0
+d13-broad-hot-blackbody-072,broad-hot/blackbody,detached/-3/0/57,True,,,7b339bb0e931fd5a0f947c33bf14a9fe91cc45c643e448f01ae184b12f38c015
+d13-broad-hot-blackbody-073,broad-hot/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-074,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-075,broad-hot/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-076,broad-hot/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-077,broad-hot/blackbody,detached/-2/0/57,True,,,b6cadc9271018716458eb6287e8ffa41037569a6526fe031c255a928d02552c0
+d13-broad-hot-blackbody-078,broad-hot/blackbody,detached/-5/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-079,broad-hot/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-080,broad-hot/blackbody,detached/-6/-4/61,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-081,broad-hot/blackbody,detached/-4/-5/60,True,,,2cfd7de8ad736a0925db20ad04fe60d9c8243f16a124cc62b6c7b416f5eefc99
+d13-broad-hot-blackbody-082,broad-hot/blackbody,detached/-2/-1/59,True,,,09be8805d08c929eee19f94660472c6c12c4a25d62da6f22f3246d7d20c48491
+d13-broad-hot-blackbody-083,broad-hot/blackbody,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-084,broad-hot/blackbody,detached/-2/-2/55,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-085,broad-hot/blackbody,detached/-4/-1/56,True,,,437b317e1f71af4e6af77f5a3bc039a0a07d4811df27e8285d1dcf6a7ac11799
+d13-broad-hot-blackbody-086,broad-hot/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-087,broad-hot/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-088,broad-hot/blackbody,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-089,broad-hot/blackbody,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-blackbody-090,broad-hot/blackbody,detached/-3/-5/56,True,,,b6f61c501357d5f9e90f7da35d796643510d7d1c157436fdbdd8be42d5200d4f
+d13-broad-hot-tmap_sdO-000,broad-hot/tmap_sdO,detached/-3/-2/57,True,,,52c65f85d02b22a5cd14de29f1f37b9be6ecc19e3c18f0f5fbdedde9ee37a464
+d13-broad-hot-tmap_sdO-001,broad-hot/tmap_sdO,detached/-4/-4/56,True,,,1306088fc29e3f7a8410a2af4d1d95db5d41edb87bec669f88bd54b6b0bdf6c0
+d13-broad-hot-tmap_sdO-002,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-003,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-004,broad-hot/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-005,broad-hot/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-006,broad-hot/tmap_sdO,detached/-6/0/61,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-007,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-008,broad-hot/tmap_sdO,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-009,broad-hot/tmap_sdO,detached/-6/-2/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-010,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-011,broad-hot/tmap_sdO,detached/-4/-1/56,True,,,f2dc1bd31faaa85cd2ac5c7bbf1c25d55397a1cd0a3ff9ae460e9f76c02c29a2
+d13-broad-hot-tmap_sdO-012,broad-hot/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-013,broad-hot/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-014,broad-hot/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-015,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-016,broad-hot/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-017,broad-hot/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-018,broad-hot/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-019,broad-hot/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-020,broad-hot/tmap_sdO,detached/-6/-3/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-021,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-022,broad-hot/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-023,broad-hot/tmap_sdO,detached/-2/-1/59,True,,,eaf3856fe7e3d91754121d50bb9db1be1da376ae4cfaa3e5eb10efa8de2b0aa2
+d13-broad-hot-tmap_sdO-024,broad-hot/tmap_sdO,detached/-2/-5/59,True,,,d460510bd4d40d45f2c145194dc7135e984a752cb6aa62f6e37831efa71aeaac
+d13-broad-hot-tmap_sdO-025,broad-hot/tmap_sdO,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-026,broad-hot/tmap_sdO,detached/-5/-1/62,True,,,45fd47fd2b116347d1b502d2c77481fa464baf7799a0e2eaae705dc06acfa3d4
+d13-broad-hot-tmap_sdO-027,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-028,broad-hot/tmap_sdO,detached/-5/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-029,broad-hot/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-030,broad-hot/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-031,broad-hot/tmap_sdO,detached/-3/0/57,True,,,0a97112a66ceae1f9663814f041ac0a77863adb2e2e9d6f7a77203e9961b25a2
+d13-broad-hot-tmap_sdO-032,broad-hot/tmap_sdO,detached/-4/-5/60,True,,,7fb4d7db6fff36cf6c9402c54db50a0d6030a93b4cfd59f7920c5c7e19a8d9b7
+d13-broad-hot-tmap_sdO-033,broad-hot/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-034,broad-hot/tmap_sdO,detached/-4/-5/60,True,,,b4d33e64b5ea08baf03d2609844d2f293590fd47c0f3545e5410b1f2c69a4d05
+d13-broad-hot-tmap_sdO-035,broad-hot/tmap_sdO,detached/-2/-5/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-036,broad-hot/tmap_sdO,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-037,broad-hot/tmap_sdO,detached/-6/-3/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-038,broad-hot/tmap_sdO,detached/-3/-5/56,True,,,d9c70d099ad02dfd05619cf32b3756674ec3937ebd679eebe104ba65c2f8e5d6
+d13-broad-hot-tmap_sdO-039,broad-hot/tmap_sdO,detached/-6/-5/56,True,,,36f21ad9a74c849a7c0eafaad6197d5888e2867044e0f435a45a28334a445dcc
+d13-broad-hot-tmap_sdO-040,broad-hot/tmap_sdO,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-041,broad-hot/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-042,broad-hot/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-043,broad-hot/tmap_sdO,detached/-3/-5/60,True,,,f34405cdac125ba3da1309527204a0877d9c07066b553d7c1f43d6cc9e4daf3c
+d13-broad-hot-tmap_sdO-044,broad-hot/tmap_sdO,detached/-4/-4/56,True,,,4d17b36fcf05274a97faec4e3880470f0014518ac4e89807e3bdaa0825782875
+d13-broad-hot-tmap_sdO-045,broad-hot/tmap_sdO,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-046,broad-hot/tmap_sdO,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-047,broad-hot/tmap_sdO,detached/-6/-4/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-048,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-049,broad-hot/tmap_sdO,detached/-5/-1/57,True,,,1f27aa7d7b004048d8812a930f8b5bbe109f5a05270aef6d85d5aeef6e455385
+d13-broad-hot-tmap_sdO-050,broad-hot/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-051,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-052,broad-hot/tmap_sdO,detached/-2/-5/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-053,broad-hot/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-054,broad-hot/tmap_sdO,detached/-2/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-055,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-056,broad-hot/tmap_sdO,detached/-6/-2/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-057,broad-hot/tmap_sdO,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-058,broad-hot/tmap_sdO,detached/-6/-6/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-059,broad-hot/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-060,broad-hot/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-061,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-062,broad-hot/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-063,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-064,broad-hot/tmap_sdO,detached/-2/-5/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-065,broad-hot/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-066,broad-hot/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-067,broad-hot/tmap_sdO,detached/-6/-3/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-068,broad-hot/tmap_sdO,detached/-6/-5/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-069,broad-hot/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-070,broad-hot/tmap_sdO,detached/-5/-1/57,True,,,9566e0d8e1bb43393aa5c86938eb234be84c10eee98024bc1e92c5da1b9ca342
+d13-broad-hot-tmap_sdO-071,broad-hot/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-072,broad-hot/tmap_sdO,detached/-4/-1/56,True,,,bb02b5c3db18afd05196af432929a48542c178175fc6b1c3f41875ad02da8289
+d13-broad-hot-tmap_sdO-073,broad-hot/tmap_sdO,detached/-3/-2/57,True,,,19758ab66971a8e76408edc7174ee42f042e45d7a695f2f2a8efc57f0e4ff8c7
+d13-broad-hot-tmap_sdO-074,broad-hot/tmap_sdO,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-075,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-076,broad-hot/tmap_sdO,detached/-3/0/57,True,,,d056a8bf5755c266d52c401fcdc427f219d89c26d8012717c76e88dcf5756ebd
+d13-broad-hot-tmap_sdO-077,broad-hot/tmap_sdO,detached/-2/-2/55,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-078,broad-hot/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-079,broad-hot/tmap_sdO,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-080,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-081,broad-hot/tmap_sdO,detached/-6/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-082,broad-hot/tmap_sdO,detached/-4/-1/56,True,,,6ff9b1074eae5df8ebca7d910a0d4c5732265a8d02dcad71edaf28b7030dd130
+d13-broad-hot-tmap_sdO-083,broad-hot/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-084,broad-hot/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-085,broad-hot/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-086,broad-hot/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-087,broad-hot/tmap_sdO,detached/-6/-1/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-088,broad-hot/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-089,broad-hot/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-090,broad-hot/tmap_sdO,detached/-6/-2/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-091,broad-hot/tmap_sdO,detached/-3/0/57,True,,,c1c0f21f625ec03de05e46f91d57d83d3c13cfe57df19ec8ca7e39e2bbd8a3a9
+d13-broad-hot-tmap_sdO-092,broad-hot/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-093,broad-hot/tmap_sdO,detached/-2/0/62,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-094,broad-hot/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-095,broad-hot/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-096,broad-hot/tmap_sdO,detached/-3/-5/56,True,,,f1fb4ed77dcf48128742d55294c1b2d8d47250baf429ec101e178f3ff81eeb7b
+d13-broad-hot-tmap_sdO-097,broad-hot/tmap_sdO,detached/-2/-3/55,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-098,broad-hot/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-099,broad-hot/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-100,broad-hot/tmap_sdO,detached/-2/-1/59,False,atmosphere coverage,joint,
+d13-broad-hot-tmap_sdO-101,broad-hot/tmap_sdO,detached/-2/-5/59,True,,,f73bb1dcbab9bdccbf30e7d31c654d5c2fbd9ea4080773e3a3fb1212aecd393e
+d13-broad-hot-tmap_sdO-102,broad-hot/tmap_sdO,detached/-2/0/57,True,,,cb9ee77dc71078f504c597bcdd48f218249b94bd698ac039ed87180a5c80e819
+d13-broad-hot-tmap_sdO-103,broad-hot/tmap_sdO,detached/-4/-1/56,True,,,1d8db4d805ee04a02e0f562cae541b41d47406c2df39f779cbe98e5c1d4850ab
+d13-m31-overlap-blackbody-000,m31-overlap/blackbody,detached/-4/-4/56,True,,,d063ae26e476e4dbb01169cce02e59e8dd536e5af805bb119eccd92022698cc9
+d13-m31-overlap-blackbody-001,m31-overlap/blackbody,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-002,m31-overlap/blackbody,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-003,m31-overlap/blackbody,detached/-4/-4/56,True,,,543b01fb86bb1243d60dab5c327a802180ceb3e6f6225656e55d3de1b3f4343f
+d13-m31-overlap-blackbody-004,m31-overlap/blackbody,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-005,m31-overlap/blackbody,detached/-6/-6/58,True,,,0f076decdc8f9614b4991652d1bf1c2e931120c530b7bf722e69878d913cabdc
+d13-m31-overlap-blackbody-006,m31-overlap/blackbody,detached/-4/-4/56,True,,,7d3082f821fb84b141e3824ffbe62bd5fa82769340747108c114983242abbc59
+d13-m31-overlap-blackbody-007,m31-overlap/blackbody,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-008,m31-overlap/blackbody,detached/-6/-4/56,True,,,038f0cbde8c78db84016c62aad27d39e01a19b343f6a513107207aff235a0ef8
+d13-m31-overlap-blackbody-009,m31-overlap/blackbody,detached/-6/-3/57,True,,,18fd89bb6927a2aa4b8e7002d7694bd93c240362146ccd33727700842947c343
+d13-m31-overlap-blackbody-010,m31-overlap/blackbody,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-011,m31-overlap/blackbody,detached/-4/-4/56,True,,,0526799d53fba6fc8594c5b457d62066b28a7456ee6227c46fdc76d62668645f
+d13-m31-overlap-blackbody-012,m31-overlap/blackbody,detached/-4/-4/56,True,,,82bd921ee02faafb6e42cae5fda8bbcb7786a9a1dcf74e907271a6cea80c6270
+d13-m31-overlap-blackbody-013,m31-overlap/blackbody,detached/-6/-5/56,True,,,a8cc1f3528a2f69f91615575d9f6b9d2f6e6932b18a405282e3db4c422307eb9
+d13-m31-overlap-blackbody-014,m31-overlap/blackbody,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-015,m31-overlap/blackbody,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-016,m31-overlap/blackbody,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-017,m31-overlap/blackbody,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-018,m31-overlap/blackbody,detached/-6/-5/56,True,,,12dd1ad73c5f600df0270f886e1047b190f6f9e2c1ce97d67f990f1a85678993
+d13-m31-overlap-blackbody-019,m31-overlap/blackbody,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-020,m31-overlap/blackbody,detached/-4/-4/56,True,,,12e4599d7b8b831ebbe21a8422b48b17519a9c15c44ac4d89f3c367a1273aa45
+d13-m31-overlap-blackbody-021,m31-overlap/blackbody,detached/-4/-4/56,True,,,677d47d8356dc74c8efabb851b0fda02d5611ddc8035fcb201e0d1b82ac0f625
+d13-m31-overlap-blackbody-022,m31-overlap/blackbody,detached/-4/-4/56,True,,,04ac286db4739cf6820be4ad145dfc1f4e8ca04d245780fad7812cf0cde56660
+d13-m31-overlap-blackbody-023,m31-overlap/blackbody,detached/-6/-5/56,True,,,1f2381eb6e673831065cf443386c9e7952d701d81c310c35e3a68dea81eef624
+d13-m31-overlap-blackbody-024,m31-overlap/blackbody,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-025,m31-overlap/blackbody,detached/-4/-4/56,True,,,b87200087f7d2ae5296188739ba7f64f9263caedab6c16c76a845c30ce5ed3cd
+d13-m31-overlap-blackbody-026,m31-overlap/blackbody,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-027,m31-overlap/blackbody,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-028,m31-overlap/blackbody,detached/-4/-4/56,True,,,4a67e38639dab893688766509668dfba20efa9f099a9f761da2fe49640a04e98
+d13-m31-overlap-blackbody-029,m31-overlap/blackbody,detached/-6/-6/58,True,,,b2dd599781f81ab679305f0f4f4195fed8a72b12d503220bd6ef7e0d2ef44a5b
+d13-m31-overlap-blackbody-030,m31-overlap/blackbody,detached/-6/-4/56,True,,,7d853bea85b100cf67245e1598ef2e0b5451f7ffab06bf02a9dfebd53bd3b5a1
+d13-m31-overlap-blackbody-031,m31-overlap/blackbody,detached/-4/-4/56,True,,,4aaeb62e21893f0e13b0e794e49ca158e7043daffa5fc98de786c8fc74c7f4e7
+d13-m31-overlap-blackbody-032,m31-overlap/blackbody,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-033,m31-overlap/blackbody,detached/-4/-4/56,True,,,9396fb4a9f4f36aa26a17de5ecfb0d9061e965cdb0188fb35b342feaec3f3df5
+d13-m31-overlap-blackbody-034,m31-overlap/blackbody,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-035,m31-overlap/blackbody,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-036,m31-overlap/blackbody,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-037,m31-overlap/blackbody,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-038,m31-overlap/blackbody,detached/-4/-4/56,True,,,a0f8122b9ca0dc4827fd5f93971d4ab38ac081f339fb3d2d58573df05f396e6a
+d13-m31-overlap-blackbody-039,m31-overlap/blackbody,detached/-6/-5/56,True,,,d3f7936976a32d6df02123d8ae9c349bb95bf2d0a4364b40f2e36c7578222078
+d13-m31-overlap-blackbody-040,m31-overlap/blackbody,detached/-4/-4/56,True,,,73666fe5d5bf7cc3a44723fe38604fbc0daad8e08e5c510cd23e380fe4659cd9
+d13-m31-overlap-blackbody-041,m31-overlap/blackbody,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-042,m31-overlap/blackbody,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-blackbody-043,m31-overlap/blackbody,detached/-6/-5/56,True,,,81a73f75297007573fc774058f8ef2c8cf879afa5fd5896dd2629ea88915b95f
+d13-m31-overlap-tmap_sdO-000,m31-overlap/tmap_sdO,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-001,m31-overlap/tmap_sdO,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-002,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,4de65ab0da787dd0dc24e61f3e1a3c49ec98ba3b89d95df1a917a88a88264dad
+d13-m31-overlap-tmap_sdO-003,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,413fdd0963f6240690d6b3d26a3450a36d0c0b3e639effd5b01293289b2ba464
+d13-m31-overlap-tmap_sdO-004,m31-overlap/tmap_sdO,detached/-6/-3/57,True,,,3e22cd1d2cfe40558f3afa7e4304800f8286606119d72d92e30ed85df9abc774
+d13-m31-overlap-tmap_sdO-005,m31-overlap/tmap_sdO,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-006,m31-overlap/tmap_sdO,detached/-6/-3/58,True,,,4fe585cc807deda04cbaa2077cbaf92475d3bcf671f0cd50b5b90e9d4c63b654
+d13-m31-overlap-tmap_sdO-007,m31-overlap/tmap_sdO,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-008,m31-overlap/tmap_sdO,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-009,m31-overlap/tmap_sdO,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-010,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,c59f61fb00a6ca47bed30649f146c88a77adf8e2aeb5e41ec97bdc4ccfa0c634
+d13-m31-overlap-tmap_sdO-011,m31-overlap/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-012,m31-overlap/tmap_sdO,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-013,m31-overlap/tmap_sdO,detached/-6/-5/56,True,,,0922cf63a71777b9a6e3de22b74adad4cd9aece81d30e242fcad259b40f70809
+d13-m31-overlap-tmap_sdO-014,m31-overlap/tmap_sdO,detached/-6/-5/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-015,m31-overlap/tmap_sdO,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-016,m31-overlap/tmap_sdO,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-017,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,c3469696d0b90e6f17c36dc75b8f34b60ab7392025aa9fbc09fa067ab6f4d286
+d13-m31-overlap-tmap_sdO-018,m31-overlap/tmap_sdO,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-019,m31-overlap/tmap_sdO,detached/-6/-5/56,True,,,9a1d47b39e10e3fd0d7af7a8416958b917843e48a837535c122a07f2b0b99e09
+d13-m31-overlap-tmap_sdO-020,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,902b174c5b16261c38f09217ce75e14d67ca005d2e6b65e79499020b73edc01e
+d13-m31-overlap-tmap_sdO-021,m31-overlap/tmap_sdO,detached/-6/-6/58,True,,,91b69565773cf38a02b7233f4529256dcfbdefceef6ebb7a4d7d391a78d69c6b
+d13-m31-overlap-tmap_sdO-022,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,037a9bad65ad400ed0cde621fb9bee2fa5a85573000989cf52fd938c6add5ce0
+d13-m31-overlap-tmap_sdO-023,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,4ad7e601b5f0629325741c5ac608c1bfb2a253db4cbef0cbd10b546acb4fbc40
+d13-m31-overlap-tmap_sdO-024,m31-overlap/tmap_sdO,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-025,m31-overlap/tmap_sdO,detached/-6/-6/58,True,,,ce3733fc212a2626cdb5381111e6a4ec53c54dec8c2b17b601728edc062d8c16
+d13-m31-overlap-tmap_sdO-026,m31-overlap/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-027,m31-overlap/tmap_sdO,detached/-6/-6/58,True,,,d7fd68a03f7df1ce32ba6cda918f26eb05a3371b9bf2f6f307afd5b07d85c888
+d13-m31-overlap-tmap_sdO-028,m31-overlap/tmap_sdO,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-029,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,470cfbb9e063ecd2e745e10d593150e6969bb11cff919e5db07c6e18b945d466
+d13-m31-overlap-tmap_sdO-030,m31-overlap/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-031,m31-overlap/tmap_sdO,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-032,m31-overlap/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-033,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,c7c4c709c30c081855fa42ea83c4c7e51ca17e07f5a7278c91fa68c54b18a862
+d13-m31-overlap-tmap_sdO-034,m31-overlap/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-035,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,4c1f73e1d1165ac24452831ea7eab1cf6e26869405dd4d5b73f9a95a9bb9891e
+d13-m31-overlap-tmap_sdO-036,m31-overlap/tmap_sdO,detached/-6/-3/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-037,m31-overlap/tmap_sdO,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-038,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,2a0ff3e2d02e932d649375fcb8b2bd00c758d27ca27a590c77dc74a5dfbbf91b
+d13-m31-overlap-tmap_sdO-039,m31-overlap/tmap_sdO,detached/-6/-4/58,True,,,2b6282d94c477d419782faf26410206c998e33733fa5ae0c3557a06d754f119e
+d13-m31-overlap-tmap_sdO-040,m31-overlap/tmap_sdO,detached/-6/-4/58,True,,,57827707a51a47ae6333eaeefbe225e5e643b6605f7945c5fda1f3d19e8b3ab0
+d13-m31-overlap-tmap_sdO-041,m31-overlap/tmap_sdO,detached/-6/-3/57,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-042,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,afb379c08ed91104fdd4714bae0f2b5b7402d9f6a74540b588db0207a7289ca2
+d13-m31-overlap-tmap_sdO-043,m31-overlap/tmap_sdO,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-m31-overlap-tmap_sdO-044,m31-overlap/tmap_sdO,detached/-6/-6/58,True,,,6af1e2744701d3ec49da2f07304688355a4253868d017714c1110644d867d586
+d13-m31-overlap-tmap_sdO-045,m31-overlap/tmap_sdO,detached/-4/-4/56,True,,,fd7cbb6589b9086c072decbb62533df993187388d540f8c0f1803221f06c1a6c
+d13-m31-overlap-tmap_sdO-046,m31-overlap/tmap_sdO,detached/-6/-4/56,True,,,fd1a21a6d8c58116f87f745b493ede2b21033320148dcc332fdd602b85e861a4
+d13-eccentric-grazing-ordinary-000,eccentric-grazing/ordinary,detached/4/0/45,True,,,ca6cdd622bda2e2e6d1e6f5104c818c658c955282bb1b79b4b65f9e15d27c075
+d13-eccentric-grazing-ordinary-001,eccentric-grazing/ordinary,detached/1/-7/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-002,eccentric-grazing/ordinary,detached/1/0/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-003,eccentric-grazing/ordinary,detached/2/-1/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-004,eccentric-grazing/ordinary,detached/-1/-5/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-005,eccentric-grazing/ordinary,detached/-2/-6/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-006,eccentric-grazing/ordinary,detached/-1/1/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-007,eccentric-grazing/ordinary,detached/-2/-1/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-008,eccentric-grazing/ordinary,detached/-1/-5/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-009,eccentric-grazing/ordinary,detached/7/-5/45,True,,,93dec33a96df19ceee3b4d5a26e7a444368732e4bba60002f64166a020753512
+d13-eccentric-grazing-ordinary-010,eccentric-grazing/ordinary,detached/-1/1/44,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-011,eccentric-grazing/ordinary,detached/1/-3/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-012,eccentric-grazing/ordinary,detached/0/1/47,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-013,eccentric-grazing/ordinary,detached/-2/-5/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-014,eccentric-grazing/ordinary,detached/-2/-1/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-015,eccentric-grazing/ordinary,detached/2/-4/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-016,eccentric-grazing/ordinary,detached/0/-1/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-017,eccentric-grazing/ordinary,detached/0/-1/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-018,eccentric-grazing/ordinary,detached/0/-5/51,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-019,eccentric-grazing/ordinary,detached/-2/0/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-020,eccentric-grazing/ordinary,detached/4/-2/43,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-021,eccentric-grazing/ordinary,detached/1/-3/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-022,eccentric-grazing/ordinary,detached/5/-5/44,True,,,1b6d929d325a43eb2c6ae574a5b3a330701d65c553033d8c4dd3e6196fed4615
+d13-eccentric-grazing-ordinary-023,eccentric-grazing/ordinary,detached/-1/-1/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-024,eccentric-grazing/ordinary,detached/2/-7/47,True,,,3b1ba5744db62e91501cba45a54c500efa828b2b0946f34b01aa56b18ec9ac14
+d13-eccentric-grazing-ordinary-025,eccentric-grazing/ordinary,detached/-1/-3/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-026,eccentric-grazing/ordinary,detached/-2/-1/43,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-027,eccentric-grazing/ordinary,detached/1/0/50,True,,,0e0b57202b9086d8fc234d66f4c4b0c08a8f1bb6e62c77afed249b8fb0c7bf9e
+d13-eccentric-grazing-ordinary-028,eccentric-grazing/ordinary,detached/1/-7/50,True,,,460a8790f0f85edf713c0d06bc1c95059871e4b7b73e68ee47e978d329fd3bcb
+d13-eccentric-grazing-ordinary-029,eccentric-grazing/ordinary,detached/3/-2/44,True,,,39d42227891d959e31b93ac0d1ebc1745c8b45269b0b81e23591e1e3a2ff3bc4
+d13-eccentric-grazing-ordinary-030,eccentric-grazing/ordinary,detached/0/0/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-031,eccentric-grazing/ordinary,detached/-1/-4/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-032,eccentric-grazing/ordinary,detached/1/-6/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-033,eccentric-grazing/ordinary,detached/3/-3/50,True,,,d60177bb02df2fce5545d715fc1acf07323c9b60122c7329cf1d4b0952003858
+d13-eccentric-grazing-ordinary-034,eccentric-grazing/ordinary,detached/-2/0/51,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-035,eccentric-grazing/ordinary,detached/0/-1/47,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-036,eccentric-grazing/ordinary,detached/5/-5/44,True,,,86d5277ece4be6ed88e7b1596f7d8eea80744ce755cdaf7e7d93624522be1f5e
+d13-eccentric-grazing-ordinary-037,eccentric-grazing/ordinary,detached/-1/-5/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-038,eccentric-grazing/ordinary,detached/4/0/44,True,,,cf59adcb39e6ffc832ef093aa130e18ca4b3175f0f62d178e23bb8f34eb59ca0
+d13-eccentric-grazing-ordinary-039,eccentric-grazing/ordinary,detached/5/-6/43,True,,,5125d09c37c41c90f4cff9d8b64a51cc22dba66d4871b7ff071fdb2ed8e50def
+d13-eccentric-grazing-ordinary-040,eccentric-grazing/ordinary,detached/-2/-1/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-041,eccentric-grazing/ordinary,detached/-1/-4/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-042,eccentric-grazing/ordinary,detached/-1/-4/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-043,eccentric-grazing/ordinary,detached/-2/-6/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-044,eccentric-grazing/ordinary,detached/7/0/50,True,,,12d1fe4480bffecd79fec50028b831a785679a9a7c763a339ade0fd50983f9d4
+d13-eccentric-grazing-ordinary-045,eccentric-grazing/ordinary,detached/-2/-3/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-046,eccentric-grazing/ordinary,detached/-1/-1/51,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-047,eccentric-grazing/ordinary,detached/3/1/49,True,,,c07809d8102570ccf5187a53422980570282988bab8cc04c4845844b8e88b1d8
+d13-eccentric-grazing-ordinary-048,eccentric-grazing/ordinary,detached/-2/-6/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-049,eccentric-grazing/ordinary,detached/0/-4/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-050,eccentric-grazing/ordinary,detached/5/1/44,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-051,eccentric-grazing/ordinary,detached/4/0/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-052,eccentric-grazing/ordinary,detached/0/-3/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-053,eccentric-grazing/ordinary,detached/5/-1/50,True,,,25d90aae5f25e606cc4a341032b414b6a27e2519596138d486b57ef5a17d1906
+d13-eccentric-grazing-ordinary-054,eccentric-grazing/ordinary,detached/0/-4/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-055,eccentric-grazing/ordinary,detached/-2/-7/43,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-056,eccentric-grazing/ordinary,detached/-2/-1/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-057,eccentric-grazing/ordinary,detached/2/-7/47,True,,,041edf4a79664ea5912d7dcd454a415a60cfd45119c3d043147ce07651868db9
+d13-eccentric-grazing-ordinary-058,eccentric-grazing/ordinary,detached/2/0/43,True,,,6add57cfa376b9b162427573117c915cfb1e7436d340ea622a7679466ea934a7
+d13-eccentric-grazing-ordinary-059,eccentric-grazing/ordinary,detached/1/-6/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-060,eccentric-grazing/ordinary,detached/-2/-3/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-061,eccentric-grazing/ordinary,detached/-2/1/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-062,eccentric-grazing/ordinary,detached/3/-4/43,True,,,c9ac8c8def7f2da16c5d3da5a51c617a9ead109b688351084fa38eaf0318f55f
+d13-eccentric-grazing-ordinary-063,eccentric-grazing/ordinary,detached/0/-1/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-064,eccentric-grazing/ordinary,detached/-2/-5/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-065,eccentric-grazing/ordinary,detached/4/-6/43,True,,,88e164646162bfe62ac831a65c57781df848499ab4d89cbaf3b6abe7d8cd48b5
+d13-eccentric-grazing-ordinary-066,eccentric-grazing/ordinary,detached/-1/0/47,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-067,eccentric-grazing/ordinary,detached/-1/-3/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-068,eccentric-grazing/ordinary,detached/5/-3/46,True,,,c890ff01b5caaba5db057f5b2c06c396249f275fa94000d7f53651d3c1b0f8c4
+d13-eccentric-grazing-ordinary-069,eccentric-grazing/ordinary,detached/-2/-2/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-070,eccentric-grazing/ordinary,detached/3/-7/51,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-071,eccentric-grazing/ordinary,detached/4/0/51,True,,,294a7c04064908de7a7809e6c50f721d6d1ef8d599d7f234df55de97d23322be
+d13-eccentric-grazing-ordinary-072,eccentric-grazing/ordinary,detached/0/-5/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-073,eccentric-grazing/ordinary,detached/-2/-4/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-074,eccentric-grazing/ordinary,detached/0/1/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-075,eccentric-grazing/ordinary,detached/-1/0/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-076,eccentric-grazing/ordinary,detached/0/-7/44,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-077,eccentric-grazing/ordinary,detached/-2/0/45,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-078,eccentric-grazing/ordinary,detached/3/-4/43,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-079,eccentric-grazing/ordinary,detached/3/-1/48,True,,,f1a700bf9607850d8fd3c8c1716696b93e050dd8ee32d4f599d4b403a45dcf20
+d13-eccentric-grazing-ordinary-080,eccentric-grazing/ordinary,detached/2/1/46,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-081,eccentric-grazing/ordinary,detached/-1/-3/51,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-082,eccentric-grazing/ordinary,detached/-1/-5/44,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-083,eccentric-grazing/ordinary,detached/4/-7/47,True,,,63c46cf07f2245f2d4442b6898a2de5995da84ecad7fc0cf48d88b3c14e54161
+d13-eccentric-grazing-ordinary-084,eccentric-grazing/ordinary,detached/0/1/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-085,eccentric-grazing/ordinary,detached/0/-5/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-086,eccentric-grazing/ordinary,detached/-1/-1/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-087,eccentric-grazing/ordinary,detached/7/-6/44,True,,,11dbb8ee3048513b5e95aaba6ccdce4c71827f74f7c136e13074906bd86ac3ca
+d13-eccentric-grazing-ordinary-088,eccentric-grazing/ordinary,detached/2/-3/47,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-089,eccentric-grazing/ordinary,detached/0/1/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-090,eccentric-grazing/ordinary,detached/-2/-6/50,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-091,eccentric-grazing/ordinary,detached/3/-1/48,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-092,eccentric-grazing/ordinary,detached/-1/-5/49,False,atmosphere coverage,joint,
+d13-eccentric-grazing-ordinary-093,eccentric-grazing/ordinary,detached/7/-4/49,True,,,05b658df57af8ec52d6841394c5c91294506e7516715892024e9088f6716dd71
+d13-heated-blackbody-000,heated/blackbody,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-heated-blackbody-001,heated/blackbody,detached/-4/-5/60,True,,,1868f46897cb7569404ceae2a7514f4e65dfdebe3b22f3e427f7da9a68159554
+d13-heated-blackbody-002,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-003,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-004,heated/blackbody,detached/-5/-1/57,True,,,23bed3bef7d9b9ad6a0163276b9ccc11787b89441b88f5606541209a08fa6853
+d13-heated-blackbody-005,heated/blackbody,detached/-2/0/57,True,,,f8897755def9bb114c3591d3047c9966da5c3c3984530dab36ea698aa266ac74
+d13-heated-blackbody-006,heated/blackbody,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-heated-blackbody-007,heated/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-008,heated/blackbody,detached/-6/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-009,heated/blackbody,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-010,heated/blackbody,detached/-2/-5/59,True,,,2b0545a19e99313351f28d6c1380fab090297ffd205aea4976e13ca0b7d038af
+d13-heated-blackbody-011,heated/blackbody,detached/-3/-2/57,True,,,250adc6096f29dd3f537fd554da11b9652af3d0b543fcc97ec225dbbb7799da8
+d13-heated-blackbody-012,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-013,heated/blackbody,detached/-3/-5/56,True,,,604e26616c67afaed2241d1f0e22f1a2e528edccaa3e68e339a2524504ea8587
+d13-heated-blackbody-014,heated/blackbody,detached/-4/-5/60,True,,,c466720c6ca7e15a322831077b9f9762b0fe3efcd75ba539b6915f6535b9e60b
+d13-heated-blackbody-015,heated/blackbody,detached/-2/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-016,heated/blackbody,detached/-2/-5/59,True,,,74e4cb7f65d0520b9747e1abff1e6a05f6bbd297bc40b1119a7283d53ba4859a
+d13-heated-blackbody-017,heated/blackbody,detached/-6/0/58,False,atmosphere coverage,joint,
+d13-heated-blackbody-018,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-019,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-020,heated/blackbody,detached/-6/-5/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-021,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-022,heated/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-023,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-024,heated/blackbody,detached/-6/-4/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-025,heated/blackbody,detached/-5/0/58,True,,,6d1e17eafe81dde10a901d8ee928a35078f61e00d0360231e1e7bf7726444865
+d13-heated-blackbody-026,heated/blackbody,detached/-2/-5/59,True,,,803f1e80a4cdf2a0a410c312a1151c351a7fc5ffbd3b5902011bf2362b870325
+d13-heated-blackbody-027,heated/blackbody,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-028,heated/blackbody,detached/-2/-1/59,True,,,3b358f2d7ba80f100d232f5bae8d817f1fb6aa2f7cb2deeb418cef319d301740
+d13-heated-blackbody-029,heated/blackbody,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-030,heated/blackbody,detached/-3/0/57,True,,,e411b24c001050a9923cb022ecd093f3dd9c14d5b98234b3912aab6e182549a0
+d13-heated-blackbody-031,heated/blackbody,detached/-2/-1/59,True,,,6947634a3183ab1053e6d1196e58b6771ec26056d8dab5b7a2dd4803f728e37d
+d13-heated-blackbody-032,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-033,heated/blackbody,detached/-5/-1/59,True,,,6d82f17f9304a8f1886771710adc78cc674cd8c7b5a4012e54622bce209dbd31
+d13-heated-blackbody-034,heated/blackbody,detached/-5/0/55,False,atmosphere coverage,joint,
+d13-heated-blackbody-035,heated/blackbody,detached/-2/0/62,True,,,8220719e72c2594d5fe2311d1274bc96ef3cf792361fa49a94ebbca7c4e2f6d7
+d13-heated-blackbody-036,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-037,heated/blackbody,detached/-6/-1/61,False,atmosphere coverage,joint,
+d13-heated-blackbody-038,heated/blackbody,detached/-4/-4/56,True,,,300b9cf25b725f552e3119c2371f8f62bcb3667e320a17188935da85dd025926
+d13-heated-blackbody-039,heated/blackbody,detached/-5/-3/55,True,,,446b17ddac71165e59f882022ad5a1e6f7afb64797bc14b146be633fc33b134f
+d13-heated-blackbody-040,heated/blackbody,detached/-2/-2/55,True,,,f922fd9e9889bca868273b3ed8af4931fcb6771f939212e7f68c9ccb76b9378a
+d13-heated-blackbody-041,heated/blackbody,detached/-2/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-042,heated/blackbody,detached/-4/-4/56,True,,,fe675ea852e62df479e68df4a764b60d716ceb4df3975d73cd5a5acc97681c3a
+d13-heated-blackbody-043,heated/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-044,heated/blackbody,detached/-2/-5/62,True,,,09c07213281d1cc04bd7c018c773598926da5287221315767018779f14cf4349
+d13-heated-blackbody-045,heated/blackbody,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-046,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-047,heated/blackbody,detached/-4/-5/60,True,,,52bf94ee297c552b928527cbd9ac2d7263833e3572e9a0b87824b41d3fba078c
+d13-heated-blackbody-048,heated/blackbody,detached/-2/-5/62,True,,,f2e46f7d3d8b7b58fc85e33c30c4b111fc465f825c0271391b0587f4c2a2d53c
+d13-heated-blackbody-049,heated/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-050,heated/blackbody,detached/-6/-3/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-051,heated/blackbody,detached/-2/-3/55,True,,,266dcd3c55cdaf26f351030bf826a622093ebf073dd4dacccc17acf12bb2d8c3
+d13-heated-blackbody-052,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-053,heated/blackbody,detached/-2/-2/55,False,atmosphere coverage,joint,
+d13-heated-blackbody-054,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-055,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-056,heated/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-057,heated/blackbody,detached/-5/-1/59,True,,,64c9d09e3a6e6c377947c6723b3b8bd0b146c9b5ac2301331bdb00cb298c9fc3
+d13-heated-blackbody-058,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-059,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-060,heated/blackbody,detached/-3/-2/57,True,,,c87b77c40423fd2e7953e2985dea93678644c8ff5eca6a073c38233ff80d0f47
+d13-heated-blackbody-061,heated/blackbody,detached/-5/-3/55,False,atmosphere coverage,joint,
+d13-heated-blackbody-062,heated/blackbody,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-063,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-064,heated/blackbody,detached/-6/-2/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-065,heated/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-066,heated/blackbody,detached/-2/-5/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-067,heated/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-068,heated/blackbody,detached/-4/-5/55,False,atmosphere coverage,joint,
+d13-heated-blackbody-069,heated/blackbody,detached/-3/-5/60,True,,,e406baee2c00d92188bb4f1452d14b414edc05d1d294b61336b738126ad7ef02
+d13-heated-blackbody-070,heated/blackbody,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-071,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-072,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-073,heated/blackbody,detached/-4/-4/56,True,,,6b290a5a38a11bdfef320831fcfdb26a9ac3006eb63a8d9bafb0f305d058facf
+d13-heated-blackbody-074,heated/blackbody,detached/-3/-2/57,True,,,e8457f8311ac5e74bc04a2f552c7cbaf51f578401adb1acec25d77da114f7228
+d13-heated-blackbody-075,heated/blackbody,detached/-4/-5/60,True,,,f5a4b2293912946263e9347338ca22c51d6b07ada8547c8c0826b4df42c3ce1b
+d13-heated-blackbody-076,heated/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-077,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-078,heated/blackbody,detached/-6/-3/61,False,atmosphere coverage,joint,
+d13-heated-blackbody-079,heated/blackbody,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-080,heated/blackbody,detached/-6/-3/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-081,heated/blackbody,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-blackbody-082,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-083,heated/blackbody,detached/-2/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-084,heated/blackbody,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-085,heated/blackbody,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-heated-blackbody-086,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-087,heated/blackbody,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-088,heated/blackbody,detached/-6/-2/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-089,heated/blackbody,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-blackbody-090,heated/blackbody,detached/-4/-1/56,True,,,273a06dd95bd139d143403cee926acfcd253423e59eec90e2b1a10892471a859
+d13-heated-blackbody-091,heated/blackbody,detached/-3/-5/60,True,,,887cf05e81ec3437304eddd89fab7a1d93d190d59aed706b1ed2903c30b45df5
+d13-heated-blackbody-092,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-093,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-094,heated/blackbody,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-blackbody-095,heated/blackbody,detached/-6/-6/61,False,atmosphere coverage,joint,
+d13-heated-blackbody-096,heated/blackbody,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-097,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-098,heated/blackbody,detached/-3/-2/57,True,,,9077bd233d6e6dce02060fa35626d75c70488bc3b5410120eb434173e5ee1909
+d13-heated-blackbody-099,heated/blackbody,detached/-6/-4/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-100,heated/blackbody,detached/-3/-5/56,True,,,f666e975212446deeeee10eb55c3401dc23ea7d2a15ba2b0fe57a797f4dba688
+d13-heated-blackbody-101,heated/blackbody,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-blackbody-102,heated/blackbody,detached/-3/-5/56,True,,,31402c54694837267e8baa47716d4b210af83513e7217da58a80300d4523723d
+d13-heated-blackbody-103,heated/blackbody,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-blackbody-104,heated/blackbody,detached/-4/-4/56,True,,,90bd4cbb5cac8640eceff5588e53394798b7dc565df14182a62b6985304ecaf2
+d13-heated-blackbody-105,heated/blackbody,detached/-2/0/57,True,,,0aac93b590d6fd8652c28b62ebb323a81d264e020f5b725fa17dd85d20240217
+d13-heated-tmap_sdO-000,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-001,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-002,heated/tmap_sdO,detached/-6/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-003,heated/tmap_sdO,detached/-2/-5/62,True,,,72c0297f012442053cac7fb187b01e9ae52c1cdb9595ce22a2c52ecbe62bf469
+d13-heated-tmap_sdO-004,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-005,heated/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-006,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-007,heated/tmap_sdO,detached/-2/0/57,True,,,7f71b9dfef02d9b2e8ec0da6373f672c5982e757cc464175c003cf4266056b35
+d13-heated-tmap_sdO-008,heated/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-009,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-010,heated/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-011,heated/tmap_sdO,detached/-4/-5/60,True,,,096115c80cecaf2c61e5afb9402d9dafae51afda4a762fbfad352725d3dd73ba
+d13-heated-tmap_sdO-012,heated/tmap_sdO,detached/-2/-5/59,True,,,b9e93780102283985e2bf8fcfa7ebdb82a1913bcec54a3e04c860b5d3afc5063
+d13-heated-tmap_sdO-013,heated/tmap_sdO,detached/-6/-3/61,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-014,heated/tmap_sdO,detached/-4/-1/56,True,,,2e883df1059759397ab01e84c6f06e5c8448c30d68824d031273763d7feba99f
+d13-heated-tmap_sdO-015,heated/tmap_sdO,detached/-3/-2/57,True,,,46734faf971c277ca19b1926d7c8e5d8cccb2c24eb752e33bf5710f49a8b70b1
+d13-heated-tmap_sdO-016,heated/tmap_sdO,detached/-4/-5/60,True,,,5240e620080c0a4397651b0648ff2dbc2d3e18ce060566ef8ffb5db0808f1b1d
+d13-heated-tmap_sdO-017,heated/tmap_sdO,detached/-6/-6/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-018,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-019,heated/tmap_sdO,detached/-4/-5/60,True,,,797c8ba5d90d5d6624708e88592d85dd2c63603e359fa19484974d39054f62d9
+d13-heated-tmap_sdO-020,heated/tmap_sdO,detached/-3/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-021,heated/tmap_sdO,detached/-6/-2/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-022,heated/tmap_sdO,detached/-2/0/57,True,,,fb2cc2e7ef2b85e3c6e5a637aba2e1fe6a15e0b2f72576f707d6a4cb079abc48
+d13-heated-tmap_sdO-023,heated/tmap_sdO,detached/-2/-5/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-024,heated/tmap_sdO,detached/-2/-3/55,True,,,d652e5e700b03dbe864a037a7e8fbc0f9af1077cb0958750ecfe2e30cb3f6930
+d13-heated-tmap_sdO-025,heated/tmap_sdO,detached/-5/-1/57,True,,,2cd9c9913475834855feb5acdcf63c50b06cf6c01a2bdc14dd6cdc4b5e530cef
+d13-heated-tmap_sdO-026,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-027,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-028,heated/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-029,heated/tmap_sdO,detached/-6/-4/61,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-030,heated/tmap_sdO,detached/-3/-5/60,True,,,14e77d17437af1cadc7967c6e2060c1790271deaee7cacaaf208139d6c0b25ef
+d13-heated-tmap_sdO-031,heated/tmap_sdO,detached/-4/-5/55,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-032,heated/tmap_sdO,detached/-2/0/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-033,heated/tmap_sdO,detached/-3/-2/57,True,,,a68034eaaa65354b6b6faba0b5203805bd31f4ef84fc6596c9accd92e655efac
+d13-heated-tmap_sdO-034,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-035,heated/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-036,heated/tmap_sdO,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-037,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-038,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-039,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-040,heated/tmap_sdO,detached/-3/-5/56,True,,,25cbf1227ed96125d30ce7928b8b03e19da5720c24092c978a263330abdf0727
+d13-heated-tmap_sdO-041,heated/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-042,heated/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-043,heated/tmap_sdO,detached/-2/-1/59,True,,,ccd02463af491f8039f578285e6be1e7b6388d85f7a8253be10aa77bcdeb9433
+d13-heated-tmap_sdO-044,heated/tmap_sdO,detached/-6/-2/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-045,heated/tmap_sdO,detached/-4/-4/56,True,,,72f0fd5e5ee029b200ca685a199c33be2799716c6d7b843139a45df491c511bf
+d13-heated-tmap_sdO-046,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-047,heated/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-048,heated/tmap_sdO,detached/-6/0/55,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-049,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-050,heated/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-051,heated/tmap_sdO,detached/-2/-1/59,True,,,8bc198eacb208d2332278a4162a1c471273c2a6da040c458d094b08d5889793a
+d13-heated-tmap_sdO-052,heated/tmap_sdO,detached/-4/-1/56,True,,,8a407bff05b085368c9d6fba334a12c0c37c47b9f69ace7a8bf2c3c22df049f0
+d13-heated-tmap_sdO-053,heated/tmap_sdO,detached/-6/-5/61,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-054,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-055,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-056,heated/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-057,heated/tmap_sdO,detached/-2/-5/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-058,heated/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-059,heated/tmap_sdO,detached/-6/-6/58,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-060,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-061,heated/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-062,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-063,heated/tmap_sdO,detached/-3/-5/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-064,heated/tmap_sdO,detached/-4/-5/55,True,,,1ff5eaeab25828b41889496e85fc05c04964a0cbb65c8a81e9c232b02dd1cfe0
+d13-heated-tmap_sdO-065,heated/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-066,heated/tmap_sdO,detached/-6/-2/61,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-067,heated/tmap_sdO,detached/-3/-2/57,True,,,475a2e40ac4cca570cef26c8bd2fa27c06829aa8032fbb97c2ab9a09d285b370
+d13-heated-tmap_sdO-068,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-069,heated/tmap_sdO,detached/-2/0/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-070,heated/tmap_sdO,detached/-3/-5/56,True,,,a8e8330a225b7ae4f3cd11f6885d2e5e8dfb15df6faad2f85192fe0ccd8e7f55
+d13-heated-tmap_sdO-071,heated/tmap_sdO,detached/-5/0/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-072,heated/tmap_sdO,detached/-6/-1/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-073,heated/tmap_sdO,detached/-5/0/55,True,,,52964e73773e4f5a4bf713eb29b8c5e234595f459d4d8b919971c196e47a6377
+d13-heated-tmap_sdO-074,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-075,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-076,heated/tmap_sdO,detached/-3/-2/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-077,heated/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-078,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-079,heated/tmap_sdO,detached/-3/-2/57,True,,,c78b62198ff931fb198119feaed42948014228d9f792fc7295546d38533b4c2c
+d13-heated-tmap_sdO-080,heated/tmap_sdO,detached/-2/-5/59,True,,,49c402c226067852755a8b3ddff3f51f27e52109c1b9bdc65fca7b083cfed674
+d13-heated-tmap_sdO-081,heated/tmap_sdO,detached/-2/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-082,heated/tmap_sdO,detached/-4/-1/56,True,,,bcc4707f5109207c40a6660593630d9b6345d4797d0f78fdbfa00c3d1e06fe76
+d13-heated-tmap_sdO-083,heated/tmap_sdO,detached/-3/-5/56,True,,,4b611b4c35320d4fa5b7a1a593968bd201ba562da1be4d63d2a85acbd4d35649
+d13-heated-tmap_sdO-084,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-085,heated/tmap_sdO,detached/-4/-5/60,True,,,bb2e12ceeb8540f64351a2446faa6aa1e26714ef3ee2ebbf0c3fe419525ef4a1
+d13-heated-tmap_sdO-086,heated/tmap_sdO,detached/-4/-4/56,True,,,5407dd2c1d2e79be80904b089acc8519f9a4ae31e69b9a846dce488f30545180
+d13-heated-tmap_sdO-087,heated/tmap_sdO,detached/-2/-1/59,True,,,e31439978fb64f5a1ddfeae0e9ab0d1bc0f12eae77c4b1e010d3e77f14542d23
+d13-heated-tmap_sdO-088,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-089,heated/tmap_sdO,detached/-2/-1/59,True,,,e5e398a0c314cdfc5abec043312acc0af4839fd1c45e9cbbe38bf23bde8a00fd
+d13-heated-tmap_sdO-090,heated/tmap_sdO,detached/-4/-5/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-091,heated/tmap_sdO,detached/-2/-5/59,True,,,b699a3bb734e7ba9a34c3c13c8e2514e3ec04d39865b08bd16dfb6002e9ee491
+d13-heated-tmap_sdO-092,heated/tmap_sdO,detached/-4/-4/56,True,,,cbaf4af9dfcc2ac441510bb88b04793fa6764de90d04961aaa08cebb752f7e85
+d13-heated-tmap_sdO-093,heated/tmap_sdO,detached/-2/-1/59,True,,,d3d839b19e9674d722329ae467c8153bfd18e6adaf621c3ad712697a1fa901fa
+d13-heated-tmap_sdO-094,heated/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-095,heated/tmap_sdO,detached/-6/-3/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-096,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-097,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-098,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-099,heated/tmap_sdO,detached/-2/-1/59,True,,,d5bb6660148fa0ed1e68477abd9cb58d15ad2955718c3ba7fa4279fa429dcac4
+d13-heated-tmap_sdO-100,heated/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-101,heated/tmap_sdO,detached/-2/-2/55,True,,,8075d1bfdebf7ba08d03025850bf6d72933da5160d979498a7aea0daef7a6d0c
+d13-heated-tmap_sdO-102,heated/tmap_sdO,detached/-6/-4/58,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-103,heated/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-104,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-105,heated/tmap_sdO,detached/-5/-1/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-106,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-107,heated/tmap_sdO,detached/-4/-4/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-108,heated/tmap_sdO,detached/-3/0/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-109,heated/tmap_sdO,detached/-5/0/58,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-110,heated/tmap_sdO,detached/-6/-3/60,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-111,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-112,heated/tmap_sdO,detached/-2/-3/55,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-113,heated/tmap_sdO,detached/-6/-6/61,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-114,heated/tmap_sdO,detached/-5/-1/62,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-115,heated/tmap_sdO,detached/-4/-1/56,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-116,heated/tmap_sdO,detached/-5/-1/59,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-117,heated/tmap_sdO,detached/-6/-2/57,False,atmosphere coverage,joint,
+d13-heated-tmap_sdO-118,heated/tmap_sdO,detached/-3/0/57,True,,,982745b6d610ed982f283fba958ed144b8e0a1b40bab6153805d5a443d4e1cd5

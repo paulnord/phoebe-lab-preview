@@ -24,6 +24,10 @@ import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
+if (colabNativeMode) {
+  const label = document.querySelector('.model-toolbar .eyebrow');
+  if (label) label.textContent = 'DEV 0.2 · 13 FILTERS';
+}
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
 const isHot=p=>['blackbody','tmap_sdO'].includes(p?.hot_atmosphere);
@@ -148,8 +152,8 @@ function updateBandControls(){
   $('multiband-controls').hidden=!state.dataset || !canPreviewBand();
   method.disabled=state.fitting;
   method.options[0].textContent=band==='Johnson:V'?'Classic V':'Classic + Δ';
-  $('multiband-help').textContent=method.value==='direct'?'Experimental · predicts this filter independently.':
-    band==='Johnson:V'?'Direct is an experimental alternative.':'Experimental · adds a correction to Classic V.';
+  $('multiband-help').textContent=method.value==='direct'?'13-filter update · experimental Direct preview.':
+    band==='Johnson:V'?'Try Direct in the 13-filter update.':'Experimental · adds a correction to Classic V.';
   const line=$('passband-comparison');
   line.textContent=bandDescription();line.hidden=!state.dataset;
 }
