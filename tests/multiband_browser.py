@@ -29,13 +29,15 @@ def main():
             slider = page.locator('#range-inclination')
             legend = page.locator('.chart-legend span:last-child')
             expect(export).to_be_enabled(timeout=15000)
-            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.1 · OU 5')
+            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.2 · 17 FILTERS')
             page.locator('#effects summary').click()
             expect(picker).to_have_value('Johnson:V')
             expect(method).to_have_value('corrected')
             bands = json.loads((ROOT / 'site/experiment/classic-multiband/manifest.json').read_text())['bands']
-            assert picker.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)') == bands
-            assert set(bands) <= set(page.locator('#import-passband').evaluate('s=>[...s.options].map(o=>o.value)'))
+            native_only = ['Cousins:R','SDSS:u','SDSS:i','SDSS:z']
+            choices = picker.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)')
+            assert len(choices) == 17 and set(choices) == set(bands + native_only)
+            assert choices == page.locator('#import-passband').evaluate('s=>[...s.options].map(o=>o.value).filter(Boolean)')
 
             def drag(text):
                 before = len(kernel.inputs)
@@ -54,6 +56,23 @@ def main():
                 assert len(kernel.inputs) == before+1
                 assert kernel.inputs[-1]['parameters']['model_passband'] == picker.input_value()
 
+            for band in native_only:
+                picker.select_option(band)
+                expect(export).to_be_enabled(timeout=15000)
+                expect(fit).to_be_disabled()
+                expect(page.locator('#multiband-controls')).to_be_hidden()
+                assert kernel.inputs[-1]['parameters']['model_passband'] == band
+                before = len(kernel.inputs)
+                slider.dispatch_event('pointerdown')
+                slider.evaluate("s=>{s.valueAsNumber -= .1;s.dispatchEvent(new Event('input',{bubbles:true}))}")
+                expect(export).to_be_disabled()
+                assert len(kernel.inputs) == before
+                slider.dispatch_event('pointerup')
+                expect(export).to_be_enabled(timeout=15000)
+                assert len(kernel.inputs)==before+1
+                assert kernel.inputs[-1]['parameters']['model_passband'] == band
+            picker.select_option('Johnson:V')
+            expect(export).to_be_enabled()
             assert len(bands)==13 and len(set(bands))==13
             for band in bands[1:]:
                 before_settings = dict(kernel.inputs[-1]['parameters'])

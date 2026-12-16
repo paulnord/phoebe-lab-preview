@@ -1,12 +1,23 @@
-# Examples picker (v0.2.1 development)
+# Examples picker (v0.2.2 development)
 
 Select **Examples** to browse Geometry demos and Observed binaries. Native Colab also offers **Compare filters** and Hot compact binaries. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
 ### Compare filters
 
-All 13 rows show the same simulated detached binary (6,300 K and 4,095 K) ordered by the effective wavelength in the PHOEBE table. Each miniature spans one orbit from phase −0.25 on a common flux scale. The two percentages give the light lost at phases 0 and 0.5 relative to the median in that band. Try **Johnson U** and **Johnson J**. The cooler star contributes more of the total light in J, so its eclipse is much easier to see.
+All 17 rows show the same simulated detached binary (6,300 K and 4,095 K) ordered by the effective wavelength in the PHOEBE table. Each miniature spans one orbit from phase −0.25 on a common flux scale. The two percentages give the light lost at phases 0 and 0.5 relative to the median in that band. Try **Johnson U** and **Johnson J**. The cooler star contributes more of the total light in J, so its eclipse is much easier to see.
+
+The four new rows use native PHOEBE 2.5.4. Their effective wavelengths and eclipse depths for this example are shown below. The Sloan filters use the unprimed SDSS responses. The INT/WFC rows in [Ou 5](#ou-5) use their own instrument tables.
+
+| Filter | Effective wavelength | Light lost at phase 0 | Light lost at phase 0.5 |
+|---|---:|---:|---:|
+| SDSS u | 356 nm | 72.45% | 0.73% |
+| Cousins R | 650 nm | 64.50% | 7.96% |
+| SDSS i | 750 nm | 62.32% | 10.10% |
+| SDSS z | 896 nm | 59.95% | 12.65% |
 
 Loading a row selects both the simulated data and the matching native model passband. The preloaded data use 256 instantaneous phases, even for Kepler, with no added noise or uncertainties. They compare relative flux within each band. Absolute colors cannot be inferred. The live model uses the selected mesh resolution, so small residuals are expected in Preview quality.
+
+For an inclination recovery check, change the starting inclination from 87.5° to 86.8°, select **Refined**, set **Model phases per fit trial** to **513 · full resolution** and choose **Fit inclination only**. Each of the four new filters recovered the simulated inclination to within 0.01°. With 129 trial phases the results were near 87.61°. The finer grid samples all 256 example phases directly. These checks use noiseless synthetic curves.
 
 Rebuild `site/examples/filter-comparison.json` with `python tools/generate_filter_examples.py` under PHOEBE 2.5.4 with the Dev 0.2 tables in `PHOEBE_PBDIR`. The file records the generating parameters, mesh, phase grid and passband fingerprints. Native deep links use the lower-case passband key with a hyphen, for example `?example=filter-johnson-j`.
 
@@ -45,7 +56,7 @@ The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calc
 observations. Examples start with their supported matched band or their existing
 labeled proxy. Choose the observed filter separately when loading a text curve.
 If the chosen band cannot be calculated for the current atmosphere, no curve is
-substituted. The native development notebook offers [thirteen model filters](INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020).
+substituted. The development notebook offers 17 general model filters. [Thirteen support instant previews](INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). For Cousins R and SDSS u, i and z, release a slider to recalculate with native PHOEBE. The first calculation downloads and verifies that filter’s table. Each contains blackbody, CK2004 and TMAP sdO data.
 The V693 Cas example opens in TESS. Imported curves in these filters start in their declared band.
 The Th 3-15 OGLE I and PHR J1040−5417 Gaia G presets start with two blackbodies.
 A CK2004 companion enables experimental previews where its atmosphere table covers the star.

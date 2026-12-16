@@ -15,13 +15,14 @@ function szHer(passband, count){
       url:'https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/143/34',
       selection:'All '+count+' published '+label+' rows with original HJD and differential magnitude. No published point uncertainty.',
       instrument:'https://www.oato.inaf.it/blazars/webt/korea-astronomy-space-science-institute-sobaek-telescope-mt-sobaek-korea/',
-      notes:'Lee et al. (2012), Table 2. The Sobaek filter set guides the Johnson B, Johnson V and Cousins I assignments. Each band retains its own observation times. The model starts from the same geometry in every band.'}),
+      notes:'Lee et al. (2012), Table 2. The Sobaek filter set guides the Johnson B/V and Cousins R/I assignments. Each band retains its own observation times. The model starts from the same geometry in every band.'}),
   });
 }
 
-export const OBSERVATION_EXAMPLES=Object.freeze({
+const ORIGINAL_OBSERVATION_EXAMPLES=Object.freeze({
   'observed-sz-her-b':szHer('Johnson:B',435),
   'observed-sz-her':szHer('Johnson:V',437),
+  'observed-sz-her-r':szHer('Cousins:R',439),
   'observed-sz-her-i':szHer('Cousins:I',417),
   'observed-v1128-tau':Object.freeze({
     path:'examples/observed-v1128-tau-johnson-v.csv',
@@ -46,6 +47,19 @@ export const OBSERVATION_EXAMPLES=Object.freeze({
       phoebe_epoch_convention:'https://ui.phoebe-project.org/docs/latest/tutorials/t0s',
       model_alignment:'PHOEBE t0_supconj initialized one half-period later at HJD 2454842.4996855; this does not revise the published eclipse timing.'}),
   }),
+});
+
+const v1128Extra=(passband,file,count)=>{
+  const base=ORIGINAL_OBSERVATION_EXAMPLES['observed-v1128-tau'];
+  const label=passband.replace(':',' ');
+  return Object.freeze({...base,passband,path:'examples/'+file,
+    name:'V1128 Tauri · '+label,description:base.description.replace('Johnson V',label),
+    provenance:Object.freeze({...base.provenance,selection:base.provenance.selection.replace('690',String(count)).replace('Johnson V',label)})
+  });
+};
+export const OBSERVATION_EXAMPLES=Object.freeze({...ORIGINAL_OBSERVATION_EXAMPLES,
+  'observed-v1128-tau-b':v1128Extra('Johnson:B','observed-v1128-tau-johnson-b.csv',555),
+  'observed-v1128-tau-r':v1128Extra('Cousins:R','observed-v1128-tau-cousins-r.csv',617),
 });
 
 export function observationDataset(preset,parsed){

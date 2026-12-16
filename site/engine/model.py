@@ -47,7 +47,15 @@ SURVEY_SHA256 = {
 CLASSIC_BANDS = ("Johnson:V", "Johnson:U", "Johnson:B", "SDSS:g", "SDSS:r", "Cousins:I",
                  "GaiaDR3:BP", "GaiaDR3:RP", "TESS:T", "Johnson:J", *SURVEY_SHA256)
 WFC_BANDS = ("INTWFC:g", "INTWFC:r", "INTWFC:i")
-MODEL_BANDS = CLASSIC_BANDS + WFC_BANDS
+# These four responses also have native tables but no frozen preview weights.
+NATIVE_ONLY_SHA256 = {
+    "Cousins:R": "1212814bbce2dfa1d558c113dcef8bb4a722f23035da156e4b8e43fbc18c04b5",
+    "SDSS:u": "9e32f996e0cd41a87c012440d9bd225cc7b98c9ead199ff23a1ac3253c2d5774",
+    "SDSS:i": "362b1a0f0740afcd9171e5c25c4a43ca279ea676d00a14c79d37b240fbcd2f09",
+    "SDSS:z": "c544cc4265d5d6d79ed85fd3b7100e6ab9e63c118776455d2495523719caabfe"
+}
+MODEL_BANDS = CLASSIC_BANDS + tuple(NATIVE_ONLY_SHA256)
+SUPPORTED_BANDS = MODEL_BANDS + WFC_BANDS
 
 
 @lru_cache(maxsize=1)
@@ -219,7 +227,7 @@ def parameters(values):
     result = dict(DEFAULTS)
     if "model_passband" in values:
         band = values["model_passband"]
-        if band not in MODEL_BANDS:
+        if band not in SUPPORTED_BANDS:
             raise ValueError("Choose an available PHOEBE Lab model passband.")
         result["model_passband"] = band
     if "companion_atmosphere" in values:
@@ -320,7 +328,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
         return _hot_primary_flux(p, quality, phases=phases, ntriangles=ntriangles)
     band = p.get("model_passband", "Johnson:V")
     if band != "Johnson:V":
-        if band not in CLASSIC_BANDS:
+        if band not in MODEL_BANDS:
             raise ValueError("Ordinary binaries require a supported multiband filter.")
         _ensure_matched_band(band)
     if band != _ordinary_band:
@@ -418,9 +426,9 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     return phases, flux
 
 
-@lru_cache(maxsize=len(MODEL_BANDS))
+@lru_cache(maxsize=len(SUPPORTED_BANDS))
 def _ensure_matched_band(band):
-    if band not in MODEL_BANDS or band == "Johnson:V" or sys.platform == "emscripten":
+    if band not in SUPPORTED_BANDS or band == "Johnson:V" or sys.platform == "emscripten":
         raise ValueError("This matched passband is available only in native Colab.")
     if band in WFC_BANDS:
         _ou5().reference(band)
@@ -431,7 +439,7 @@ def _ensure_matched_band(band):
     from astropy.io import fits
     installed = phoebe.list_installed_passbands(full_dict=True)
     required = MULTIBAND_CONTENT
-    expected = SURVEY_SHA256.get(band)
+    expected = SURVEY_SHA256.get(band) or NATIVE_ONLY_SHA256.get(band)
     def fingerprint(info):
         return hashlib.sha256(Path(info["fname"]).read_bytes()).hexdigest()
     cached = installed.get(band, {})
@@ -445,7 +453,7 @@ def _ensure_matched_band(band):
             if len(data) > 16 * 1024 * 1024:
                 raise ValueError("Unexpected passband file size.")
             if expected and hashlib.sha256(data).hexdigest() != expected:
-                raise ValueError(f"The {band} table differs from the native training corpus.")
+                raise ValueError(f"The {band} table differs from the verified PHOEBE table.")
             with tempfile.TemporaryDirectory(prefix="phoebe-lab-passband-") as tmp:
                 file = Path(tmp) / (band.lower().replace(":", "_") + ".fits")
                 file.write_bytes(data)
@@ -463,7 +471,7 @@ def _ensure_matched_band(band):
         raise ValueError(f"The installed {band} table lacks the requested atmosphere data.")
     checksum = fingerprint(info)
     if expected and checksum != expected:
-        raise ValueError(f"The installed {band} table differs from the native training corpus.")
+        raise ValueError(f"The installed {band} table differs from the verified PHOEBE table.")
     return checksum
 
 
@@ -702,7 +710,7 @@ def _check_native_passband(dataset, p):
                                   inferred != dataset.get("native_passband")):
         raise ValueError("This light curve does not have that matched native passband.")
     observed = dataset.get("observed_passband")
-    if observed and observed not in MODEL_BANDS and "model_passband" not in p:
+    if observed and observed not in SUPPORTED_BANDS and "model_passband" not in p:
         raise ValueError("Choose a model passband explicitly for these observations.")
     selected = p.get("model_passband", inferred or observed or "Johnson:V")
     if selected in WFC_BANDS or observed in WFC_BANDS:
@@ -719,7 +727,7 @@ def _check_native_passband(dataset, p):
         if companion == "blackbody":
             p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
     if selected != "Johnson:V":
-        if selected not in MODEL_BANDS or sys.platform == "emscripten":
+        if selected not in SUPPORTED_BANDS or sys.platform == "emscripten":
             raise ValueError("Choose an available native PHOEBE Lab model passband.")
         p["model_passband"] = selected
         p["_matched_passband"] = selected
@@ -747,6 +755,10 @@ def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
 
 
 def _ou5_result(p, quality, dataset, started, count):
+    # A first-time filter download refreshes PHOEBE's passband registry.
+    # Finish it before selecting the Ou 5 bolometric table for this calculation.
+    if "_matched_passband" in p:
+        _ensure_matched_band(p["_matched_passband"])
     phases, curve, comparison, extra = _ou5().calculate(
         p, dataset, quality, count, observations, _hot_primary_flux)
     return {**_curve_metadata(p, quality, phases, dataset, started, comparison, curve), **extra}

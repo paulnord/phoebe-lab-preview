@@ -1,6 +1,7 @@
 export const BAND_LABELS=Object.freeze({
   'INTWFC:g':'INT/WFC g', 'INTWFC:r':'INT/WFC r', 'INTWFC:i':'INT/WFC i',
   'Johnson:V':'Johnson V', 'Johnson:U':'Johnson U', 'Johnson:B':'Johnson B',
+  'Cousins:R':'Cousins R', 'SDSS:u':'SDSS u', 'SDSS:i':'SDSS i', 'SDSS:z':'SDSS z',
   'SDSS:g':'SDSS g', 'SDSS:r':'SDSS r', 'Cousins:I':'Cousins I', 'GaiaDR3:BP':'Gaia DR3 BP',
   'GaiaDR3:RP':'Gaia DR3 RP', 'TESS:T':'TESS', 'Johnson:J':'Johnson J',
   'OGLE-IV:I':'OGLE-IV I', 'GaiaDR3:G':'Gaia DR3 G', 'Kepler:mean':'Kepler / K2'
@@ -8,7 +9,10 @@ export const BAND_LABELS=Object.freeze({
 export const CLASSIC_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','SDSS:g','SDSS:r',
   'Cousins:I','GaiaDR3:BP','GaiaDR3:RP','TESS:T','Johnson:J','OGLE-IV:I','GaiaDR3:G','Kepler:mean']);
 const pairedBands=['OGLE-IV:I','GaiaDR3:G'];
-export const MODEL_BANDS=CLASSIC_BANDS;
+// Keep the native selectors grouped by filter family, independent of the trained preview order.
+export const MODEL_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','Johnson:J',
+  'Cousins:R','Cousins:I','SDSS:u','SDSS:g','SDSS:r','SDSS:i','SDSS:z',
+  'GaiaDR3:BP','GaiaDR3:G','GaiaDR3:RP','TESS:T','OGLE-IV:I','Kepler:mean']);
 export const ou5Band=d=>d?.atlas_id==='ou5' && ['INTWFC:g','INTWFC:r','INTWFC:i'].includes(d.observed_passband)
   && d.observed_passband===d.native_passband ? d.observed_passband : null;
 export const bandLabel=band=>BAND_LABELS[band]??band;

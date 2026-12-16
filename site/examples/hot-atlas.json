@@ -29,6 +29,18 @@
       "detail": "Live matched-band blackbody · no instant preview"
     },
     {
+      "id": "phr1040",
+      "label": "PHR J1040−5417 · Gaia DR3 BP (47)",
+      "path": "examples/observed-phr1040-gaia-bp.json",
+      "detail": "Gaia DR3 epoch photometry · observations only"
+    },
+    {
+      "id": "phr1040",
+      "label": "PHR J1040−5417 · Gaia DR3 RP (48)",
+      "path": "examples/observed-phr1040-gaia-rp.json",
+      "detail": "Gaia DR3 epoch photometry · observations only"
+    },
+    {
       "id": "g2837",
       "label": "PN G283.7−05.1 · Bessell B (179)",
       "path": "examples/hot-atlas-g2837-B.json"
