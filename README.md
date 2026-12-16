@@ -1,6 +1,8 @@
 # PHOEBE Lab
 
-**[Open PHOEBE Lab v0.2.0 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
+**[Open PHOEBE Lab v0.2.1 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
+
+**[Ou 5 in INT/WFC g, r and i](docs/EXAMPLES_PICKER.md#ou-5)** · Run all cells, then choose **Examples → Hot compact binaries → Ou 5**. Load an INT/WFC row for the saved model and per-exposure residuals. Parameter edits run native PHOEBE.
 
 **[13-filter Direct update](docs/DIRECT_13.md)** · Run all cells and choose **Surface physics → Instant preview → Direct**. Classic V remains the default.
 
@@ -10,7 +12,7 @@ Open **Examples → Compare filters**. See both eclipses of one simulated binary
 
 To change just the model filter, use **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [experimental previews in thirteen filters](docs/INSTANT_PREVIEW.md#thirteen-passband-previews-in-dev-020). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
 
-[Direct heating results](docs/DIRECT_HEATING.md) · [Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/5b29503d986120e29047207ef5b18579c83a5de1/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
+[Direct heating results](docs/DIRECT_HEATING.md) · [Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/1880164c04c706364f4b1a06eb4245f599b96d42/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
 
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 
