@@ -1,3 +1,4 @@
+import {hasObservedStarter} from './observed-starters.mjs';
 /* Keep loader keys independent of labels, categories, and repeated target IDs. */
 import {MODEL_BANDS,bandLabel} from './passband.mjs';
 
@@ -72,6 +73,8 @@ const geometryDemos={
 };
 
 export function exampleEntry(option) {
+  const withTrialLabel=detail=>hasObservedStarter(option.value)
+    ? detail.replace(/observations only/i,'editable trial model (non-V in Colab)') : detail;
   const key=option.value,label=option.textContent;
   const demo=filterExamples.get(key);
   if(demo)return {section:simulated,category:compare,group:'',key,label,demo};
@@ -83,7 +86,7 @@ export function exampleEntry(option) {
   }
   if(observed[key]){
     const [category,group,title,detail]=observed[key];
-    return {section:binaries,category,group,key,label:title,detail};
+    return {section:binaries,category,group,key,label:title,detail:withTrialLabel(detail)};
   }
   if(option.parentElement?.id==='hot-example-group'){
     // Keep these regression fixtures in the loader for existing links, not in the menu.
@@ -101,7 +104,7 @@ export function exampleEntry(option) {
       detail='Ground-based V observations · Johnson V model proxy';
       title='JKT V';
     }
-    return {section:binaries,category:hot,group,key,label:title,detail};
+    return {section:binaries,category:hot,group,key,label:title,detail:withTrialLabel(detail)};
   }
   return {section:simulated,category:geometry,group:'Detached demos',key,label,detail:'Simulated Johnson V'};
 }

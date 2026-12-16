@@ -155,19 +155,36 @@ def main():
             page.wait_for_timeout(200)
             assert len(kernel.calls) == count, "observations-only example triggered compute"
             for suffix, band, n in [('bp','BP',47), ('rp','RP',48)]:
-                calls = len(kernel.calls)
                 load_example(page, f'examples/observed-phr1040-gaia-{suffix}.json')
                 expect(page.locator("#dataset-name")).to_contain_text('Gaia DR3 ' + band)
-                expect(page.locator("#fit-button")).to_be_disabled()
                 expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
-                assert len(kernel.calls) == calls
+                expect(export).to_be_enabled(timeout=15000)
+                data=kernel.inputs[-1]["dataset"]
+                p=kernel.inputs[-1]["parameters"]
+                assert data["observed_passband"] == p["model_passband"] == 'GaiaDR3:'+band
+                assert p["hot_atmosphere"] == 'blackbody'
             for key,n in MORE_OBSERVED.items():
-                calls = len(kernel.calls)
                 load_example(page,key)
                 expect(page.locator("#dataset-name")).to_contain_text('AS Eridani' if 'as-eri' in key else 'AB Cassiopeiae' if 'abcas' in key else 'SDSS J001641.03' if 'j0016' in key else 'KW Per' if 'kw-per' in key else '2MASS J01542930+0053266')
                 expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
-                expect(page.locator("#fit-button")).to_be_disabled()
-                assert len(kernel.calls) == calls
+                expect(page.locator("#dataset-description")).to_contain_text("Editable trial model")
+                expect(export).to_be_enabled(timeout=15000)
+                data=kernel.inputs[-1]["dataset"]
+                p=kernel.inputs[-1]["parameters"]
+                assert data["observed_passband"] == p["model_passband"] and not data["model_disabled"]
+                assert p["semidetached"] == any(x in key for x in ('abcas', 'as-eri', 'kw-per'))
+                assert p["contact"] == ('j0016' in key)
+                if '2mass-' in key:
+                    assert p["model_passband"].startswith('2MASS:')
+            load_example(page,'examples/observed-kw-per-johnson-v.json')
+            expect(export).to_be_enabled(timeout=15000)
+            inclination=page.locator("#number-inclination")
+            expect(inclination).to_be_enabled()
+            inclination.fill("86.5")
+            inclination.press("Tab")
+            page.wait_for_function("document.querySelector('#number-inclination').value === '86.5'")
+            expect(export).to_be_enabled(timeout=15000)
+            assert kernel.inputs[-1]["parameters"]["inclination"] == 86.5
             # Matched-band targets compute on release. K2 sends no compute.
             for slug, name, count, band in (
                 ("th315-ogle-i", "Th 3-15 · OGLE I", 396, "OGLE-IV:I"),

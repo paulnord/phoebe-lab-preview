@@ -1,3 +1,4 @@
+import {withObservedStarter} from './observed-starters.mjs';
 import {integrateCurve} from './cadence.mjs';
 import {ou5Previews,compareOu5} from './ou5-preview.mjs';
 import {family as previewFamily} from '../experiment/classic-multiband/predict.mjs';
@@ -5,7 +6,7 @@ import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {previewDownload, previewIndicator} from './preview-download.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
 import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-observed-1';
+import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-starters-1';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -1895,6 +1896,7 @@ async function loadExample(notify=true) {
       data=observed?observationDataset(observed,parseText(await response.text())):await response.json();
     }
     if(id!==exampleRequest || choice!==$('example-choice').value || state.fitting)return;
+    data=withObservedStarter(choice,data,colabNativeMode);
     if(colabNativeMode){
       if(data.provenance?.observation_passband==='TESS')data.observed_passband='TESS:T';
       if(observed)data.observed_passband=observed.passband;
