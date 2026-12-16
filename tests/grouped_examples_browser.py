@@ -19,7 +19,7 @@ BASE = set(GEOMETRY_DEMOS) | {
     "examples/observed-v693-cas-tess.json",
 }
 V1128_EXTRA = {'observed-v1128-tau-b': ('Johnson:B', 555), 'observed-v1128-tau-r': ('Cousins:R', 617)}
-MORE_OBSERVED = {'examples/observed-kw-per-johnson-u.json': 1196, 'examples/observed-kw-per-johnson-b.json': 1292, 'examples/observed-kw-per-johnson-v.json': 1295, 'examples/observed-as-eri-tess-s4.json':3684, 'examples/observed-j0154-2mass-j.json': 2961, 'examples/observed-j0154-2mass-h.json': 2962, 'examples/observed-j0154-2mass-k.json': 2956}
+MORE_OBSERVED = {'examples/observed-j0016-sdss-u.json': 60, 'examples/observed-j0016-sdss-g.json': 60, 'examples/observed-j0016-sdss-r.json': 61, 'examples/observed-j0016-sdss-i.json': 61, 'examples/observed-j0016-sdss-z.json': 60, 'examples/observed-j0154-sdss-g.json': 61, 'examples/observed-j0154-sdss-r.json': 64, 'examples/observed-j0154-sdss-i.json': 63, 'examples/observed-j0154-sdss-z.json': 60, 'examples/observed-abcas-tess-s18.json': 3691, 'examples/observed-kw-per-johnson-u.json': 1196, 'examples/observed-kw-per-johnson-b.json': 1292, 'examples/observed-kw-per-johnson-v.json': 1295, 'examples/observed-as-eri-tess-s4.json':3684, 'examples/observed-j0154-2mass-j.json': 2961, 'examples/observed-j0154-2mass-h.json': 2962, 'examples/observed-j0154-2mass-k.json': 2956}
 HOT = {row["path"] for row in json.loads((ROOT/"site/examples/hot-atlas.json").read_text())["examples"]
        if not row["path"].startswith("examples/hot-synthetic-")}
 CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_text())["models"][0]["table_sha256"]
@@ -164,7 +164,7 @@ def main():
             for key,n in MORE_OBSERVED.items():
                 calls = len(kernel.calls)
                 load_example(page,key)
-                expect(page.locator("#dataset-name")).to_contain_text('AS Eridani' if 'as-eri' in key else 'KW Per' if 'kw-per' in key else '2MASS J01542930+0053266')
+                expect(page.locator("#dataset-name")).to_contain_text('AS Eridani' if 'as-eri' in key else 'AB Cassiopeiae' if 'abcas' in key else 'SDSS J001641.03' if 'j0016' in key else 'KW Per' if 'kw-per' in key else '2MASS J01542930+0053266')
                 expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
                 expect(page.locator("#fit-button")).to_be_disabled()
                 assert len(kernel.calls) == calls
@@ -266,7 +266,7 @@ def main():
             options = public.locator("#examples-dialog input[type=radio]")
             expect(public.locator("#examples-dialog")).to_be_visible()
             plain_keys = set(options.evaluate_all("a=>a.map(x=>x.value)"))
-            assert plain_keys == BASE, (plain_keys-BASE, BASE-plain_keys)
+            assert plain_keys == BASE | set(V1128_EXTRA) | set(MORE_OBSERVED), plain_keys
             expect(public.locator("#examples-groups")).not_to_contain_text("Hot compact binaries")
             browser.close()
     finally:

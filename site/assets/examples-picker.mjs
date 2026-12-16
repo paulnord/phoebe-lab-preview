@@ -29,6 +29,16 @@ export async function preloadFilterExamples(select) {
 }
 
 const observed={
+  'examples/observed-abcas-tess-s18.json':['Semi-detached', 'AB Cassiopeiae', 'TESS Sector 18', 'TESS SAP photometry · every fourth retained sample · observations only'],
+  'examples/observed-j0154-sdss-z.json':['Detached', '2MASS J01542930+0053266', 'SDSS z', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-i.json':['Detached', '2MASS J01542930+0053266', 'SDSS i', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-r.json':['Detached', '2MASS J01542930+0053266', 'SDSS r', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0154-sdss-g.json':['Detached', '2MASS J01542930+0053266', 'SDSS g', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-z.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS z', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-i.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS i', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-r.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS r', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-g.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS g', 'SDSS Stripe 82 photometry · observations only'],
+  'examples/observed-j0016-sdss-u.json':['Contact', 'SDSS J001641.03−000925.2', 'SDSS u', 'SDSS Stripe 82 photometry · observations only'],
   'examples/observed-kw-per-johnson-v.json':['Near-contact', 'KW Per', 'Johnson V', 'Published phase photometry · observations only'],
   'examples/observed-kw-per-johnson-b.json':['Near-contact', 'KW Per', 'Johnson B', 'Published phase photometry · observations only'],
   'examples/observed-kw-per-johnson-u.json':['Near-contact', 'KW Per', 'Johnson U', 'Published phase photometry · observations only'],
