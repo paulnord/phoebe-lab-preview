@@ -184,7 +184,7 @@
     "detached--SDSS_u.npz": "d7147db738d0d1c2ef019e6490b3cdc5a4c0c09cd6ad2d49085efc549e920b96",
     "detached--SDSS_z.npz": "98ed58ccc299faca35c1ef11d6c9ccc3f20f1d30a5a7c3ed79e25b8299c8a60a",
     "detached--TESS_T.npz": "3497b7a35293eece63972f3f520c98faa9d8cbb7e82eca70920ff6834c6474d7",
-    "load.mjs": "86b92c51ea0edd2c82349e16182da3b0ce2b66cd8aacbe5f7938ecbfe33530c1",
+    "load.mjs": "b23000628754ad4721f62423865fe782cd0316827bee8404563b3a8808177ca5",
     "predict.mjs": "fa465727a1d393ff0a41c706d9618aa0b3e96f4a267b724f163cc2b40091dd86",
     "roche.wasm": "3cf9999c247eed353ada5f9b9d3fdfeb910c21ba204bacaf2683274ece2a59cb",
     "semi_primary--2MASS_H.npz": "d008fcaf8e0ecc0ff86c961a156e6c9268662b86cb3971b2f5829bd5590cd10b",

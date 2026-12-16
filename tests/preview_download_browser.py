@@ -1,4 +1,5 @@
 """Exercise delayed, failed, cached and out-of-order model transfers in the native UI."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -49,6 +50,10 @@ class PreviewProbe(CatalogProbe):
 
 
 def run():
+    # Startup checks the model loader itself as well as the weights.
+    directory = ROOT / 'site/experiment/classic-multiband'
+    for name, digest in json.loads((directory / 'manifest.json').read_text())['sha256'].items():
+        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest, name
     hashes = json.loads((ROOT / 'site/experiment/hot-wide/validation.json').read_text())['table_sha256']
     os.environ['PHOEBE_HOT_PASSBAND_METADATA'] = json.dumps({k: {'sha256': v} for k,v in hashes.items()})
     kernel = PreviewProbe()
