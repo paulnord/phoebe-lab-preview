@@ -65,6 +65,21 @@ def main():
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             export = page.locator("#export-button")
             expect(export).to_be_enabled(timeout=15000)
+            load_example(page,'examples/observed-kw-per-johnson-v.json')
+            expect(page.locator("#dataset-name")).to_have_text("KW Per · Johnson V")
+            expect(export).to_be_enabled(timeout=15000)
+            inclination=page.locator("#number-inclination")
+            expect(inclination).to_be_enabled()
+            with page.expect_request(lambda r: r.method == "POST" and r.url.endswith("/stream")
+                                     and r.post_data_json.get("operation") == "compute", timeout=8000) as model_request:
+                inclination.fill("86.5")
+                inclination.dispatch_event("change")
+            assert float(inclination.input_value()) == 86.5
+            assert model_request.value.post_data_json["payload"]["parameters"]["inclination"] == 86.5
+            expect(export).to_be_enabled(timeout=15000)
+            load_example(page,"example.json")
+            expect(page.locator("#dataset-name")).to_have_text("Example binary")
+            expect(export).to_be_enabled(timeout=15000)
             launch = page.get_by_role("button", name="Examples", exact=True)
             launch.focus()
             launch.press("Enter")
@@ -176,15 +191,6 @@ def main():
                 assert p["contact"] == ('j0016' in key)
                 if '2mass-' in key:
                     assert p["model_passband"].startswith('2MASS:')
-            load_example(page,'examples/observed-kw-per-johnson-v.json')
-            expect(export).to_be_enabled(timeout=15000)
-            inclination=page.locator("#number-inclination")
-            expect(inclination).to_be_enabled()
-            inclination.fill("86.5")
-            inclination.press("Tab")
-            page.wait_for_function("document.querySelector('#number-inclination').value === '86.5'")
-            expect(export).to_be_enabled(timeout=15000)
-            assert kernel.inputs[-1]["parameters"]["inclination"] == 86.5
             # Matched-band targets compute on release. K2 sends no compute.
             for slug, name, count, band in (
                 ("th315-ogle-i", "Th 3-15 · OGLE I", 396, "OGLE-IV:I"),
