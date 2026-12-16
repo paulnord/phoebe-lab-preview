@@ -1,0 +1,5 @@
+# 2MASS and INT/WFC i follow-on
+
+Apply the original protocol unchanged to four additions in one replay. These are 2MASS J, H and Ks with energy weighting of the IPAC response and INT/WFC i with photon weighting of the ING throughput. Include the same six geometry and atmosphere families in each. Keep Johnson J, Cousins I and SDSS i distinct. INT/WFC i uses the same instrument response as the Ou 5 preset with a full atmosphere grid.
+
+Retain the proposal order, groups and all 288 successful independent V references from the optical replay. Keep the 516 earlier rejections in the accounting of the original draw. The new worker reads only the physical inputs from the original design and explicitly requests the four new filters from the locked list. The older passband list in the design predates the INT/WFC i request. Do not generate the new independent curves until selection is locked. Report new failures where they occur. No independent result from another filter changes the training rule or acceptance thresholds. Ou 5 and all other observation files are excluded.

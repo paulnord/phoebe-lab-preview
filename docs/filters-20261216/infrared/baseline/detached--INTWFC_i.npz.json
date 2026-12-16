@@ -1,0 +1,133 @@
+{
+  "family": "detached",
+  "passband": "INTWFC:i",
+  "selected": {
+    "corrected": [
+      0.25,
+      0.045,
+      48
+    ],
+    "direct": [
+      0.25,
+      0.045,
+      96
+    ]
+  },
+  "train": 2200,
+  "trials": [
+    {
+      "gamma": 0.25,
+      "method": "direct",
+      "order": 48,
+      "ridge": 0.003,
+      "validation_rms": 0.0024733536956116665
+    },
+    {
+      "gamma": 0.25,
+      "method": "corrected",
+      "order": 48,
+      "ridge": 0.003,
+      "validation_rms": 0.004425356408550726
+    },
+    {
+      "gamma": 0.25,
+      "method": "direct",
+      "order": 96,
+      "ridge": 0.003,
+      "validation_rms": 0.002472643540162525
+    },
+    {
+      "gamma": 0.25,
+      "method": "corrected",
+      "order": 96,
+      "ridge": 0.003,
+      "validation_rms": 0.0044260598883372635
+    },
+    {
+      "gamma": 0.25,
+      "method": "direct",
+      "order": 48,
+      "ridge": 0.045,
+      "validation_rms": 0.0023377476133858957
+    },
+    {
+      "gamma": 0.25,
+      "method": "corrected",
+      "order": 48,
+      "ridge": 0.045,
+      "validation_rms": 0.004313912057280276
+    },
+    {
+      "gamma": 0.25,
+      "method": "direct",
+      "order": 96,
+      "ridge": 0.045,
+      "validation_rms": 0.002337114739899356
+    },
+    {
+      "gamma": 0.25,
+      "method": "corrected",
+      "order": 96,
+      "ridge": 0.045,
+      "validation_rms": 0.004314418717188007
+    },
+    {
+      "gamma": 0.85,
+      "method": "direct",
+      "order": 48,
+      "ridge": 0.003,
+      "validation_rms": 0.002534982788233419
+    },
+    {
+      "gamma": 0.85,
+      "method": "corrected",
+      "order": 48,
+      "ridge": 0.003,
+      "validation_rms": 0.0044427139628517975
+    },
+    {
+      "gamma": 0.85,
+      "method": "direct",
+      "order": 96,
+      "ridge": 0.003,
+      "validation_rms": 0.002535255018456276
+    },
+    {
+      "gamma": 0.85,
+      "method": "corrected",
+      "order": 96,
+      "ridge": 0.003,
+      "validation_rms": 0.004443696952049993
+    },
+    {
+      "gamma": 0.85,
+      "method": "direct",
+      "order": 48,
+      "ridge": 0.045,
+      "validation_rms": 0.0023620183062957093
+    },
+    {
+      "gamma": 0.85,
+      "method": "corrected",
+      "order": 48,
+      "ridge": 0.045,
+      "validation_rms": 0.0043785693094457985
+    },
+    {
+      "gamma": 0.85,
+      "method": "direct",
+      "order": 96,
+      "ridge": 0.045,
+      "validation_rms": 0.002361056521140245
+    },
+    {
+      "gamma": 0.85,
+      "method": "corrected",
+      "order": 96,
+      "ridge": 0.045,
+      "validation_rms": 0.004379181635207737
+    }
+  ],
+  "validation": 550,
+  "validation_classic": 398
+}

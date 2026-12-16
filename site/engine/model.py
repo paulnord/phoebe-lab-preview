@@ -54,8 +54,14 @@ OPTICAL_SHA256 = {
     "SDSS:i": "362b1a0f0740afcd9171e5c25c4a43ca279ea676d00a14c79d37b240fbcd2f09",
     "SDSS:z": "c544cc4265d5d6d79ed85fd3b7100e6ab9e63c118776455d2495523719caabfe"
 }
-MODEL_BANDS = ORIGINAL_BANDS + tuple(OPTICAL_SHA256)
-SUPPORTED_BANDS = MODEL_BANDS + WFC_BANDS
+EXTRA_SHA256 = {
+    "2MASS:J": "8ac6426c133e384bcdd83c14fd86365a0d338f73cf39bc0dac019f31574f4d46",
+    "2MASS:H": "0eb67e7bf2645fd1046afadb8240ffaa323acc4c5e02199be790c182349e4fbc",
+    "2MASS:Ks": "10812ca42629369c8a8febf0bebe6179b695cac0db66d366946d01c99d696dcc",
+    "INTWFC:i": "5ac94bd042647bdbe38cbf6ba21542de3b9224d8ce46422955795d3bd82e8540"
+}
+MODEL_BANDS = ORIGINAL_BANDS + tuple(OPTICAL_SHA256) + tuple(EXTRA_SHA256)
+SUPPORTED_BANDS = MODEL_BANDS + tuple(b for b in WFC_BANDS if b not in MODEL_BANDS)
 
 
 @lru_cache(maxsize=1)
@@ -321,6 +327,13 @@ def _reset_curve_bundle(p):
         _bundle = None
 
 
+def _intensity_weighting(band, ou5=False):
+    # The photon-counting IPAC responses already include the wavelength factor.
+    if band.startswith("2MASS:"):
+        return "energy"
+    return "photon" if ou5 or band == "INTWFC:i" else "energy"
+
+
 def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=True):
     global _bundle, _contact_bundle, _semi_bundles, _last_invalid_diagnostic, _ordinary_band
     _last_invalid_diagnostic = None
@@ -364,6 +377,8 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
                             dataset="observed_lc", passband=band)
     _stage("Applying the model parameters…")
     b = _contact_bundle if p["contact"] else _semi_bundles[p["donor"]] if p["semidetached"] else _bundle
+    if band in EXTRA_SHA256:
+        b.set_value("intens_weighting@observed_lc", value=_intensity_weighting(band))
     b.set_value("mass", component="primary", value=p.get("primary_mass", 1.2))
     b.set_value("period", component="binary", value=p["period"])
     b.set_value("q", component="binary", value=p["mass_ratio"])
@@ -426,13 +441,47 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     return phases, flux
 
 
+@lru_cache(maxsize=4)
+def _extra_file(band):
+    table = Path(__file__).resolve().parent / "extended" / (band.lower().replace(":", "_") + ".fits")
+    if hashlib.sha256(table.read_bytes()).hexdigest() != EXTRA_SHA256[band]:
+        raise ValueError(f"Checksum failed for the bundled {band} table.")
+    return table
+
+
+def _ensure_matched_band(band, ou5=False):
+    if sys.platform != "emscripten" and band in WFC_BANDS and ou5:
+        # The archived exposure comparison has its own restricted table with this same label.
+        from phoebe.atmospheres import passbands
+        archive = _ou5()
+        checksum = archive.MANIFEST[band]["table_sha256"]
+        table = archive.ASSETS / f"int_wfc_{band[-1]}.fits"
+        info = phoebe.list_installed_passbands(full_dict=True).get(band)
+        if not info or Path(info["fname"]) != table:
+            passbands._init_passband(str(archive.checked(table, checksum)), check_for_update=False)
+        if Path(phoebe.list_installed_passbands(full_dict=True)[band]["fname"]) != table:
+            raise ValueError(f"Could not select the archived Ou 5 {band} table.")
+        return checksum
+    if band in EXTRA_SHA256 and sys.platform != "emscripten":
+        from phoebe.atmospheres import passbands
+        # Refreshing PHOEBE's online tables can discard process-local registrations.
+        table = _extra_file(band)
+        info = phoebe.list_installed_passbands(full_dict=True).get(band)
+        if not info or Path(info["fname"]) != table:
+            passbands._init_passband(str(table), check_for_update=False)
+            info = phoebe.list_installed_passbands(full_dict=True).get(band)
+        if not info or Path(info["fname"]) != table or not set(MULTIBAND_CONTENT).issubset(info["content"]):
+            raise ValueError(f"The bundled {band} response or atmosphere data are unavailable.")
+        return EXTRA_SHA256[band]
+    return _ensure_catalog_band(band)
+
+
 @lru_cache(maxsize=len(SUPPORTED_BANDS))
-def _ensure_matched_band(band):
+def _ensure_catalog_band(band):
     if band not in SUPPORTED_BANDS or band == "Johnson:V" or sys.platform == "emscripten":
         raise ValueError("This matched passband is available only in native Colab.")
     if band in WFC_BANDS:
-        _ou5().reference(band)
-        return _ou5().MANIFEST[band]["table_sha256"]
+        raise ValueError("The restricted WFC tables require an Ou 5 observation set.")
     import ast
     import tempfile
     import urllib.request
@@ -482,7 +531,7 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
     pair_gravity = p.get("_paired_blackbody_gravity")
     key = (atm, band, pair_gravity, p.get("_ou5", False))
     if band != "Johnson:V":
-        _ensure_matched_band(band)
+        _ensure_matched_band(band, p.get("_ou5", False))
     if key not in _hot_bundles:
         b = phoebe.default_binary()
         b.flip_constraint("mass@primary", solve_for="sma@binary")
@@ -509,6 +558,8 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
             b.set_value("gravb_bol", component="secondary", value=pair_gravity)
         if p.get("_ou5"):
             _ou5().configure(b)
+        if p.get("_ou5") or band in EXTRA_SHA256:
+            b.set_value("intens_weighting@observed_lc", value=_intensity_weighting(band, p.get("_ou5", False)))
         _hot_bundles[key] = b
     b = _hot_bundles[key]
     b.set_value("period", component="binary", value=p["period"])
@@ -713,8 +764,9 @@ def _check_native_passband(dataset, p):
     if observed and observed not in SUPPORTED_BANDS and "model_passband" not in p:
         raise ValueError("Choose a model passband explicitly for these observations.")
     selected = p.get("model_passband", inferred or observed or "Johnson:V")
-    if selected in WFC_BANDS or observed in WFC_BANDS:
-        if sys.platform == "emscripten" or (selected in WFC_BANDS and selected != observed):
+    restricted = set(WFC_BANDS) - set(MODEL_BANDS)
+    if selected in restricted or observed in restricted or (observed in WFC_BANDS and dataset.get("atlas_id") == "ou5"):
+        if sys.platform == "emscripten" or observed not in WFC_BANDS:
             raise ValueError("Choose the corresponding native Ou 5 example for this WFC band.")
         _ou5().validate(dataset, p)
         p["_ou5"] = True
@@ -758,7 +810,7 @@ def _ou5_result(p, quality, dataset, started, count):
     # A first-time filter download refreshes PHOEBE's passband registry.
     # Finish it before selecting the Ou 5 bolometric table for this calculation.
     if "_matched_passband" in p:
-        _ensure_matched_band(p["_matched_passband"])
+        _ensure_matched_band(p["_matched_passband"], p.get("_ou5", False))
     phases, curve, comparison, extra = _ou5().calculate(
         p, dataset, quality, count, observations, _hot_primary_flux)
     return {**_curve_metadata(p, quality, phases, dataset, started, comparison, curve), **extra}
@@ -770,7 +822,8 @@ def _curve_metadata(p, quality, phases, dataset, started, comparison, curve):
         **({"secondary_atmosphere": "blackbody", "secondary_gravb_bol": p["_paired_blackbody_gravity"]}
            if "_paired_blackbody_gravity" in p else {"secondary_atmosphere": "ck2004"} if p.get("hot_atmosphere") else {}),
         "passband": p.get("_matched_passband", "Johnson:V"),
-        **({"passband_sha256": _ensure_matched_band(p["_matched_passband"])} if "_matched_passband" in p else {}),
+        "intensity_weighting": _intensity_weighting(p.get("_matched_passband", "Johnson:V"), p.get("_ou5", False)),
+        **({"passband_sha256": _ensure_matched_band(p["_matched_passband"], p.get("_ou5", False))} if "_matched_passband" in p else {}),
         "quality": quality, "phases": phases.tolist(),
         "model": curve.tolist(),
         **({"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}

@@ -16,10 +16,10 @@ def rows(name):
 def test_filter_comparison_covers_the_native_filters_on_one_phase_grid():
     data = json.loads((EXAMPLES / "filter-comparison.json").read_text())
     manifest = json.loads((ROOT / "site/experiment/classic-multiband/manifest.json").read_text())
-    extra = {"Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z"}
-    assert len(manifest["bands"]) == 17 and extra == set(manifest["bands"][13:])
+    extra = {"Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z", "2MASS:J", "2MASS:H", "2MASS:Ks","INTWFC:i"}
+    assert len(manifest["bands"]) == 21 and extra == set(manifest["bands"][13:])
     assert set(data["curves"]) == set(manifest["bands"])
-    assert len({curve["table_sha256"] for curve in data["curves"].values()}) == 17
+    assert len({curve["table_sha256"] for curve in data["curves"].values()}) == 21
     assert set(manifest["validated"]) == extra
     models = ROOT / "site/experiment/classic-multiband"
     for filename, digest in manifest["sha256"].items():
@@ -37,6 +37,11 @@ def test_filter_comparison_covers_the_native_filters_on_one_phase_grid():
                     assert w["passband"] == band and w["family"] == family
                     for method in ("direct", "corrected"):
                         assert (method+"_weights" in w) == (method in methods)
+    for band in ("2MASS:J", "2MASS:H", "2MASS:Ks", "INTWFC:i"):
+        table = ROOT / "site/engine/extended" / (band.lower().replace(":", "_") + ".fits")
+        rec = data["curves"][band]
+        assert hashlib.sha256(table.read_bytes()).hexdigest() == rec["table_sha256"]
+        assert rec["flux"] != data["curves"]["Johnson:J"]["flux"]
     sloan = [data["curves"]["SDSS:" + b] for b in "ugriz"]
     for blue, red in zip(sloan, sloan[1:]):
         assert blue["wavelength_nm"] < red["wavelength_nm"]

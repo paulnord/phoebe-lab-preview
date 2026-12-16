@@ -3,10 +3,11 @@
 - [x] Publish the Cousins R and SDSS u, i and z corpus and the v0.2.3 previews with separate Direct and Classic + Δ checks.
 - [x] Check Johnson U eclipse reconstruction on the existing development sample.
 - [x] Qualify 2MASS J across the four machines before H and Ks. Keep Johnson J separate.
-- [ ] Add INT/WFC i across the six model families using the ING throughput and photon weighting.
-- [ ] Test Ou 5 near its starting parameters for every selectable model band. Check instant previews during slider moves, cross-filter shape comparisons and the exact native handoff with individual exposure times.
+- [x] Add INT/WFC i across the six model families using the ING throughput and photon weighting.
+- [x] [Test Ou 5](ou5.md) near its starting parameters for every selectable model band. Check instant previews during slider moves, cross-filter shape comparisons and the exact native handoff with individual exposure times.
 - [ ] Improve hot-primary previews. Use ordinary detached systems as the benchmark for coverage, curve RMS, eclipse depth, width, timing and missed or false events. Score blackbody and TMAP sdO primaries separately, including strongly heated companions. Publish the remaining limitations.
-- [ ] Verify each new corpus addition from a separate GitHub checkout and release only validated combinations in the development notebook.
+- [ ] Improve eclipse timing for flat minima and strongly heated secondary eclipses. Keep the current interpolation experiment disabled. Preserve the 48 unused Ou 5 checks for a frozen successor.
+- [x] Verify each new corpus addition from a separate GitHub checkout and release only validated combinations in the development notebook.
 
 ## Hot-primary acceptance checks
 
@@ -27,3 +28,8 @@ The [full table](hot-baseline.csv) includes the errors in eclipse depth, width a
 | [Cousins R and SDSS](optical/README.md) | balanced | TMAP sdO | 191/192 | 0.268% | 1.214% | 0 / 0 | 10 / 0 |
 | [Cousins R and SDSS](optical/README.md) | supplement | Blackbody | 144/144 | 0.595% | 1.979% | 3 / 0 | 18 / 1 |
 | [Cousins R and SDSS](optical/README.md) | supplement | TMAP sdO | 144/144 | 0.619% | 2.322% | 1 / 0 | 16 / 7 |
+| [2MASS and INT/WFC i](infrared/README.md) | balanced | CK2004 | 192/192 | 0.091% | 0.371% | 0 / 0 | 0 / 6 |
+| [2MASS and INT/WFC i](infrared/README.md) | balanced | Blackbody | 192/192 | 0.208% | 0.646% | 0 / 0 | 5 / 7 |
+| [2MASS and INT/WFC i](infrared/README.md) | balanced | TMAP sdO | 192/192 | 0.217% | 0.832% | 0 / 0 | 12 / 0 |
+| [2MASS and INT/WFC i](infrared/README.md) | supplement | Blackbody | 144/144 | 0.756% | 1.723% | 1 / 0 | 14 / 3 |
+| [2MASS and INT/WFC i](infrared/README.md) | supplement | TMAP sdO | 144/144 | 0.451% | 1.657% | 2 / 0 | 18 / 4 |

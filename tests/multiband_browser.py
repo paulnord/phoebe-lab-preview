@@ -29,7 +29,7 @@ def main():
             slider = page.locator('#range-inclination')
             legend = page.locator('.chart-legend span:last-child')
             expect(export).to_be_enabled(timeout=15000)
-            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.3 · 17 FILTERS')
+            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.4 · 21 FILTERS')
             page.locator('#effects summary').click()
             expect(picker).to_have_value('Johnson:V')
             expect(method).to_have_value('corrected')
@@ -38,7 +38,7 @@ def main():
             available = {b:manifest['validated'][b]['detached'] for b in bands[13:]}
             native_only = [b for b,methods in available.items() if not methods]
             choices = picker.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)')
-            assert len(choices) == 17 and set(choices) == set(bands)
+            assert len(choices) == 21 and set(choices) == set(bands)
             assert choices == page.locator('#import-passband').evaluate('s=>[...s.options].map(o=>o.value).filter(Boolean)')
 
             def drag(text):
@@ -75,7 +75,7 @@ def main():
                 assert kernel.inputs[-1]['parameters']['model_passband'] == band
             picker.select_option('Johnson:V')
             expect(export).to_be_enabled()
-            assert len(bands)==17 and len(set(bands))==17
+            assert len(bands)==21 and len(set(bands))==21
             for band,methods in available.items():
                 if not methods:continue
                 picker.select_option(band)

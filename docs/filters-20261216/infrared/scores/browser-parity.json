@@ -1,0 +1,402 @@
+[
+  {
+    "family": "detached",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 2.7755575615628914e-15
+  },
+  {
+    "family": "detached",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 3.6637359812630166e-15
+  },
+  {
+    "family": "detached",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 2.6645352591003757e-15
+  },
+  {
+    "family": "detached",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 4.218847493575595e-15
+  },
+  {
+    "family": "detached",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 2.7755575615628914e-15
+  },
+  {
+    "family": "detached",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 3.1086244689504383e-15
+  },
+  {
+    "family": "detached",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 48,
+    "returned": 48,
+    "max_absolute_error": 3.552713678800501e-15
+  },
+  {
+    "family": "detached",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 48,
+    "returned": 39,
+    "max_absolute_error": 2.6645352591003757e-15
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.0190073491430667e-14
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.2299497238218464e-14
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.318767565791859e-14
+  },
+  {
+    "family": "contact",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "contact",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.363176486776865e-14
+  },
+  {
+    "family": "contact",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 5.662137425588298e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 4.9960036108132044e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 6.994405055138486e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_primary",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 6.994405055138486e-15
+  },
+  {
+    "family": "semi_primary",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 1.1102230246251565e-14
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 1.5543122344752192e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 2.4868995751603507e-14
+  },
+  {
+    "family": "semi_secondary",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "semi_secondary",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 24,
+    "returned": 24,
+    "max_absolute_error": 6.106226635438361e-15
+  },
+  {
+    "family": "semi_secondary",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 3.552713678800501e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 1.0325074129013956e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 2.142730437526552e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 1.27675647831893e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.8790524691780774e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 8.881784197001252e-15
+  },
+  {
+    "family": "blackbody",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 1.1324274851176597e-14
+  },
+  {
+    "family": "blackbody",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": true,
+    "systems": 84,
+    "returned": 22,
+    "max_absolute_error": 4.440892098500626e-16
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:J",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 2.19824158875781e-14
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:J",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:H",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 6.217248937900877e-15
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:H",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:Ks",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 5.773159728050814e-15
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "2MASS:Ks",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "INTWFC:i",
+    "method": "direct",
+    "enabled": true,
+    "systems": 84,
+    "returned": 84,
+    "max_absolute_error": 7.105427357601002e-15
+  },
+  {
+    "family": "tmap_sdO",
+    "band": "INTWFC:i",
+    "method": "corrected",
+    "enabled": false,
+    "systems": 0
+  }
+]

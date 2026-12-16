@@ -21,6 +21,7 @@ def test_ui(url):
         label = page.locator("#model-status-text")
         save = page.locator("#export-button")
         select = page.locator("#model-passband")
+        legend = page.locator(".chart-legend span:last-child")
         try:
             for b, n, rms in [("g", 64, "0.02758"), ("r", 67, "0.01764"), ("i", 93, "0.02011")]:
                 if b != "g":
@@ -29,6 +30,9 @@ def test_ui(url):
                 expect(page.locator("#dataset-description")).to_contain_text(f"{n} points")
                 expect(page.locator("#chi-note")).to_contain_text(rms)
                 expect(select).to_have_value("INTWFC:" + b)
+                options = select.locator("option").evaluate_all("els=>els.map(o=>o.value).filter(Boolean)")
+                assert len(options) == len(set(options)) == 23
+                expect(page.locator("#preview-agreement")).to_be_visible(timeout=20000)
                 expect(page.locator("#fit-button")).to_be_disabled()
                 expect(page.locator("#multiband-controls")).to_be_hidden()
                 expect(save).to_be_enabled()
@@ -37,6 +41,7 @@ def test_ui(url):
                 exported = json.loads(Path(download.value.path()).read_text())
                 assert len(exported["observations"]["exposure_seconds"]) == n
                 assert exported["computation"]["source"] == "ou5_reference"
+                assert exported["computation"]["intensity_weighting"] == "photon"
                 assert round(exported["statistics"]["weighted_rms_mag"], 5) == float(rms)
                 with page.expect_download() as download:
                     save.click()
@@ -44,14 +49,33 @@ def test_ui(url):
                 assert len(csv) == 5202 and csv[1].endswith("INTWFC:" + b)
                 print(b, n, label.inner_text(), rms, flush=True)
             slider = page.locator("#range-inclination")
-            slider.evaluate(
-                """s=>{s.valueAsNumber=82.2;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}"""
-            )
+            slider.dispatch_event("pointerdown")
+            slider.evaluate("s=>{s.valueAsNumber=82.2;s.dispatchEvent(new Event('input',{bubbles:true}))}")
+            expect(legend).to_contain_text("Native preview · INT/WFC i · 82.2°")
+            expect(save).to_be_disabled()
+            slider.dispatch_event("pointerup")
             expect(label).to_contain_text("Exact PHOEBE", timeout=90000)
             expect(label).to_contain_text("INTWFC:i")
             expect(save).to_be_enabled()
             page.locator("#reset-button").click()
             expect(label).to_contain_text("5,201 phases", timeout=30000)
+            page.locator("#effects").evaluate("e=>e.open=true")
+            select.select_option("2MASS:J")
+            expect(legend).to_contain_text("Native preview · 2MASS J · 82.1° · shape only", timeout=20000)
+            expect(page.locator("#passband-comparison")).to_contain_text("different filter")
+            expect(page.locator("#fit-button")).to_be_disabled()
+            expect(save).to_be_enabled(timeout=180000)
+            with page.expect_download() as download:
+                page.locator("#parameter-export-button").click()
+            record = json.loads(Path(download.value.path()).read_text())
+            assert record["observations"]["passband"] == "INTWFC:i"
+            assert len(record["observations"]["exposure_seconds"]) == 93
+            assert record["computation"]["source"] == "ou5_live"
+            assert record["computation"]["intensity_weighting"] == "energy"
+            assert record["computation"]["passband_sha256"] == json.loads(
+                (Path(__file__).resolve().parents[1] / "site/experiment/ou5/manifest.json").read_text()
+            )["bands"]["2MASS:J"]["table_sha256"]
+            expect(page.locator("#fit-button")).to_be_disabled()
             load_example(page, "examples/hot-atlas-ou5-g.json")
             expect(save).to_be_disabled()
             expect(label).to_contain_text("observations only")

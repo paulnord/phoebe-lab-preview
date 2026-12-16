@@ -10,7 +10,11 @@ PHOEBE calculation.
 
 ## New filters in the development notebook
 
-Classic V is the default. For Cousins R and SDSS u, i and z, [the scorecard](filters-20261216/optical/README.md) lists each supported geometry and atmosphere. The Instant preview selector disables methods that failed validation. If both methods are unavailable, release the slider for the native curve. A valid Classic V curve is required for Classic + Δ. Direct is independent of Classic.
+See the [2MASS and INT/WFC i scorecard](filters-20261216/infrared/README.md) for J, H, Ks and INT/WFC i. Johnson J is separate. Classic V is the default. For Cousins R and SDSS u, i and z, [the scorecard](filters-20261216/optical/README.md) lists each supported geometry and atmosphere. The Instant preview selector disables methods that failed validation. If both methods are unavailable, release the slider for the native curve. A valid Classic V curve is required for Classic + Δ. Direct is independent of Classic.
+
+### Ou 5
+
+Select a single-instrument WFC example. An inclination edit with the remaining parameters at their starting values uses [native samples](filters-20261216/ou5.md) specific to the preset and current band. A different filter preserves the original observations. The browser fetches one 252 kB file per selected passband. The full native model computes the final residuals using the logged exposure times. The general Direct and Classic + Δ methods are unavailable for these three specialized models.
 
 ## Thirteen-passband previews in Dev 0.2.0
 

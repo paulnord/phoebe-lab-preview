@@ -1,4 +1,5 @@
 """Regenerate the filter comparison using the Dev 0.2 native passband tables."""
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "site/examples/filter-comparison.json"
 
 
-def generate():
+def generate(rebuild=False):
     if phoebe.__version__ != "2.5.4":
         raise RuntimeError("Use PHOEBE 2.5.4 to regenerate the filter comparison.")
     spec = importlib.util.spec_from_file_location("engine", ROOT / "site/engine/model.py")
@@ -27,7 +28,14 @@ def generate():
     phases = np.linspace(-.5, .5, 256, endpoint=False)
     triangles = 1500
     curves = {}
+    if OUTPUT.exists() and not rebuild:
+        prior = json.loads(OUTPUT.read_bytes())
+        assert prior["truth"] == truth and prior["phase"] == phases.tolist()
+        assert prior["ntriangles"] == triangles and prior["phoebe"] == phoebe.__version__
+        curves.update(prior["curves"])
     for band in engine.MODEL_BANDS:
+        if band in curves:
+            continue
         grid, flux = engine._raw_model(dict(truth, model_passband=band), "refined",
                                        phases=phases, ntriangles=triangles)
         assert np.array_equal(grid, phases) and np.all(np.isfinite(flux)) and min(flux) > 0
@@ -46,4 +54,6 @@ def generate():
 
 
 if __name__ == "__main__":
-    generate()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--all", action="store_true", help="Recalculate verified examples too.")
+    generate(parser.parse_args().all)

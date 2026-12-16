@@ -3,9 +3,17 @@
 // Called after prediction (including signed correction) and before data scaling.
 export function integrateCurve(curve, seconds, period) {
   if (!seconds || !curve) return curve;
+  if(!(seconds>0 && Number.isFinite(seconds)))return null;
+  const mean=exposureMean(curve,period);
+  if(!mean)return null;
+  const average=t=>mean(t,seconds);
+  return {...curve,model:curve.phases.map(average),averageAt:average};
+}
+
+// Compile the antiderivative once, including for observations with unequal exposures.
+export function exposureMean(curve,period) {
   const x=curve.phases, y=curve.model, n=x.length-1;
-  const width=seconds/(86400*period);
-  if (!(width>0 && Number.isFinite(width)) || n<1 || Math.abs(x[n]-x[0]-1)>1e-8)
+  if (!(period>0 && Number.isFinite(period)) || n<1 || Math.abs(x[n]-x[0]-1)>1e-8)
     return null;
   const area=new Float64Array(n+1), slope=new Float64Array(n);
   for(let i=0;i<n;i++){
@@ -26,6 +34,8 @@ export function integrateCurve(curve, seconds, period) {
     const dt=t-x[i];
     return cycles*area[n]+area[i]+dt*(y[i]+dt*slope[i]/2);
   }
-  const average=t=>(primitive(t+width/2)-primitive(t-width/2))/width;
-  return {...curve,model:x.map(average),averageAt:average};
+  return (t,seconds)=>{
+    const width=seconds/(86400*period);
+    return (primitive(t+width/2)-primitive(t-width/2))/width;
+  };
 }

@@ -16,7 +16,11 @@
     "Cousins:R",
     "SDSS:u",
     "SDSS:i",
-    "SDSS:z"
+    "SDSS:z",
+    "2MASS:J",
+    "2MASS:H",
+    "2MASS:Ks",
+    "INTWFC:i"
   ],
   "classic": "0db1572c453043a95089eaebcd927245bdca7a34",
   "direct_kernels": [
@@ -69,16 +73,38 @@
     "blackbody--SDSS_z.npz",
     "contact--SDSS_z.npz",
     "detached--SDSS_z.npz",
-    "semi_secondary--SDSS_z.npz"
+    "semi_secondary--SDSS_z.npz",
+    "contact--2MASS_J.npz",
+    "semi_primary--2MASS_J.npz",
+    "semi_secondary--2MASS_J.npz",
+    "contact--2MASS_H.npz",
+    "semi_primary--2MASS_H.npz",
+    "semi_secondary--2MASS_H.npz",
+    "tmap_sdO--2MASS_H.npz",
+    "contact--2MASS_Ks.npz",
+    "semi_primary--2MASS_Ks.npz",
+    "tmap_sdO--2MASS_Ks.npz",
+    "blackbody--INTWFC_i.npz",
+    "contact--INTWFC_i.npz",
+    "semi_primary--INTWFC_i.npz",
+    "semi_secondary--INTWFC_i.npz",
+    "tmap_sdO--INTWFC_i.npz"
   ],
   "direct_selection": "973489c68dbea385107c92d9806e9947e36723fd7ed36402b387c7b2b3b21898",
   "previous_heating_selection": "5a131e246834ef4b92dcc58fde9d3540eb1db589b1d460133f31bcbe6c9c1d51",
   "review": "395148bebcc23737ec2c8a2f627355488adea456",
   "selection_checksums": {
+    "infrared": "5d08042fc30881ebd7e15a636677c962865cebfbedfb6872df3d0658b9382d63",
     "optical": "dcabad659dbb23219add7ba6efe86bc155d018ceb94f2967bdd080eefdd79157"
   },
   "sha256": {
-    "availability.mjs": "9fb56a3adb4ae092cea7dad644e9ead422c78bc685b00e7ec109f67778f1fa6b",
+    "availability.mjs": "8917d0c4a97f9501077dadf5bbeff25b62232789ecb45c364835ff6619d44388",
+    "blackbody--2MASS_H-heating.json": "46f5ca2137eadadd4319776c0e16b1851f1cb5e56d53f176d35fdc91c24fe5e2",
+    "blackbody--2MASS_H.npz": "dfa9ee6a8b349035dbecf1f57967826e223f94a246183a62b14620a94869c3ba",
+    "blackbody--2MASS_J-heating.json": "35b4bc000d6865b4e7407a906b68788264726af086bac6f0a528ad2099e427bc",
+    "blackbody--2MASS_J.npz": "4ff1820ed8c891165cceaed79ee65c1f188ddfe76b63c8f5705523c89ded2703",
+    "blackbody--2MASS_Ks-heating.json": "2846b4b457417fe3da8ba2852211841b84c95b1e016e0084d6a505ff9eda48c0",
+    "blackbody--2MASS_Ks.npz": "bd671f70cc545094ae12a2581b4b0f090b6af2951d7f5fb37843ae67dec46c98",
     "blackbody--Cousins_I-heating.json": "7a291be45fa50cbfb8728204a503fdd5d3bbf477512b9ac70d2ce81b49ca5dfb",
     "blackbody--Cousins_I.npz": "03273f97fa597f69cb7155e22552fe6d9f7ab2a68dfc6dfe125b2f3bb4bb3d58",
     "blackbody--Cousins_R-heating.json": "6bd7cbf38341dda52ce8d78e2b0c46d1d5dac56999b9f0c5d8585883603dfd04",
@@ -89,6 +115,8 @@
     "blackbody--GaiaDR3_G.npz": "4e6bab6389d7d1881e6e189d67866190578e804722f918f0b619936a5f558ea3",
     "blackbody--GaiaDR3_RP-heating.json": "b2ae02b370114467778e4a8abc96c2187848eda3a44f4a25d6b14966de21f506",
     "blackbody--GaiaDR3_RP.npz": "4d6dc34217f45ad67420883de27bfff897a0d0a5384969be97312e4ead6e60d6",
+    "blackbody--INTWFC_i-heating.json": "76e5f1e11b6b826f89c87aeb4dd154e2e74974063994f2dfc667408417d8a163",
+    "blackbody--INTWFC_i.npz": "36c50b7f9d05449a07e01bf9dc2dd327bba07cf9cf60c3ce9cf8193de2b30992",
     "blackbody--Johnson_B-heating.json": "affbd4345da33cb132da98f37b7791cdc346c35ae977e1bc504c909e484719ed",
     "blackbody--Johnson_B.npz": "462ca4538241f5d36c2619cc6ed53834ada0b9b491605730d0310ae3241188d0",
     "blackbody--Johnson_J-heating.json": "b25f102d5fa155c81f80535d285585975559d03630732e6f27a0e0669e97e287",
@@ -113,12 +141,16 @@
     "blackbody--SDSS_z.npz": "2aa2d927e7ecacb5b213ae75c0d74a65193a5dfb5e5d9a8e21bad8201b9e446d",
     "blackbody--TESS_T-heating.json": "d886e216e8dd61b2aa818dbb648df19d845c7da7b31860df0286492c1fc07169",
     "blackbody--TESS_T.npz": "4e77a8bf7db957c297c662c2d9027c134fa92b04ebaa28cd6ab0e8685e526e50",
-    "brightness.npz": "6b6c1d5176cdb2dd913727b8561d1656a4c46273072f3e2344ebffa4872f29df",
+    "brightness.npz": "b56ad291d6e6e25bf965b4cb3aabb759448460f320e99df8dac402de30f60b57",
+    "contact--2MASS_H.npz": "c83bb2226acb7b48fd22069904a9c976affde8b24d79cbcd0db865e0d57c36ae",
+    "contact--2MASS_J.npz": "b5c70fa9abc2b68c2ae3c03e232293235b63cbf03044c48f2325f51fc65372db",
+    "contact--2MASS_Ks.npz": "8f6ec2f2f2dcd53d315da2d24032ca0e1dbf54a5e7bf17e7db85c7aeda0772a2",
     "contact--Cousins_I.npz": "62487226470f16984aeef8ae1718cf5ca9c58db0533149d8048a12ea80a1b340",
     "contact--Cousins_R.npz": "5c29745071b0a15f8b4b0dd484a0cc5cd57fdc19af5aae71430700de27026b32",
     "contact--GaiaDR3_BP.npz": "dd8af85109ad6ac65f21aa433b46a3d492b3d03d79b99a5a561b59e519dd8194",
     "contact--GaiaDR3_G.npz": "dbe64c5928264d1356d7abd4c2f585acdf038a6e2cc236a98d99b949b6ea078b",
     "contact--GaiaDR3_RP.npz": "8f74a1eb8907b87c8f70cdf5be61cf0ccc2eb9d2bdc4ebdd8b5be08cdb052fdf",
+    "contact--INTWFC_i.npz": "2cd76b01a9f6d46eef6c384873a604427920239bc91e0aac41951b4132714021",
     "contact--Johnson_B.npz": "c8c4e52cc2cd54732b79fc5d1836335d13108ca05aa805418b03a7f0db3c4d0a",
     "contact--Johnson_J.npz": "95b7fe4a07daf8becf985ebb29a4f9e22fd61c9c5c1cb2adfa6c7db75bcccae0",
     "contact--Johnson_U.npz": "1bba8558b45d5f19c207eed84ca6e1b3a8a67c45ad7f5b56ad4381ecd4277c3a",
@@ -131,11 +163,15 @@
     "contact--SDSS_u.npz": "e31e859a9b9365015b65930291ede6b9835cb9bd18a270e2f9336eb35b302635",
     "contact--SDSS_z.npz": "1563e4ef83ea59db9e06b681b27de7091fa726cab121a985cfd6996c4873ae8f",
     "contact--TESS_T.npz": "0b6057c5f8e2740567b7f77f470582721be3b8831943ad2cdb0aa925c15f1101",
+    "detached--2MASS_H.npz": "ca2b5b659d9da4b651db5e7a49eb3099fe828bfbec36ac7aae6c3d9d8876fe89",
+    "detached--2MASS_J.npz": "a4235743b763869ab1e091cb86534bdadaef444f6103ceb2403e49f0a2308d66",
+    "detached--2MASS_Ks.npz": "2f6ead2815c5c0ebc8618a985a5666eb262d75e30737396d9e9c5297f34533f1",
     "detached--Cousins_I.npz": "e515e59b05565de7fbfd34c681338770ae535a5f845e7f06bee3b369cd5318a8",
     "detached--Cousins_R.npz": "e9be3e49e349f5d9ef601c0500b8e4beff2e1524341ee13ccc5e73e4d1738564",
     "detached--GaiaDR3_BP.npz": "8b9739e2c8e113a73ed8dd6dc5f669f554ecefee18b87317d56d7941cf152950",
     "detached--GaiaDR3_G.npz": "767c18810b351c3e2edf85afdd52bdc3200b3937e253b8c44978583f59625a34",
     "detached--GaiaDR3_RP.npz": "d40ba269fa5eca47d77e98ba297b05157a6866d846c52b507d995ead4f334ac7",
+    "detached--INTWFC_i.npz": "ad1199aa54566256c9906694cf50e0c0f3b6449ec9e54b73aae2f6697c4b2dae",
     "detached--Johnson_B.npz": "e2a882b427584b7c3614f3a6922c755acba9d7ca0f8a9555a829070808c64fcd",
     "detached--Johnson_J.npz": "483ca3225a104a60139fbd0fb910c99199a9fcaa3866dd6e380e0e76fc5d2778",
     "detached--Johnson_U.npz": "95a64b6d2dd2d8df8fdee8e34894de674df6646974985286cb06b706df3c9303",
@@ -151,11 +187,15 @@
     "load.mjs": "86b92c51ea0edd2c82349e16182da3b0ce2b66cd8aacbe5f7938ecbfe33530c1",
     "predict.mjs": "fa465727a1d393ff0a41c706d9618aa0b3e96f4a267b724f163cc2b40091dd86",
     "roche.wasm": "3cf9999c247eed353ada5f9b9d3fdfeb910c21ba204bacaf2683274ece2a59cb",
+    "semi_primary--2MASS_H.npz": "d008fcaf8e0ecc0ff86c961a156e6c9268662b86cb3971b2f5829bd5590cd10b",
+    "semi_primary--2MASS_J.npz": "cf0a7bb78f7835d78825fe54ee7a4efecc5c4b2e76a6eb9a1da17ee31168a9fe",
+    "semi_primary--2MASS_Ks.npz": "0f2f75476a27f30a21f1c940ce113ef92184643892f525e1f79666175d5e7c31",
     "semi_primary--Cousins_I.npz": "75925abb2ea865a8f54a535691f02c2bb705281e50ab134d417d2110cd25597e",
     "semi_primary--Cousins_R.npz": "b35106bf240164d778a53d0404b04789024aec4cbc86e71092265fec826949f9",
     "semi_primary--GaiaDR3_BP.npz": "397094acf1712ee5c3778d652ad378ee5171d641af54153a977a4ddd7d76a0f1",
     "semi_primary--GaiaDR3_G.npz": "57b7f537939c4a2db8fb8dd29eb5a9880da6c588c93dcf9f70bef13fb461afab",
     "semi_primary--GaiaDR3_RP.npz": "81baa9fc519fcdb4c71f4f236dd1b7afec2ca57e79ce3467b01bb963c4516648",
+    "semi_primary--INTWFC_i.npz": "c6704518de34aeb35683fe382e7bf31cbd19f7e1ba584bef39bcaa9ade169270",
     "semi_primary--Johnson_B.npz": "5a44669b906bac73f74026f64a2eeba604822ac4414c63571bfd2ad4f8df9349",
     "semi_primary--Johnson_J.npz": "7a945c000bb0424feb992d190df46104f91dccce70301540dc3a103afb06f665",
     "semi_primary--Johnson_U.npz": "6d0e83290af06d82d330bcba3a05095557328da843acf6547249ca611836c49f",
@@ -168,11 +208,15 @@
     "semi_primary--SDSS_u.npz": "3a81dca9c3a8cdf545411ad34779b3b06eb03caf93c17cb6ac9dac7931eff48b",
     "semi_primary--SDSS_z.npz": "febf5bdf6165cc7d8c4943a819592d028ae9a58749f35ed508b11dfc5a7d3bed",
     "semi_primary--TESS_T.npz": "6bb2ead273aadbe2393062a96e63f83b193b8809fa04da660aa40d179ae8dd76",
+    "semi_secondary--2MASS_H.npz": "99b456c37c1beae187eacb1b84a906e83cdf6f49675a83384dbc899a7164cd90",
+    "semi_secondary--2MASS_J.npz": "883d6022dcaf1c8772635590032b90e3067c6b4c70a8f878562d30c54b3d5090",
+    "semi_secondary--2MASS_Ks.npz": "cab564c4a9eafe57dbf1ddeb5351bfe4d50479c22c5241a5eb1dcc3fe1d69caf",
     "semi_secondary--Cousins_I.npz": "ec0ed2c1d805bc6a1c851700100fac391657349e341679a084ffea0d5ec25af0",
     "semi_secondary--Cousins_R.npz": "7e632dfaa020d4bb4f5c306572ac8f5b87b318d39c7dc9d57be98ef82d924ade",
     "semi_secondary--GaiaDR3_BP.npz": "ada358679e7b3e4434ce5f81c514b0370bb5971d7dbd49baf2f186979e3912c8",
     "semi_secondary--GaiaDR3_G.npz": "5cfc8c6e032dfcc22f73812a9310e8a43bc227bf87e643063445fff2f0e9bbc7",
     "semi_secondary--GaiaDR3_RP.npz": "12ed82ed4ddbdd453639c67658a01c319140555f18e285405731f308190cd8b8",
+    "semi_secondary--INTWFC_i.npz": "6bf24c8a9177c3fb45b7bb44a1ff5d002fbc5be0e3e4e85e019c46a84a9ac505",
     "semi_secondary--Johnson_B.npz": "35b7807dc0648cdddfd45da39acc220c70d89c2d43d1dcd1a7b248082fdf133d",
     "semi_secondary--Johnson_J.npz": "7f1dbacf3c8a04c5d225ba33304b0010aed278d433988c60536b792061b11743",
     "semi_secondary--Johnson_U.npz": "177a38ca670e38fe712c978d5d6fd284b6c6e449a8fd467ce4b08246e23444d1",
@@ -185,6 +229,12 @@
     "semi_secondary--SDSS_u.npz": "6c23f66a094865b1e80573708a9d5e14113dd75ac8bc372dd74fc2b89154fb0e",
     "semi_secondary--SDSS_z.npz": "9101c8709fb54a261108799bc467fcab971e7d20346afa8a582ef2df2aba4bf5",
     "semi_secondary--TESS_T.npz": "98c61417d99289f79c1a47cae5773b17171a28d404d3a6c2639b167cdf55fba4",
+    "tmap_sdO--2MASS_H-heating.json": "5522ecc7d0efc48671189c0640f31cf3c9c188a1c1c5ea3eca32942cabea0394",
+    "tmap_sdO--2MASS_H.npz": "58987af585d7414ca3fdcf79debd322c966055ec5503e833b810cec165aa81eb",
+    "tmap_sdO--2MASS_J-heating.json": "bf417f26abfec1700b1a0b7aa6db9fcff64185cf31af6c2c131eaecca9b2ef14",
+    "tmap_sdO--2MASS_J.npz": "f8f61a425acdfd86799058110183ec9381815d389788417ae2a010198c1e16dc",
+    "tmap_sdO--2MASS_Ks-heating.json": "078c522b192178ca013fff27d823d977d5d232154a4975c88d1c3aac076bab68",
+    "tmap_sdO--2MASS_Ks.npz": "dc72ae1bfa74378adbf398b69c8b66beb9eba37b692c43d2bfc4ed064c124633",
     "tmap_sdO--Cousins_I-heating.json": "942ee94fc9e282dcf6edf1ad48428fd479f1d9f6d2efe185bbaa7c26006263ef",
     "tmap_sdO--Cousins_I.npz": "be59a4cad19891a7d352a169ae0e1987b060ee4cf8baf10ac73c4cde5449b395",
     "tmap_sdO--Cousins_R-heating.json": "2dafee3f86c195c23a6af3fe221c193276809e922f619d1bffecf2e8394a7a60",
@@ -195,6 +245,8 @@
     "tmap_sdO--GaiaDR3_G.npz": "1fe5ab3b7cbd7e9f7524f086c042048b02fab86cb8042f252027a3b885173849",
     "tmap_sdO--GaiaDR3_RP-heating.json": "e6f07612189448a9f220f4578f754936f90c2976434188be6a3ddc74a5b3a6d0",
     "tmap_sdO--GaiaDR3_RP.npz": "cadc02ab17fa07888a1fcc212bdb29b80a89260bddb0687a9ef94dae7c84aedb",
+    "tmap_sdO--INTWFC_i-heating.json": "d57625c66764e8df133e8edc94ab71e0968555e295a6cbad7a5c37b70e7ab843",
+    "tmap_sdO--INTWFC_i.npz": "190fec011ae3aed5830a868e3ffe3c8dab40b07f6b361d27cebaaa56abf4abdb",
     "tmap_sdO--Johnson_B-heating.json": "c46cf94f237c94ebfb581377b45a83182fcee2bc145008dc8262e841eb3810f4",
     "tmap_sdO--Johnson_B.npz": "9aff467cd639dae32409b3f077b4cf438bf1f921c8f1e9762f373207bfd63e1c",
     "tmap_sdO--Johnson_J-heating.json": "2dd0ea6bd931efa27c514e40038e9bb6a58858d3a3d46284326e789dfc7d21e6",
@@ -220,7 +272,95 @@
   },
   "survey_review": "75ebf6cf9e73981509393300a840dd1b53616c3f",
   "validated": {
+    "2MASS:H": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "2MASS:J": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "2MASS:Ks": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
     "Cousins:R": {
+      "blackbody": [
+        "corrected",
+        "direct"
+      ],
+      "contact": [
+        "direct"
+      ],
+      "detached": [
+        "corrected",
+        "direct"
+      ],
+      "semi_primary": [
+        "direct"
+      ],
+      "semi_secondary": [
+        "direct"
+      ],
+      "tmap_sdO": [
+        "direct"
+      ]
+    },
+    "INTWFC:i": {
       "blackbody": [
         "corrected",
         "direct"

@@ -2,9 +2,28 @@
 
 The development notebook starts with Classic Johnson V. Choose **Examples → Compare filters** for the same simulated binary in each band. Under **Surface physics**, select a model passband and, where available, an instant preview. Release the slider for native PHOEBE. Inference uses the chosen stellar geometry and atmosphere. Fits and residuals use native calculations.
 
+- [2MASS J, H and Ks plus INT/WFC i](infrared/README.md) includes the checks for the four additional responses.
+- [Ou 5 native previews](ou5.md) covers the g, r and i presets and cross-filter comparisons.
+- [Development tasks and the hot-primary benchmark](TASKS.md) compare detached systems under different amounts of heating.
 - [Cousins R and SDSS u, i and z](optical/README.md) includes the release decisions, matched errors and failure records.
 - [Johnson U eclipse study](u/README.md) compares two representations on the existing development curves, with no change to the deployed U model.
 - [Selection and release protocol](protocol.md) and [replay instructions](REPLAY.md) document the split, order of operations and independent evaluation.
+
+## 2MASS and INT/WFC i findings
+
+The [new native batch](https://github.com/paulnord/phoebe-native-corpus/tree/0783edc29e66b094f1993065fc9ae111e1655905/batches/2mass-wfc-20261216) contains all 40,000 requested curves. The 2MASS J qualification passed on nine common systems on each host and 52 stress cases. H and Ks followed that decision. A second nine-system common batch verified all four bands, including INT/WFC i. Shared-mesh and individual calculations agreed exactly at every sampled phase. Cabbage reused 70 verified settings when dispatching the remaining 9,930.
+
+The [frozen comparison](infrared/freeze.json) used the same 288 successful independent V panels as the optical study. All four new bands returned valid native flux for every one of those systems. Traditional Direct returned 1,152 of 1,152 predictions. Classic V with a band correction returned 260 on 65 systems. On those same 260 pairs, median and p95 RMS were **0.130% and 0.456%** for traditional Direct and **0.230% and 0.823%** for Classic V plus correction. The [full scorecard](infrared/scores/scores.csv) lists all method, geometry and atmosphere comparisons, including the separate heated sample.
+
+The release retained traditional Direct on detached CK2004 systems because the enhanced model failed pooled RMS, p95 RMS and secondary timing checks. The other five families passed the enhancement checks. Released Direct returned all 1,152 predictions with median and p95 RMS of **0.241% and 1.197%**. It missed three primary and 49 secondary eclipses and produced 20 false secondary eclipses. INT/WFC i alone returned 288 of 288 predictions, with 0.273% median and 1.130% p95 RMS. These are normalized flux errors over a cycle. Confirm individual eclipses with native PHOEBE.
+
+Direct passed all 24 band and family checks. Classic + Δ passed eight, covering the four bands for ordinary detached and hot blackbody systems. The other 16 corrections lacked enough matched returns. Browser decisions matched all 48 checks. Maximum absolute flux disagreement on enabled methods was below 4.4 × 10⁻¹⁴. See [model checksums](infrared/scores/models.json), [browser results](infrared/scores/browser-parity.json) and [remaining work](TASKS.md).
+
+## Atmospheres and numerical warnings
+
+Both paired extensions reuse the original settings, including linear atmosphere extrapolation with a maximum fraction of 0.25, nearest limb-darkening extrapolation and blackbody blending at grid edges. The configured atmosphere label does not guarantee every heated surface element lies inside its tabulated grid. No calculation was rescued by rerunning it with a different atmosphere or passband. The separate Ou 5 model disables extrapolation and blending.
+
+The [warning log](native-warnings.csv) lists host, group and source location. Main dispatch logs contained PHOEBE warnings about a logarithm of zero in intermediate blackbody intensities and a few Astropy multiplication warnings. At least one warning was logged for 1,253 optical settings and 989 settings in the 2MASS and INT/WFC i batch. The independent logs contained warnings for 29 and 14 systems respectively. Joint calculations do not attribute these messages to an individual band. Pilot and qualification jobs are outside this tally. Warning counts cannot be used to measure how often blending occurred. All accepted native curves are finite and strictly positive. The [separate corpus log](https://github.com/paulnord/phoebe-native-corpus/blob/38b8a6b058a34f1da08e25c5f43b4f11bbea02ef/batches/atmosphere-warnings-20261216.csv) covers production.
 
 ## Optical findings
 

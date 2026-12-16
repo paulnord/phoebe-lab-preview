@@ -88,6 +88,94 @@ const validated = {
     "tmap_sdO": [
       "direct"
     ]
+  },
+  "2MASS:J": {
+    "blackbody": [
+      "corrected",
+      "direct"
+    ],
+    "contact": [
+      "direct"
+    ],
+    "detached": [
+      "corrected",
+      "direct"
+    ],
+    "semi_primary": [
+      "direct"
+    ],
+    "semi_secondary": [
+      "direct"
+    ],
+    "tmap_sdO": [
+      "direct"
+    ]
+  },
+  "2MASS:H": {
+    "blackbody": [
+      "corrected",
+      "direct"
+    ],
+    "contact": [
+      "direct"
+    ],
+    "detached": [
+      "corrected",
+      "direct"
+    ],
+    "semi_primary": [
+      "direct"
+    ],
+    "semi_secondary": [
+      "direct"
+    ],
+    "tmap_sdO": [
+      "direct"
+    ]
+  },
+  "2MASS:Ks": {
+    "blackbody": [
+      "corrected",
+      "direct"
+    ],
+    "contact": [
+      "direct"
+    ],
+    "detached": [
+      "corrected",
+      "direct"
+    ],
+    "semi_primary": [
+      "direct"
+    ],
+    "semi_secondary": [
+      "direct"
+    ],
+    "tmap_sdO": [
+      "direct"
+    ]
+  },
+  "INTWFC:i": {
+    "blackbody": [
+      "corrected",
+      "direct"
+    ],
+    "contact": [
+      "direct"
+    ],
+    "detached": [
+      "corrected",
+      "direct"
+    ],
+    "semi_primary": [
+      "direct"
+    ],
+    "semi_secondary": [
+      "direct"
+    ],
+    "tmap_sdO": [
+      "direct"
+    ]
   }
 };
 export function methodsFor(band, group) {

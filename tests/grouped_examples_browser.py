@@ -24,7 +24,7 @@ CALIBRATION = json.loads((ROOT/"site/examples/hot-preview-models.json").read_tex
 FILTER_DATA = json.loads((ROOT / "site/examples/filter-comparison.json").read_text())
 FILTERS = {"filter-" + band.lower().replace(":", "-"): band for band in
            FILTER_DATA["curves"]}
-assert len(FILTERS)==17 and {"Cousins:R","SDSS:u","SDSS:i","SDSS:z"} <= set(FILTERS.values())
+assert len(FILTERS)==21 and {"Cousins:R","SDSS:u","SDSS:i","SDSS:z","2MASS:J","2MASS:H","2MASS:Ks","INTWFC:i"} <= set(FILTERS.values())
 SZ_HER = {"observed-sz-her-b": ("Johnson:B", 435), "observed-sz-her": ("Johnson:V", 437),
           "observed-sz-her-i": ("Cousins:I", 417)}
 
@@ -251,7 +251,7 @@ def main():
             os.environ.pop("PHOEBE_HOT_PASSBAND_METADATA", None)
         else:
             os.environ["PHOEBE_HOT_PASSBAND_METADATA"] = old_manifest
-    print("Visible native catalog, 17 standalone choices, observed examples and legacy fixture link passed.")
+    print("Visible native catalog, 21 standalone choices, observed examples and legacy fixture link passed.")
 
 
 if __name__ == "__main__":

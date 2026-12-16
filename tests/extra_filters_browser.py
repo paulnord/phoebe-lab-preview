@@ -1,4 +1,4 @@
-"""Check the four additional filters against a running native development notebook."""
+"""Check the eight additional filters against a running native development notebook."""
 
 import json
 import os
@@ -25,8 +25,8 @@ def check_filters(url):
         select = page.locator("#model-passband")
         save = page.locator("#export-button")
         try:
-            for index, band in enumerate(["Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z"]):
-                label = band.replace(":", " ")
+            for index, band in enumerate(["Cousins:R", "SDSS:u", "SDSS:i", "SDSS:z", "2MASS:J", "2MASS:H", "2MASS:Ks", "INTWFC:i"]):
+                label = band.replace(":", " ").replace("INTWFC", "INT/WFC")
                 key = "filter-" + band.lower().replace(":", "-")
                 if not index:
                     page.goto(url.rstrip("/") + "/?example=" + key)
@@ -57,6 +57,8 @@ def check_filters(url):
                 snapshot = json.loads(download.value.path().read_text())
                 assert snapshot["authority"]["authoritative"]
                 assert snapshot["observations"]["passband"] == band
+                assert snapshot["computation"]["passband"] == band
+                assert snapshot["computation"]["intensity_weighting"] == ("photon" if band == "INTWFC:i" else "energy")
                 assert (
                     snapshot["computation"]["passband_sha256"]
                     == DATA["curves"][band]["table_sha256"]

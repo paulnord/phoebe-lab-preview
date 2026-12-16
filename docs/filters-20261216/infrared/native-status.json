@@ -1,0 +1,29 @@
+{
+  "complete": {
+    "broad-contact/ordinary": 24,
+    "broad-detached/ordinary": 24,
+    "broad-hot/blackbody": 24,
+    "broad-hot/tmap_sdO": 24,
+    "broad-semi-primary/ordinary": 24,
+    "broad-semi-secondary/ordinary": 24,
+    "eccentric-grazing/ordinary": 24,
+    "heated/blackbody": 36,
+    "heated/tmap_sdO": 36,
+    "m31-overlap/blackbody": 24,
+    "m31-overlap/tmap_sdO": 24
+  },
+  "count": 288,
+  "tried": {
+    "broad-contact/ordinary": 24,
+    "broad-detached/ordinary": 24,
+    "broad-hot/blackbody": 24,
+    "broad-hot/tmap_sdO": 24,
+    "broad-semi-primary/ordinary": 24,
+    "broad-semi-secondary/ordinary": 24,
+    "eccentric-grazing/ordinary": 24,
+    "heated/blackbody": 36,
+    "heated/tmap_sdO": 36,
+    "m31-overlap/blackbody": 24,
+    "m31-overlap/tmap_sdO": 24
+  }
+}

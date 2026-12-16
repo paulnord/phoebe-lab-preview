@@ -32,7 +32,8 @@ def main():
             assert [times[i] for i in comp["source_indices"]] == comp["exposure_seconds"]
             for data, mode in [
                 (dict(obs, exposure_seconds=obs["exposure_seconds"][:-1]), params),
-                (obs, dict(params, model_passband="INTWFC:i" if tag != "i" else "INTWFC:g")),
+                (dict(obs, native_passband="INTWFC:i" if tag != "i" else "INTWFC:g"), params),
+                (dict(obs, atlas_id="other"), dict(params, model_passband="INTWFC:g")),
             ]:
                 try:
                     engine.compute(dict(dataset=data, parameters=mode))
@@ -50,6 +51,21 @@ def main():
             err = np.abs(fresh / flux[indices] - 1).max()
             print(band, "maximum fractional discrepancy", err, flush=True)
             np.testing.assert_allclose(fresh, flux[indices], rtol=1.0e-9, atol=0.0)
+        # Switch between restricted and full tables in both directions in a warm kernel.
+        for _ in range(2):
+            assert engine._ensure_matched_band("INTWFC:i") == engine.EXTRA_SHA256["INTWFC:i"]
+            assert engine._ensure_matched_band("INTWFC:i", True) == record["table_sha256"]
+        for target in ("2MASS:J", "INTWFC:g", "SDSS:i", "INTWFC:i"):
+            controls = engine.parameters(dict(params, model_passband=target))
+            engine._check_native_passband(obs, controls)
+            assert controls["_ou5"] and controls["_matched_passband"] == target
+            _, values = engine._ou5().native_flux(
+                engine._hot_primary_flux, controls, "preview", np.arange(13)/13-.5, 600
+            )
+            assert np.isfinite(values).all() and min(values) > 0
+            bundle = engine._hot_bundles[("tmap_sdO", target, None, True)]
+            expected = "energy" if target.startswith("2MASS:") else "photon"
+            assert bundle.get_value("intens_weighting@observed_lc") == expected
         edited = engine.compute(dict(dataset=obs, parameters=dict(params, inclination=82.0)))
         assert edited["source"] == "ou5_live" and edited["integration_nodes"] == 5
         assert len(edited["comparison"]["model_at_data"]) == count
