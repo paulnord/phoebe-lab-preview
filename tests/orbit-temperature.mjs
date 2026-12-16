@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {bindOrbitViewer} from '../site/assets/orbit-viewer.mjs';
+import {irradiatedTemperature as T,ringFaces,sphereDirections} from '../site/assets/orbit-heat.mjs';
+assert.equal(T(5000,10000,.2,[-1,0,0],[1,0,0],1),5000);
+assert.ok(T(5000,10000,.2,[1,0,0],[1,0,0],1)>T(5000,10000,.2,[1,0,0],[2,0,0],1));
+for(const [r,n] of [[12,20],[18,32]])assert.equal(ringFaces(r,n).length,2*sphereDirections(r,n).length-4);
+const dom={}, paints=[],noop=()=>{};
+function elt(){const cb={};return {value:'',hidden:false,checked:false,open:true,clientWidth:800,clientHeight:480,style:{setProperty:noop},addEventListener:(k,f)=>cb[k]=f,fire:k=>cb[k]?.(),setAttribute:noop,focus:noop,getContext(){return new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop,set(o,k,v){if(k==='fillStyle')paints.push(v);o[k]=v;return true;}});}};}
+globalThis.document={getElementById:id=>dom[id]??=elt(),querySelectorAll:()=>[]};globalThis.window={};globalThis.matchMedia=()=>({matches:true,addEventListener:noop});
+globalThis.ResizeObserver=class {observe(){}};
+const d=id=>document.getElementById('orbit-'+id);d('view').value='above';d('detail').value='preview';d('zoom').value='1';
+const p={distortion:false,irradiation:true,inclination:85,eccentricity:0,omega:90,mass_ratio:.75,radius_primary:.21,radius_secondary:.17,primary_teff:6300,temperature_ratio:.84,period:1.8};
+const m={parameters:p};const draw=bindOrbitViewer(()=>m);draw();
+assert.equal(d('heat-legend').hidden,true);d('heat').checked=true;d('heat').fire('change');
+assert.equal(d('heat-legend').hidden,false);assert.ok(new Set(paints.filter(x=>typeof x==='string'&&x.startsWith('rgb('))).size>10);
+const lo=d('heat-low').textContent;d('phase').value='.23'; d('phase').fire('input');assert.equal(d('heat-low').textContent,lo);
+p.contact=true;draw();assert.equal(d('heat-legend').hidden,true);
+m.surface={status:'ready',key:'c',mesh:{schema:1,geometry:'contact',frame:'primary_origin',neck:.5,triangles_actual:10,radius_over_sma:{primary:.45,secondary:.4},components:[{triangles:[[[.1,.1,.1],[.1,.2,.3],[.2,.2,.3]]]},{triangles:[[[.9,.1,.1],[.9,.2,.3],[.8,.2,.3]]]}]}};
+draw();assert.equal(d('heat-legend').hidden,false);assert.match(d('shape-note').textContent,/common envelope/);
+d('heat').checked=false;d('heat').fire('change');assert.equal(d('heat-legend').hidden,true);
+console.log('Passed: temperature law, mesh topology, orbit toggle, scrub and contact states.');

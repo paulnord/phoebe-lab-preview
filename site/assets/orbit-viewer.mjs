@@ -1,3 +1,4 @@
+import {facetCenter,facetNormal,irradiatedTemperature,temperatureColor,sphereDirections,ringFaces} from './orbit-heat.mjs';
 import {displayedPhase,phaseLabel,phaseTicks,tracePhaseCurve} from './phase-display.mjs';
 import {tidalOutline,tidalSurfaceModel} from './stellar-shapes.mjs?v=camera-detail1';
 import {eccentricAnomalyAtPhase} from '../experiment/eccentric-orbit.mjs?v=436129dc9aef5ac1';
@@ -92,7 +93,44 @@ export function orthographicScale(width,height,radius,zoom=1) {
   return Math.min((width-24)/(2*radius),(height-54)/(2*radius))*factor;
 }
 
-function orbitPainter(p, view, surface, print=false) {
+const zero=[0,0,0];
+function thermalView(p, r, extents){
+  const t=[p.primary_teff,p.primary_teff*p.temperature_ratio];
+  const e=p.irradiation&&!p.contact?[.6,p.hot_atmosphere?Number(p.hot_efficiency??.6):.6]:[0,0];
+  const lower=Math.floor(Math.min(...t)/100)*100;
+  const hot=t.map((base,k)=>irradiatedTemperature(base,t[1-k],r[1-k],[1,0,0],
+                    [Math.max(r[1-k],1-p.eccentricity-extents[k]),0,0],e[k]));
+  const upper=Math.max(lower+100,Math.ceil(Math.max(...hot)/100)*100);
+  return {range:[lower,upper],paint(k,vertices,origin,other){
+    const normal=facetNormal(vertices,origin),center=facetCenter(vertices);
+    const offset=other.map((value,i)=>value-center[i]);
+    return temperatureColor(irradiatedTemperature(t[k],t[1-k],r[1-k],normal,offset,e[k]),lower,upper);
+  }};
+}
+const thermalFaces=[ringFaces(12,20),ringFaces(18,32)];
+const thermalSpheres=[sphereDirections(12,20),sphereDirections(18,32)];
+function detachedHeatFaces(p,pos,k,camera,surface,detail,heat){
+  const sign=k===0?1:-1,quality=detail==='high'?1:0;
+  const dirs=surface?.directions??thermalSpheres[quality], samples=surface?.radii[k];
+  const a=p.eccentricity&&samples?Math.max(0,Math.min(samples.length-1,(pos.separation-1+p.eccentricity)*(samples.length-1)/(2*p.eccentricity))):0;
+  const i=Math.floor(a),j=Math.ceil(a),f=a-i;
+  const r=k===0?p.radius_primary:p.radius_secondary;
+  const local=dirs.map((d,n)=>d.map(x=>x*(samples?(1-f)*samples[i][n]+f*samples[j][n]:r)));
+  const projected=local.map(([u,v,z])=>camera.project([sign*(u*pos.cosLongitude-v*pos.sinLongitude),
+                                                        sign*(u*pos.sinLongitude+v*pos.cosLongitude),z]));
+  return thermalFaces[quality].flatMap(ix=>{
+    const vertices=ix.map(n=>local[n]),[u,v,z]=facetNormal(vertices,zero);
+    if(camera.project([sign*(u*pos.cosLongitude-v*pos.sinLongitude),sign*(u*pos.sinLongitude+v*pos.cosLongitude),z])[2]<=0)return [];
+    return [{points:ix.map(n=>projected[n]),color:heat.paint(k,vertices,zero,[pos.separation,0,0])}];
+  });
+}
+function fillFacet(ctx,points,px,py,color){
+  ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.45;
+  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(px(x),py(y)):ctx.moveTo(px(x),py(y)));
+  ctx.closePath();ctx.fill();ctx.stroke();
+}
+
+function orbitPainter(p, view, surface, print=false,heat=null,detail='preview') {
   const camera=orbitCamera(p,view),position=orbitProjection(p,view), paths=[[],[]], radii=[p.radius_primary,p.radius_secondary];
   const extents=surface?.extents??radii;
   for(let j=0;j<144;j++){
@@ -121,8 +159,14 @@ function orbitPainter(p, view, surface, print=false) {
       ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText('Toward Earth (in-plane projection)',w/2,h-8);
     }
     const pos=position(phase);
-    for(const k of pos.front===0?[1,0]:[0,1]){
+    const front=heat?(pos.depths[0]>pos.depths[1]?0:1):pos.front;
+    for(const k of front===0?[1,0]:[0,1]){
       const {x,y}=pos.stars[k],cx=px(x),yy=py(y),r=radii[k]*scale;
+      if(heat){
+        for(const facet of detachedHeatFaces(p,pos,k,camera,surface,detail,heat))
+          fillFacet(ctx,facet.points,x=>cx+x*scale,y=>yy+y*scale,facet.color);
+        continue;
+      }
       const fill=ctx.createRadialGradient(cx-r*.23,yy-r*.3,0,cx,yy,r);
       fill.addColorStop(0,k?'#eee8ff':'#fff2bf');fill.addColorStop(1,colors[k]);
       ctx.fillStyle=fill;ctx.strokeStyle=k?'#67569c':'#99612e';ctx.lineWidth=1;
@@ -137,7 +181,7 @@ function orbitPainter(p, view, surface, print=false) {
   };
 }
 
-export function projectNativeSurface(mesh,p,phase,view) {
+export function projectNativeSurface(mesh,p,phase,view,heatColors=null) {
   if(!mesh || mesh.schema!==1 || !Array.isArray(mesh.components) || mesh.components.length!==2)
     throw Error('Invalid native PHOEBE orbit surface.');
   if(p.contact && (mesh.geometry!=='contact' || mesh.frame!=='primary_origin' || !Number.isFinite(mesh.neck)))
@@ -157,10 +201,10 @@ export function projectNativeSurface(mesh,p,phase,view) {
   const triangles=[];
   mesh.components.forEach((part,component)=>{
     if(!Array.isArray(part.triangles))throw Error('Native surface triangles are missing.');
-    part.triangles.forEach(triangle=>{
+    part.triangles.forEach((triangle,index)=>{
       if(!Array.isArray(triangle)||triangle.length!==3)return;
       const points=triangle.map(value=>point(value,component));
-      if(points.flat().every(Number.isFinite))triangles.push({component,points,depth:points.reduce((s,v)=>s+v[2],0)/3});
+      if(points.flat().every(Number.isFinite))triangles.push({component,points,...(heatColors?{color:heatColors[component][index]}:{}),depth:points.reduce((s,v)=>s+v[2],0)/3});
     });
   });
   return {position:pos,triangles,neck:mesh.neck};
@@ -173,7 +217,12 @@ export function nativeOrbitRadius(mesh,p) {
   return Math.max(.01,...projected.triangles.flatMap(triangle=>triangle.points.map(point=>Math.hypot(...point))));
 }
 
-function nativeOrbitPainter(p,view,mesh,print=false) {
+function nativeOrbitPainter(p,view,mesh,print=false,heat=null) {
+  const thermal=heat?mesh.components.map((part,k)=>part.triangles.map(tri=>{
+    if(!Array.isArray(tri)||tri.length!==3)return null;
+    const origin=p.contact?[k,0,0]:zero,other=p.contact?[1-k,0,0]:[1,0,0];
+    return heat.paint(k,tri,origin,other);
+  })):null;
   const camera=orbitCamera(p,view),position=orbitProjection(p,view),paths=[[],[]];
   for(let j=0;j<72;j++){
     const phase=j/72,pos=position(phase);
@@ -192,12 +241,13 @@ function nativeOrbitPainter(p,view,mesh,print=false) {
       path.forEach(({x,y},j)=>j?ctx.lineTo(px(x),py(y)):ctx.moveTo(px(x),py(y)));
       ctx.closePath();ctx.stroke();ctx.setLineDash([]);
     });
-    const projected=projectNativeSurface(mesh,p,phase,view);
+    const projected=projectNativeSurface(mesh,p,phase,view,thermal);
     for(const triangle of nativeTrianglePaintOrder(projected.triangles)){
       const [[x0,y0],[x1,y1],[x2,y2]]=triangle.points;
       const area=Math.abs((x1-x0)*(y2-y0)-(y1-y0)*(x2-x0));
       if(area<1e-10)continue;
       ctx.globalAlpha=1;
+      if(triangle.color){fillFacet(ctx,triangle.points,px,py,triangle.color);continue;}
       ctx.fillStyle=colors[triangle.component];ctx.strokeStyle=colors[triangle.component]+'88';ctx.lineWidth=.35;
       ctx.beginPath();ctx.moveTo(px(x0),py(y0));ctx.lineTo(px(x1),py(y1));ctx.lineTo(px(x2),py(y2));ctx.closePath();ctx.fill();ctx.stroke();
     }
@@ -287,6 +337,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   const dialog=id('dialog'), speed=id('speed'),scrub=id('phase'),play=id('play'),view=id('view'),detail=id('detail');
   const cameraControls=id('camera'),azimuth=id('azimuth'),elevation=id('elevation'),cameraReadout=id('camera-readout'),sky=id('sky');
   const zoom=id('zoom'),zoomReadout=id('zoom-readout'),zoomReset=id('zoom-reset');
+  const heatToggle=id('heat'),heatLegend=id('heat-legend');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=false,phase=0,start=-.25,last=0,frame=0,key='',paint,launcher,lastAvailable=null,drag=null;
   const cameraView=()=>view.value==='free'?{mode:'free',azimuth:Number(azimuth.value),elevation:Number(elevation.value)}:view.value;
@@ -309,12 +360,26 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
     scrub.min=String(start);
     scrub.max=String(start+1);
     const camera=cameraView();
-    const k=[view.value,detail.value,azimuth.value,elevation.value,p.contact,p.semidetached,p.donor,p.inclination,p.eccentricity,p.omega,p.mass_ratio,p.radius_primary,p.radius_secondary,p.distortion,surface?.key,surface?.status].join('/');
+    const k=[view.value,detail.value,azimuth.value,elevation.value,p.contact,p.semidetached,p.donor,p.inclination,p.eccentricity,p.omega,p.mass_ratio,p.radius_primary,p.radius_secondary,p.distortion,heatToggle?.checked,heatToggle?.checked?[p.primary_teff,p.temperature_ratio,p.irradiation,p.hot_atmosphere,p.hot_efficiency].join(','):'',surface?.key,surface?.status].join('/');
     if(k!==key){
       key=k;
       const constrained=p.contact||p.semidetached,detachedSurface=constrained?null:tidalSurfaceModel(p,detail.value);
       const nativeMesh=constrained?surface?.mesh:null;
-      paint=nativeMesh?nativeOrbitPainter(p,camera,nativeMesh):constrained?(canvas=>{canvas.width=Math.max(1,canvas.clientWidth);canvas.height=Math.max(1,canvas.clientHeight);canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}):orbitPainter(p,camera,detachedSurface);
+      const wanted=Boolean(heatToggle?.checked);
+      const radii=nativeMesh?[nativeMesh.radius_over_sma?.primary,nativeMesh.radius_over_sma?.secondary]:[p.radius_primary,p.radius_secondary];
+      const heat=wanted&&(!constrained||nativeMesh)&&radii.every(Number.isFinite)?
+        thermalView(p,radii,detachedSurface?.extents??radii):null;
+      if(heatLegend){
+        heatLegend.hidden=!heat;
+        if(heat){
+          const [lo,hi]=heat.range;
+          id('heat-low').textContent=lo.toLocaleString()+' K';
+          id('heat-high').textContent=hi.toLocaleString()+' K';
+          id('heat-gradient').style.background='linear-gradient(90deg,'+
+             Array.from({length:6},(_,i)=>temperatureColor(lo+(hi-lo)*i/5,lo,hi)).join(',')+')';
+        }
+      }
+      paint=nativeMesh?nativeOrbitPainter(p,camera,nativeMesh,false,heat):constrained?(canvas=>{canvas.width=Math.max(1,canvas.clientWidth);canvas.height=Math.max(1,canvas.clientHeight);canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}):orbitPainter(p,camera,detachedSurface,false,heat,detail.value);
       const nativeState=surface;
       const requested=detail.value==='high'?'High detail':'Preview detail';
       const shown=(nativeState?.displayDetail==='high'?'High':'Preview')+' detail';
@@ -328,6 +393,9 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
         `${requested} · ${detachedSurface.directions.length} Roche surface samples per star. Animated detached Roche surfaces; heating is not shown.` : p.distortion?
         'Detached Roche surfaces are unavailable for these settings. Showing round disk radii instead.' :
         'Round disks (tidal distortion off). Heating is not shown.';
+      if(heat)id('shape-note').textContent=p.contact?
+        'Illustrative temperatures: one base value per component. No heat redistribution is estimated across the common envelope.':
+        'Illustrative temperatures, not PHOEBE output. Irradiation, when enabled, uses a simple local heating estimate; gravity darkening is not included.';
     }
     // Fold only for geometry and flux lookup; the readout, scrubber and
     // plot marker all use the same displayed phase, including the right end.
@@ -363,6 +431,7 @@ export function bindOrbitViewer(readModel,ensureSurface=()=>{},setDetail=()=>{})
   play.addEventListener('click',()=>run(!playing));
   scrub.addEventListener('input',()=>{phase=Number(scrub.value);run(false);});
   view.addEventListener('change',()=>{syncCameraControls();draw();});
+  heatToggle?.addEventListener('change',draw);
   detail.addEventListener('change',()=>{key='';setDetail(detail.value);draw();});
   for(const control of [azimuth,elevation])control.addEventListener('input',()=>{syncCameraControls();draw();});
   zoom.addEventListener('input',()=>{syncZoom();draw();});

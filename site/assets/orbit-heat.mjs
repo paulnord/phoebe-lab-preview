@@ -1,0 +1,42 @@
+// Display-only, local reradiation of a point-source bolometric flux.
+// Coordinates and stellar radii use the same units (orbital semimajor axis).
+const norm=v=>Math.hypot(...v);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+export function facetCenter(vertices){
+  return [0,1,2].map(i=>vertices.reduce((sum,v)=>sum+v[i],0)/3);
+}
+export function facetNormal(vertices,origin){
+  const n=cross(sub(vertices[1],vertices[0]),sub(vertices[2],vertices[0]));
+  const length=norm(n), facing=dot(n,sub(facetCenter(vertices),origin))<0?-1:1;
+  return length?n.map(v=>facing*v/length):[0,0,0];
+}
+export function irradiatedTemperature(base,other,radius,normal,offset,efficiency){
+  const d=norm(offset);
+  if(!(radius>0 && d>0 && efficiency>0))return base;
+  const cos=Math.max(0,Math.min(1,dot(normal,offset)/d));
+  return (base**4+efficiency*other**4*Math.min(1,radius/d)**2*cos)**.25;
+}
+const palette=[[36,32,100],[65,84,154],[38,147,175],[137,200,115],[252,224,96],[255,247,214]];
+export function temperatureColor(value,min,max){
+  const t=Math.max(0,Math.min(1,(value-min)/Math.max(1,max-min)))*(palette.length-1);
+  const lo=Math.floor(t),hi=Math.ceil(t),f=t-lo;
+  return 'rgb('+palette[lo].map((v,i)=>Math.round(v*(1-f)+palette[hi][i]*f)).join(',')+')';
+}
+export function sphereDirections(rings,azimuths){
+  const dirs=[[1,0,0],[-1,0,0]];
+  for(let ring=1;ring<rings;ring++)for(let j=0;j<azimuths;j++){
+    const a=Math.PI*ring/rings,b=2*Math.PI*j/azimuths;
+    dirs.push([Math.cos(a),Math.sin(a)*Math.cos(b),Math.sin(a)*Math.sin(b)]);
+  }
+  return dirs;
+}
+export function ringFaces(rings,n){
+  const faces=[], index=(r,j)=>2+(r-1)*n+j%n;
+  for(let j=0;j<n;j++){
+    faces.push([0,index(1,j),index(1,j+1)],[1,index(rings-1,j+1),index(rings-1,j)]);
+    for(let r=1;r<rings-1;r++)faces.push([index(r,j),index(r+1,j),index(r+1,j+1)],[index(r,j),index(r+1,j+1),index(r,j+1)]);
+  }
+  return faces;
+}
