@@ -20,6 +20,14 @@ def test_release_notebook_and_grazing_assets():
         compile(cell.source, '<colab>', 'exec')
     revision = re.search(r'source_revision = "([0-9a-f]{40})"', loader.source).group(1)
     assert revision in intro.source
+    assert 'Ou 5' in intro.source and '11 more light curves' in intro.source
+    wfc = ROOT / 'site/experiment/ou5'
+    samples = (wfc / 'manifest.json').read_bytes()
+    assert hashlib.sha256(samples).hexdigest() in loader.source
+    for name, record in json.loads(samples)['bands'].items():
+        raw = (wfc / record['name']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == record['sha256']
+        assert bool(record.get('local')) == name.startswith('INTWFC:')
     folder = ROOT / 'site/experiment/classic-multiband'
     raw = (folder / 'manifest.json').read_bytes()
     assert hashlib.sha256(raw).hexdigest() in loader.source
