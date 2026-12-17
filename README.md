@@ -1,18 +1,24 @@
 # PHOEBE Lab
 
-**[Open PHOEBE Lab v0.2.5 development in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/colab-dev-hot-integration/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
+**[Open PHOEBE Lab v0.2.6 in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/release/colab-v0.2.6/notebooks/PHOEBE-Lab-v0.2.6.ipynb)**
+
+Choose **Runtime → Run all**, then open **Examples → Geometry demos → Detached → Grazing eclipse · mesh comparison**. Direct is the default for all 21 filters. Eligible eccentric detached CK2004 systems use the local grazing correction. Try **Compute settings → Native mesh** or the refinement button next to the light curve. PHOEBE supplies the final curve and fit.
+
+[Mesh settings and limitations](docs/GRAZING_MESH.md) · [Per-filter recommendations](site/mesh-review/filter-choices.csv) · [Download the interactive study](https://raw.githubusercontent.com/paulnord/phoebe-lab-preview/release/colab-v0.2.6/site/mesh-review/index.html)
+
+**[Previous v0.2.5 development notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/11eecaf08b3c3e8d9afb57e61bdbaf31b15e18fe/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb)**
 
 **Preview downloads** · Open **Surface physics** to follow the selected preview. The bar shows received bytes and the total when available. **Ready** means the preview is available, and **cached** means this tab reused it. If the transfer or verification fails, **Retry** reloads the preview and preserves the native result. **Native PHOEBE only** means the current settings require a native calculation.
 
 **[2MASS and INT/WFC i previews](docs/filters-20261216/infrared/README.md)** · Compare INT/WFC i and 2MASS J, H and Ks under **Examples → Compare filters**. Johnson J remains a separate response. Each band has its own normalization.
 
-**[Filter preview scorecard](docs/filters-20261216/optical/README.md)** · Check which geometries and atmospheres support Direct or Classic + Δ for Cousins R and SDSS u, i and z. Classic Johnson V is the default. [Johnson U eclipse study](docs/filters-20261216/u/README.md)
+**[Filter preview scorecard](docs/filters-20261216/optical/README.md)** · Check which geometries and atmospheres support Direct or Classic + Δ for Cousins R and SDSS u, i and z. [Johnson U eclipse study](docs/filters-20261216/u/README.md)
 
 **[21 native filters](docs/EXAMPLES_PICKER.md#compare-filters)** · All 21 general filters are available in **Examples → Compare filters**, **Surface physics → Model passband** and the **Observed filter** field when importing data. Release a slider to calculate a new native curve. The first calculation downloads and checks the filter table.
 
 **[Ou 5 in INT/WFC g, r and i](docs/EXAMPLES_PICKER.md#ou-5)** · Run all cells, then choose **Examples → Hot compact binaries → Ou 5**. Load an INT/WFC row for the saved model and per-exposure residuals. Drag inclination to see nearby native samples. Change the model filter for a shape comparison. [Ou 5 checks](docs/filters-20261216/ou5.md)
 
-**[13-filter Direct update](docs/DIRECT_13.md)** · Run all cells and choose **Surface physics → Instant preview → Direct**. Classic V remains the default.
+**[13-filter Direct update](docs/DIRECT_13.md)** · Run all cells and choose **Surface physics → Instant preview → Direct**.
 
 **View stars & orbit → Surface temperature (estimate)** adds an optional heat map with two palettes, three scales, and adjustable gamma. It is off by default and does not affect the light curve or fit.
 
@@ -20,7 +26,7 @@ Open **Examples → Compare filters**. See both eclipses of one simulated binary
 
 To change just the model filter, use **Surface physics → Model passband**. The development notebook starts in Johnson V and offers [previews by filter, geometry and atmosphere](docs/filters-20261216/README.md). V693 Cas opens in TESS. The Th 3-15, PHR J1040−5417 and KIC 4544587 examples use OGLE-IV I, Gaia DR3 G and Kepler respectively.
 
-[Direct heating results](docs/DIRECT_HEATING.md) · [Pinned Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/9b407c96e457745292074009e7b75253c1fdc386/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
+[Direct heating results](docs/DIRECT_HEATING.md) · [Earlier Colab notebook](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/9b407c96e457745292074009e7b75253c1fdc386/notebooks/PHOEBE-Lab-Hot-Primary-Dev.ipynb) · [Native survey corpus](https://github.com/paulnord/phoebe-native-corpus/tree/f0dc9b85c843e301eb0e2e58f355b855498c5893/batches/survey3-20261215) · [Validation and fresh test](https://github.com/paulnord/phoebe-lab-preview/blob/75ebf6cf9e73981509393300a840dd1b53616c3f/experiments/survey3/results/SUMMARY.md)
 
 **[Open PHOEBE Lab on GitHub Pages](https://paulnord.github.io/phoebe-lab-preview/)**
 

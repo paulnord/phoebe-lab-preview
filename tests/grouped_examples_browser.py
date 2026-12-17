@@ -12,7 +12,7 @@ GEOMETRY_DEMOS = {
     "examples/demo-contact-unequal.json": ("contact", "primary", .50),
 }
 BASE = set(GEOMETRY_DEMOS) | {
-    "example.json", "examples/near-roche.json", "examples/grazing.json",
+    "example.json", "examples/near-roche.json", "examples/grazing.json", "examples/mesh-grazing.json",
     "examples/deep-primary.json", "examples/eccentric.json", "examples/non-eclipsing.json",
     "examples/kepler-4544587.json", "examples/kepler-4544587-time.json", "kepler-tuned",
     "observed-sz-her", "observed-v1128-tau", "examples/observed-v2612-oph.json",

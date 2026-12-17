@@ -42,6 +42,10 @@ Check switching, native handoff, the TESS example and numerical agreement
 using `tests/multiband_browser.py`, `tests/multiband_native.py` and
 `tests/multiband_parity.py`.
 
+### Dev 0.2.6 grazing eclipses and native resolution (M05–M07)
+
+The default is now Direct in all 21 passbands. See the [mesh guide](GRAZING_MESH.md) for the correction domain, resolution settings, calibration evidence and limitations. Keep the phase grid separate from the surface mesh. The opt-in resolution must follow the native fit, worker requests, caches, sessions and parameter exports. Exercise these paths with `tests/mesh_guidance.mjs`, `tests/mesh_lab_browser.py` and `tests/test_native_mesh.py`.
+
 ### Dev 0.2.5 preview downloads (M05)
 
 In the development notebook, **Surface physics** reports preview availability

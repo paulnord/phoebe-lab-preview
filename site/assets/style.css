@@ -551,3 +551,17 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
   border-radius:4px; padding:3px 9px; font-weight:600;
 }
 #preview-retry:hover {text-decoration:underline}
+
+.mesh-advice:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem;
+  background:#fff7df; color:#654504; border:1px solid #e6c478;
+  border-radius:9px; padding:.65rem .85rem; margin:.4rem 0;
+}
+.mesh-advice > div { flex:1 1 17rem; font-size:.89rem; }
+.mesh-advice p { margin:.18rem 0 0; line-height:1.4; }
+.mesh-advice button { white-space:normal; min-height:2.2rem; height:auto; }
+
+.compute-settings .mesh-control {
+  display:flex; flex-direction:column; gap:.32rem;
+}
+.compute-settings .mesh-control select { width:100%; min-width:0; box-sizing:border-box; }

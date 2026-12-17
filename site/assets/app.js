@@ -1,3 +1,4 @@
+import {meshAdvice,nativeTarget,nativeTargets} from './mesh-guidance.mjs';
 import {withObservedStarter} from './observed-starters.mjs';
 import {integrateCurve} from './cadence.mjs';
 import {ou5Previews,compareOu5} from './ou5-preview.mjs';
@@ -24,14 +25,14 @@ import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './
 import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=instant-preview-guide1';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=025-observed-1';
-import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=passband-selector1';
+import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=mesh1';
 import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2.5 · 21 FILTERS';
+  if (label) label.textContent = 'DEV 0.2.6 · 21 FILTERS';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -109,7 +110,7 @@ const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
 const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
-let preferredPreview='corrected';
+let preferredPreview='direct';
 const previewMethods=()=>methodsFor(selectedBand(),previewFamily(state.parameters));
 const previewMethod=()=>previewMethods().includes(preferredPreview)?preferredPreview:previewMethods()[0];
 const canPreviewBand=()=>colabNativeMode && !ou5Band(state.dataset) && CLASSIC_BANDS.includes(selectedBand()) &&
@@ -250,7 +251,9 @@ try {
 } catch { /* Use default visibility when browser storage is unavailable. */ }
 
 const plotPhases=()=>isHot(state.parameters) || state.parameters.distortion || state.parameters.contact || state.parameters.semidetached ? Number($('tidal-phases').value) : 513;
-const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),state.parameters.hot_atmosphere,state.parameters.hot_efficiency,state.parameters.hot_loghefrac,state.parameters.companion_atmosphere,selectedBand(),...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
+const meshOverride=()=>ou5Band(state.dataset) ? null : Number($('light-mesh').value)||null;
+const nativeMesh=()=>nativeTarget(state.parameters,state.quality,meshOverride());
+const geometryKey=()=>JSON.stringify([state.quality,plotPhases(),meshOverride(),state.parameters.hot_atmosphere,state.parameters.hot_efficiency,state.parameters.hot_loghefrac,state.parameters.companion_atmosphere,selectedBand(),...Object.keys(DEFAULTS).map(k=>state.parameters[k])]);
 
 function rememberExact(result) {
   latestCompleted=result;
@@ -274,7 +277,7 @@ function restoreExact() {
   state.result={...saved,revision:state.revision};previousExact=state.result;latestCompleted=state.result;
   setBusy(false);updateExportButtons();
   $('plot-placeholder').hidden=true;
-  status(`Exact PHOEBE · ${selectedBand()!=='Johnson:V'?saved.passband+' · ':''}${saved.phases.length} phases · restored`);drawPlots();updateStats();
+  status(`Exact PHOEBE · ${selectedBand()!=='Johnson:V'?saved.passband+' · ':''}${saved.phases.length} phases${saved.mesh_target?' · mesh '+saved.mesh_target.toLocaleString('en-US'):''} · restored`);drawPlots();updateStats();
   return true;
 }
 
@@ -290,7 +293,7 @@ function updateExportButtons(){
 function parameterRecord(){
   const result=currentExact();
   return parameterExport({parameters:{...state.parameters},dataset:state.dataset,result,
-    quality:state.quality,nativePhases:plotPhases(),
+    quality:state.quality,nativePhases:plotPhases(),meshOverride:meshOverride(),
     runtime:colabNativeMode?'Colab native Python':'Browser WebAssembly'});
 }
 
@@ -607,7 +610,7 @@ function showAgreement(preview, exact, complete) {
     squared+=delta*delta;
   }
   const rms=Math.sqrt(squared/exact.phases.length);
-  const method=preview.multiband==='direct'?'Direct':preview.multiband==='corrected'?'Classic + Δ':'Preview';
+  const method=preview.grazingFit?'Direct + grazing correction':preview.multiband==='direct'?'Direct':preview.multiband==='corrected'?'Classic + Δ':'Preview';
   const progress=complete ? 'Final' : 'So far';
   target.textContent=progress+' · '+method+' vs PHOEBE · RMS '+(100*rms).toFixed(3)+'% of normalized flux · '+exact.phases.length+' phase points';
 }
@@ -615,7 +618,7 @@ function showAgreement(preview, exact, complete) {
 function timingDisplay() {
   if(ou5Band(state.dataset))return null; // An instantaneous curve cannot reproduce variable exposure times.
   if(examplesOnly() || (selectedBand()==='Johnson:V' && isHot(state.parameters) && hotNativeHistory.get(supportKey(state.dataset,state.parameters))===false))return null;
-  const sameGeometry=(curve,ignorePeriod)=>matchesCurrentBand(curve) && curve?.parameters && curve.quality===state.quality && curve.phases.length>=plotPhases() &&
+  const sameGeometry=(curve,ignorePeriod)=>matchesCurrentBand(curve) && curve?.parameters && curve.quality===state.quality && (curve.mesh_target??nativeTarget(state.parameters,state.quality,null))===nativeMesh() && curve.phases.length>=plotPhases() &&
     ['hot_atmosphere','hot_efficiency','hot_loghefrac','companion_atmosphere'].every(key=>curve.parameters[key]===state.parameters[key]) &&
     Object.keys(DEFAULTS).every(k=>k==='epoch'||(ignorePeriod && k==='period')||curve.parameters[k]===state.parameters[k]);
   const candidates=[state.result,previousExact,...Array.from(exactHistory.values()).reverse()];
@@ -995,6 +998,7 @@ function previewLabel() {
   }
   if(dragView?.multiband){
     const method=dragView.multiband==='corrected'?'Classic + Δ':'Direct';
+    if(dragView.grazingFit && !dragView.outside)return 'Amber · '+bandLabel(dragView.passband)+' · Direct + grazing correction';
     return 'Red · experimental '+bandLabel(dragView.passband)+' · '+method+
       (dragView.outside?' · outside training range':'');
   }
@@ -1250,6 +1254,7 @@ function setBusy(busy,fitting=false) {
   $('stop-button').hidden=!busy;
   document.querySelectorAll('.quality').forEach(button=>{button.disabled=fitting;});
   $('tidal-phases').disabled=fitting;
+  updateMeshAdvice();
   $('surface-workers').disabled=fitting||Number($('surface-workers').dataset.supportedWorkers||1)<=1;Object.keys(zoomOptions).forEach(key=>{$(key+'-span').disabled=$(key+'-fine').disabled=fitting;});
   $('example-choice').disabled=fitting;
   updateBandControls();
@@ -1384,6 +1389,7 @@ function startEngine() {
         if(data.result.source==='stored_exact')text=`Exact PHOEBE · ${data.result.phases.length} phases · saved reference for these settings`;
         if(data.result.source==='ou5_reference')text='Saved PHOEBE model · '+bandLabel(selectedBand())+' · 5,201 phases';
         if(data.result.fit) {text=`Local fit complete · ${data.result.fit.objective_phases}-phase search · ${data.result.phases.length}-point curve · ${data.result.fit.evaluations} model evaluations · ${data.result.seconds.toFixed(1)} s`;toast(data.result.fit.converged?'Local fit completed. Inspect the residuals before accepting the model.':'The short fit reached its stopping limit. Inspect the residuals and starting values.');}
+        if(data.result.mesh_target)text+=' · mesh '+data.result.mesh_target.toLocaleString('en-US');
         status(text);drawPlots();updateStats();
         scheduleOrbitSurface();
       }
@@ -1475,7 +1481,7 @@ function requestModel(type='compute',fit=[]) {
       }
     },1000);
   }
-  state.worker.postMessage({type,id,progressive:true,payload:{parameters:{...state.parameters},dataset:state.dataset,quality:state.quality,plot_phases:plotCount,workers:selectedBand()!=='Johnson:V'?1:Number($('surface-workers').value),fit_phases:Number($('fit-phases').value),fit}});
+  state.worker.postMessage({type,id,progressive:true,payload:{parameters:{...state.parameters},dataset:state.dataset,quality:state.quality,mesh_target:meshOverride(),plot_phases:plotCount,workers:selectedBand()!=='Johnson:V'?1:Number($('surface-workers').value),fit_phases:Number($('fit-phases').value),fit}});
 }
 
 // Keep the saved fit's brightness offset; put it on the same median flux
@@ -1547,6 +1553,23 @@ function reportPhasePlots(){
   return images;
 }
 
+function updateMeshAdvice() {
+  const fixed=!!ou5Band(state.dataset), mesh=$('light-mesh');
+  mesh.disabled=state.fitting||fixed;
+  const label=fixed?'Calibrated':('Preset · '+nativeTarget(state.parameters,state.quality,null).toLocaleString('en-US'));
+  if(mesh.options[0].textContent!==label)mesh.options[0].textContent=label;
+  if(fixed)mesh.value='';
+  const advice=state.dataset && !fixed && !examplesOnly() && !unphysicalReason() &&
+    meshAdvice(state.parameters,nativeMesh(),plotPhases());
+  $('mesh-advice').hidden=!advice;
+  $('refine-mesh').disabled=state.fitting;
+  if(!advice)return;
+  const caution=state.parameters.distortion && state.parameters.irradiation
+    ? ' Verify the dip natively. Irradiated Roche models can retain preview errors even at high resolution.'
+    : ' Compare successive resolutions before fitting.';
+  const lines={'mesh-title':advice.title,'mesh-note':advice.effect+caution+' Higher resolution takes longer.','refine-mesh':advice.action};
+  for(const [id,text] of Object.entries(lines))if($(id).textContent!==text)$(id).textContent=text;
+}
 function updateGeometryCaution() {
   const issue=state.dataset && geometryPhysicalIssue(state.parameters);
   const panel=$('geometry-caution');
@@ -1577,7 +1600,7 @@ function renderOrbitSummary(){
   $('orbit-summary-values').replaceChildren(...terms);
   $('orbit-summary-note').textContent=data.note;
 }
-function drawPlots() {renderOrbitSummary();updateGeometryCaution();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
+function drawPlots() {renderOrbitSummary();updateGeometryCaution();updateMeshAdvice();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
 let linearResidualLimit=null;
@@ -1777,7 +1800,10 @@ function installDataset(dataset,parameters=null,session=null) {
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
   const baseline = session?.restore ? session.baseline : parameters;
-  $('multiband-method').value=preferredPreview='corrected';
+  $('multiband-method').value=preferredPreview='direct';
+  // Keep fine meshes local to the system. An unrelated heated example can
+  // take much longer to compute at a high triangle count.
+  if(!session?.restore)$('light-mesh').value=dataset.provenance?.setting==='dev-012-shallow'?'1000':'';
   const observed = dataset.observed_passband;
   const defaultBand = dataset.live_blackbody_passband ??
     (MODEL_BANDS.includes(observed) && (colabNativeMode || observed==='Johnson:V') ? observed : null);
@@ -1980,7 +2006,16 @@ function bindEvents() {
   for(const el of document.querySelectorAll('.close-dialog'))el.addEventListener('click',()=>el.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',(e)=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   $('guide-button').onclick=()=>$('guide-dialog').showModal();
-  $('tidal-phases').onchange=()=>{if(state.parameters.distortion || modeOf(state.parameters)!=='detached')parametersChanged();};
+  $('light-mesh').onchange=()=>parametersChanged();
+  $('refine-mesh').onclick=()=>{
+    if(state.fitting || $('mesh-advice').hidden)return;
+    const advice=meshAdvice(state.parameters,nativeMesh(),plotPhases());
+    if(!advice)return;
+    if(advice.finer)$('light-mesh').value='8000';
+    if(advice.denser)$('tidal-phases').value='513';
+    parametersChanged();
+  };
+  $('tidal-phases').onchange=()=>{if(isHot(state.parameters) || state.parameters.distortion || modeOf(state.parameters)!=='detached')parametersChanged();};
   $('surface-workers').onchange=(event)=>{
     event.currentTarget.dataset.manualWorkers=event.currentTarget.value;
     if(state.current?.type==='compute' && (state.current.mode!=='detached' || state.current.tides || state.current.heating))startEngine();
@@ -1996,7 +2031,7 @@ function bindEvents() {
   };
   bindExamplesPicker(loadExample);
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
-  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
+  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,mesh_target:meshOverride(),tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
   $('export-button').onclick=()=>{
     if(!currentExact())return;
     const runtime=state.result.runtime || (colabNativeMode?'Colab native Python':'Browser WebAssembly');
@@ -2110,6 +2145,8 @@ function bindEvents() {
           for(const key of ['contact','semidetached','distortion','irradiation'])if(model[key]!=null&&typeof model[key]!=='boolean')throw Error(`The saved ${key} setting is invalid.`);
           if(model.donor!=null&&!['primary','secondary'].includes(model.donor))throw Error('The saved donor setting is invalid.');
         }
+        if(project.mesh_target!=null && !nativeTargets.includes(project.mesh_target))throw Error('Unsupported native mesh size.');
+        $('light-mesh').value=project.mesh_target??'';
         $('tidal-phases').value=project.tidal_phases===129?'129':'513'; // Older sessions used 513.
         state.quality=project.quality==='refined'?'refined':'preview';
         document.querySelectorAll('.quality').forEach(b=>{const active=b.dataset.quality===state.quality;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});

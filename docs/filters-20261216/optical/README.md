@@ -4,7 +4,7 @@ The [native corpus addition](https://github.com/paulnord/phoebe-native-corpus/tr
 
 ## Development availability
 
-Classic V remains the default. The menu allows **Direct**, **Classic + Δ**, both or neither for the current filter, geometry and primary atmosphere. Each row here has a CK2004 companion. Both hot rows are detached. The separate two-blackbody configurations remain native only. Classic + Δ also requires a valid Classic V curve for the individual system.
+The original study used Classic V by default. [Version 0.2.6](../../GRAZING_MESH.md) uses Direct. The menu allows **Direct**, **Classic + Δ**, both or neither for the current filter, geometry and primary atmosphere. Each row here has a CK2004 companion. Both hot rows are detached. The separate two-blackbody configurations remain native only. Classic + Δ also requires a valid Classic V curve for the individual system.
 
 | Family | Cousins R | SDSS u | SDSS i | SDSS z |
 |---|---|---|---|---|

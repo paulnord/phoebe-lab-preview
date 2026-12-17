@@ -1,6 +1,6 @@
 # PHOEBE Lab filter checks
 
-The development notebook starts with Classic Johnson V. Choose **Examples → Compare filters** for the same simulated binary in each band. Under **Surface physics**, select a model passband and, where available, an instant preview. Release the slider for native PHOEBE. Inference uses the chosen stellar geometry and atmosphere. Fits and residuals use native calculations.
+Version 0.2.6 starts with Direct in Johnson V. See the [new filter choices](../../site/mesh-review/filter-choices.csv) and [mesh guide](../GRAZING_MESH.md). Choose **Examples → Compare filters** for the same simulated binary in each band. Under **Surface physics**, select a model passband and, where available, an instant preview. Release the slider for native PHOEBE. Inference uses the chosen stellar geometry and atmosphere. Fits and residuals use native calculations.
 
 - [2MASS J, H and Ks plus INT/WFC i](infrared/README.md) includes the checks for the four additional responses.
 - [Ou 5 native previews](ou5.md) covers the g, r and i presets and cross-filter comparisons.

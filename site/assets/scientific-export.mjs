@@ -7,7 +7,7 @@ const xml=value=>String(value??'').replace(/[<>&"']/g,char=>({
   '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[char]));
 const finite=value=>Number.isFinite(value)?value:null;
 
-export function parameterExport({parameters,dataset,result,quality,nativePhases,runtime}) {
+export function parameterExport({parameters,dataset,result,quality,nativePhases,meshOverride=null,runtime}) {
   const authoritative=!!result;
   const fitted=new Set(result?.fit?.parameters || []);
   const geometry=parameters.contact?'contact':parameters.semidetached?'semi-detached':'detached';
@@ -47,12 +47,12 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
       ...(dataset?.exposure_seconds?{exposure_seconds:dataset.exposure_seconds,
         source_indices:dataset.source_indices,ing_runs:dataset.ing_runs}:{}),
       has_point_uncertainties:!!dataset?.sigma},
-    computation:{quality,passband:result?.passband??modelBand(dataset,parameters),
+    computation:{quality,mesh_override:meshOverride,passband:result?.passband??modelBand(dataset,parameters),
       intensity_weighting:result?.intensity_weighting??null,
       ...(result?.mesh_target?{mesh_target:result.mesh_target,source:result.source,
       bolometric_sha256:result.bolometric_sha256,integration_method:result.integration_method}:{}),native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
       engine_version:authoritative?'PHOEBE 2.5.4':null,passband_sha256:result?.passband_sha256??null,model_phase_count:authoritative?result.phases.length:null},
-    fit:result?.fit?{parameters:[...result.fit.parameters],objective_phases:result.fit.objective_phases,
+    fit:result?.fit?{parameters:[...result.fit.parameters],objective_phases:result.fit.objective_phases,objective_triangles:result.fit.objective_triangles,
       evaluations:result.fit.evaluations,converged:result.fit.converged,
       message:result.fit.message||null,uncertainties:null,
       note:'PHOEBE Lab does not estimate parameter uncertainties or uniqueness.'}:null,

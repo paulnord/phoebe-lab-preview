@@ -90,8 +90,11 @@ def run():
             band.select_option('SDSS:i')
             expect(export).to_be_enabled()
             check('loading', 'Downloading · SDSS i')
-            expect(row.locator('.preview-size')).to_have_text('2.6 MB of 5.2 MB')
-            assert abs(bar.evaluate('p=>p.position')-.5) < .001
+            primary = (directory / 'detached--SDSS_i.npz').stat().st_size
+            correction = (directory / 'grazing-SDSS_i.npz').stat().st_size
+            total, loaded = primary + correction, primary//2 + correction
+            expect(row.locator('.preview-size')).to_have_text(f'{loaded/1e6:.1f} MB of {total/1e6:.1f} MB')
+            assert abs(bar.evaluate('p=>p.position')-loaded/total) < .001
             page.evaluate("release['detached--SDSS_i.npz']()")
             check('ready', 'Ready · SDSS i')
             expect(bar).to_be_hidden()
@@ -105,7 +108,7 @@ def run():
             expect(export).to_be_enabled()
             before = len(kernel.inputs)
             page.evaluate("intercept['detached--SDSS_i.npz']='fail'")
-            method.select_option('direct')
+            method.select_option('corrected')
             check('failed', 'Download failed · SDSS i')
             expect(export).to_be_enabled()
             retry.click()

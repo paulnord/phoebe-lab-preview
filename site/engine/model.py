@@ -406,7 +406,7 @@ def _physical_flux(p, quality, *, phases=None, ntriangles=None, _retry_invalid=T
     if phases is None:
         phases = np.linspace(-0.5, 0.5, 201 if refined else 81)
     b.set_value("compute_phases", dataset="observed_lc", context="dataset", value=phases)
-    default_triangles = 1500 if refined else (800 if p["contact"] or p["semidetached"] else 400)
+    default_triangles = _mesh_target(p, quality)
     b.set_value_all("ntriangles", value=ntriangles if ntriangles is not None else default_triangles)
     try:
         _stage("Calculating the stellar surfaces and light curve…")
@@ -579,7 +579,7 @@ def _hot_primary_flux(p, quality, *, phases=None, ntriangles=None):
     b.set_value_all("distortion_method", value="roche" if p["distortion"] else "sphere")
     phases = np.array(phases if phases is not None else np.linspace(-.5,.5,129))
     b.set_value("compute_phases", dataset="observed_lc", context="dataset", value=phases)
-    b.set_value_all("ntriangles", value=ntriangles or (1500 if quality=="refined" else 600))
+    b.set_value_all("ntriangles", value=ntriangles or _mesh_target(p, quality))
     _stage("Calculating the hot primary with native PHOEBE…")
     try:
         b.run_compute(model="ui_model", overwrite=True, progressbar=False)
@@ -789,10 +789,38 @@ def _check_native_passband(dataset, p):
         raise ValueError("Select Johnson V explicitly for a hot-star comparison in that band.")
 
 
+# ntriangles controls the physical light-curve mesh. It is independent of
+# time sampling and of the much smaller mesh used to draw the orbit.
+LIGHT_CURVE_MESHES = (1000, 1500, 4000, 8000, 16000)
+
+
+def _apply_mesh(p, target):
+    if target is None:
+        return
+    if type(target) is not int or target not in LIGHT_CURVE_MESHES:
+        raise ValueError("Choose a supported native mesh resolution.")
+    if p.get("_ou5"):
+        raise ValueError("Ou 5 uses its own calibrated mesh. Select the default resolution.")
+    # This private entry travels through the geometry cache and the parallel
+    # worker envelope, and never becomes a fitted orbital parameter.
+    p["_mesh_target"] = target
+
+
+def _mesh_target(p, quality):
+    if "_mesh_target" in p:
+        return p["_mesh_target"]
+    if quality == "refined":
+        return 1500
+    if p.get("hot_atmosphere") in ("blackbody", "tmap_sdO"):
+        return 600
+    return 800 if p["contact"] or p["semidetached"] else 400
+
+
 def compute(payload):
     started = time.perf_counter()
     p = parameters(payload.get("parameters", {}))
     _check_native_passband(payload["dataset"], p)
+    _apply_mesh(p, payload.get("mesh_target"))
     quality = "refined" if payload.get("quality") == "refined" else "preview"
     if p.get("_ou5"):
         return _ou5_result(p, quality, payload["dataset"], started, 129)
@@ -824,7 +852,7 @@ def _curve_metadata(p, quality, phases, dataset, started, comparison, curve):
         "passband": p.get("_matched_passband", "Johnson:V"),
         "intensity_weighting": _intensity_weighting(p.get("_matched_passband", "Johnson:V"), p.get("_ou5", False)),
         **({"passband_sha256": _ensure_matched_band(p["_matched_passband"], p.get("_ou5", False))} if "_matched_passband" in p else {}),
-        "quality": quality, "phases": phases.tolist(),
+        "quality": quality, "mesh_target": _mesh_target(p, quality), "phases": phases.tolist(),
         "model": curve.tolist(),
         **({"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}
            if dataset.get("integration_seconds") else {}),
@@ -878,6 +906,7 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
     started = time.perf_counter()
     p = parameters(payload.get("parameters", {}))
     _check_native_passband(payload["dataset"], p)
+    _apply_mesh(p, payload.get("mesh_target"))
     quality = "refined" if payload.get("quality") == "refined" else "preview"
     values = tuple(sorted((k, v) for k, v in p.items() if k != "epoch"))
     surface = p["contact"] or p["semidetached"] or p["distortion"] or p["irradiation"]
@@ -895,7 +924,7 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
         return
     stride = 512 // (plot_count - 1)
     if (surface and not p["contact"] and not p["semidetached"] and quality == "preview"
-            and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300
+            and "_mesh_target" not in p and not fitted_count and p["primary_mass"] == 1.2 and p["primary_teff"] == 6300
             and p.get("model_passband", "Johnson:V") == "Johnson:V"):
         for saved in _surface_references():
             if all(p.get(key) == value for key, value in saved["parameters"].items()):
@@ -959,13 +988,16 @@ def progressive_curve(payload, fitted_count=0, initial_flux=None):
 
 
 def worker_flux(payload):
-    values = tuple(sorted((k, v) for k, v in parameters(payload["parameters"]).items() if k != "epoch"))
+    p = parameters(payload["parameters"])
+    _apply_mesh(p, payload["parameters"].get("_mesh_target"))
+    values = tuple(sorted((k, v) for k, v in p.items() if k != "epoch"))
     return _phase_flux(values, payload["quality"], tuple(payload["indices"])).tolist()
 
 
 def _fit_parameters(payload):
     from scipy.optimize import brentq, least_squares
     initial = parameters(payload.get("parameters", {}))
+    _apply_mesh(initial, payload.get("mesh_target"))
     keys = payload.get("fit", [])
     count = payload.get("fit_phases", 129)
     if type(count) is not int or count not in (65, 129, 513):
@@ -1114,7 +1146,7 @@ def _fit_parameters(payload):
             x_scale="jac", max_nfev=12, ftol=2e-4, xtol=1e-8, gtol=2e-4,
         )
     info = {"parameters": keys, "evaluations": evaluations, "objective_phases": len(phases),
-            "objective_triangles": 1500 if quality == "refined" else (800 if initial["contact"] or initial["semidetached"] else 400),
+            "objective_triangles": _mesh_target(initial, quality),
             "converged": bool(result.success), "message": str(result.message)}
     if inclination_only:
         info["search"] = "inclination-scan-and-refine"
@@ -1138,6 +1170,7 @@ def progressive_fit(payload):
     started = time.perf_counter()
     # Preserve a passband inferred from an import in every trial and in its seed grid.
     best, info, seed = _fit_parameters(dict(payload, parameters=p))
+    best.pop("_mesh_target", None)
     yield {"type": "fit_parameters", "parameters": best}
     curve = progressive_curve(dict(payload, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
     response = None

@@ -1,4 +1,4 @@
-# Examples picker (v0.2.5 development)
+# Examples picker (v0.2.6 development)
 
 Select **Examples** to browse **Compare filters**, **Geometry demos**, **Observed binaries**, and **Hot compact binaries**. Native Colab shows all four sections; the standalone browser omits Compare filters and Hot compact binaries. Observations are grouped by target, with geometry shown on the rows. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
@@ -29,7 +29,9 @@ For measured curves, open **Observed binaries → SZ Herculis**. Johnson B/V and
 
 ### Geometry and other examples
 
-Geometry demos are simulated Johnson V data: six detached (including the
+Try **Detached → Grazing eclipse · mesh comparison**. The saved Johnson V flux uses 8,000 triangles per star. Compare the residuals at 1,000 triangles and after using the refinement button. See the [mesh guide](GRAZING_MESH.md).
+
+The simulated Johnson V examples include seven detached systems (including the
 default Detached eclipsing binary), two semi-detached (one per Roche-lobe
 donor), and two contact (mass ratios 0.75 and 0.50 with the same inclination
 and fill-out). Regenerate the semi-detached and contact datasets with

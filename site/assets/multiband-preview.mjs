@@ -1,3 +1,5 @@
+import {loadGrazing, applyGrazing, correctionRegion} from '../experiment/classic-multiband/grazing.mjs';
+import {grazingModels} from '../experiment/classic-multiband/grazing-models.mjs';
 import {previewDownload} from './preview-download.mjs';
 import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {family, predict} from '../experiment/classic-multiband/predict.mjs';
@@ -14,8 +16,13 @@ export function multibandPreview(redraw, progress) {
     if (key === active?.key && !(retry && active.failed)) return active;
     if (!cache.has(key)) {
       runtime ??= openRuntime().catch(error => {runtime = null; throw error;});
-      const entry = previewDownload(async request =>
-        (await runtime).load(group, band, method, request), progress, retry);
+      const entry = previewDownload(async request => {
+        const [base, grazing] = await Promise.all([
+          (await runtime).load(group, band, method, request),
+          group==='detached' && method==='direct' ? loadGrazing(band,request) : null
+        ]);
+        return {base, grazing};
+      }, progress, retry);
       entry.key = key;
       cache.set(key, entry);
       entry.promise.then(() => {
@@ -41,7 +48,11 @@ export function multibandPreview(redraw, progress) {
       if (!active.value) return null;
       message = 'Preview unavailable for these settings';
       try {
-        return predict(active.value, p, controls => {
+        if(!grazingModels[band] && correctionRegion(p)){
+          message='Grazing preview unavailable · native only';
+          return null;
+        }
+        const curve = predict(active.value.base, p, controls => {
           const base = classicV(controls);
           if (!base) {
             tryDirect = methodsFor(band, family(p)).includes('direct');
@@ -49,6 +60,7 @@ export function multibandPreview(redraw, progress) {
           }
           return base;
         });
+        return method==='direct' ? applyGrazing(curve,p,active.value.grazing) : curve;
       } catch (err) {
         console.warn('Multiband prediction unavailable', err);
         return null;

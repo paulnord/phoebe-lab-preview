@@ -41,7 +41,7 @@ def check_filters(url):
                 method = page.locator("#multiband-method")
                 assert set(method.evaluate("s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)")) == set(options)
                 if options:
-                    expect(method).to_have_value("corrected" if "corrected" in options else "direct")
+                    expect(method).to_have_value("direct" if "direct" in options else "corrected")
                 else:
                     expect(page.locator("#multiband-controls")).to_be_hidden()
                 expect(page.locator("#fit-button")).to_be_enabled()

@@ -1,0 +1,145 @@
+split,band,id,family,pool,region,neighborhood,reason,route
+dev,Johnson:V,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Johnson:V,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Johnson:V,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:V,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:V,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:V,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,Johnson:V,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,Johnson:U,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Johnson:U,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Johnson:U,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:U,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:U,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:U,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,Johnson:U,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,Johnson:U,mb10k-development_broad-hot-00585,tmap_sdO,development,broad-hot,detached/-3/-1/59,invalid flux,native only
+dev,Johnson:B,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Johnson:B,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Johnson:B,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:B,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:B,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:B,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,Johnson:B,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,Johnson:J,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Johnson:J,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Johnson:J,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:J,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:J,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Johnson:J,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:R,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,Cousins:R,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:R,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:R,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:R,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,Cousins:R,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,Cousins:R,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:I,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Cousins:I,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Cousins:I,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:I,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:I,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Cousins:I,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:u,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,SDSS:u,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:u,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:u,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:u,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:u,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:u,mb10k-development_broad-hot-00585,tmap_sdO,development,broad-hot,detached/-3/-1/59,invalid flux,native only
+test,SDSS:u,newfilters-broad-hot-tmap_sdO-060,tmap_sdO,balanced,broad-hot,detached/-3/-5/60,invalid flux,native only
+test,SDSS:u,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:g,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,SDSS:g,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,SDSS:g,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:g,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:g,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:g,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:g,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,SDSS:r,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,SDSS:r,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,SDSS:r,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:r,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:r,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:r,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:i,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,SDSS:i,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:i,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:i,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:i,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:i,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:i,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:z,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,SDSS:z,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:z,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:z,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,SDSS:z,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:z,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,SDSS:z,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:BP,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,GaiaDR3:BP,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,GaiaDR3:BP,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:BP,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:BP,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:BP,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,GaiaDR3:BP,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,GaiaDR3:G,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,GaiaDR3:G,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,GaiaDR3:G,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:G,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:G,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:G,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,GaiaDR3:G,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,GaiaDR3:RP,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,GaiaDR3:RP,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,GaiaDR3:RP,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:RP,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:RP,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,GaiaDR3:RP,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,TESS:T,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,TESS:T,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,TESS:T,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,TESS:T,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,TESS:T,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,TESS:T,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,OGLE-IV:I,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,OGLE-IV:I,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,OGLE-IV:I,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,OGLE-IV:I,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,OGLE-IV:I,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,OGLE-IV:I,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Kepler:mean,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+test,Kepler:mean,d13-broad-semi-primary-ordinary-046,semi_primary,balanced,broad-semi-primary,semi_primary/0/-4/49,No model · the free secondary also fills its Roche lobe,native only
+dev,Kepler:mean,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Kepler:mean,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Kepler:mean,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,Kepler:mean,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,Kepler:mean,d13-broad-hot-blackbody-012,blackbody,balanced,broad-hot,detached/-2/0/62,invalid flux,native only
+dev,2MASS:J,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,2MASS:J,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:J,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:J,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:J,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:J,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:J,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:H,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,2MASS:H,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:H,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:H,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:H,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:H,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:H,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:Ks,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,2MASS:Ks,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:Ks,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:Ks,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,2MASS:Ks,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:Ks,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,2MASS:Ks,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only
+dev,INTWFC:i,mb10k-development_broad-semi-primary-00106,semi_primary,development,broad-semi-primary,semi_primary/0/-1/45,No model · the free secondary also fills its Roche lobe,native only
+dev,INTWFC:i,mb10k-development_broad-hot-00038,blackbody,development,broad-hot,detached/-3/-3/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,INTWFC:i,mb10k-development_broad-hot-00068,blackbody,development,broad-hot,detached/-3/-1/59,No model · a detached star fills its Roche lobe at periastron,native only
+dev,INTWFC:i,mb10k-development_broad-hot-00426,blackbody,development,broad-hot,detached/-2/-2/56,No model · a detached star fills its Roche lobe at periastron,native only
+dev,INTWFC:i,mb10k-development_m31-overlap-00282,blackbody,development,m31-overlap,detached/-5/-5/58,No model · a detached star fills its Roche lobe at periastron,native only
+test,INTWFC:i,newfilters-m31-overlap-blackbody-001,blackbody,balanced,m31-overlap,detached/-4/-4/56,No model · a detached star fills its Roche lobe at periastron,native only
+test,INTWFC:i,newfilters-m31-overlap-tmap_sdO-000,tmap_sdO,balanced,m31-overlap,detached/-6/-3/58,No model · a detached star fills its Roche lobe at periastron,native only

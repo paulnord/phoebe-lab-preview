@@ -1,0 +1,2 @@
+# Keep the original bytes of the locked CSV results on all platforms.
+*.csv -text whitespace=cr-at-eol

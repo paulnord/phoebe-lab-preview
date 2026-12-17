@@ -10,7 +10,7 @@ PHOEBE calculation.
 
 ## New filters in the development notebook
 
-See the [2MASS and INT/WFC i scorecard](filters-20261216/infrared/README.md) for J, H, Ks and INT/WFC i. Johnson J is separate. Classic V is the default. For Cousins R and SDSS u, i and z, [the scorecard](filters-20261216/optical/README.md) lists each supported geometry and atmosphere. The Instant preview selector disables methods that failed validation. If both methods are unavailable, release the slider for the native curve. A valid Classic V curve is required for Classic + Δ. Direct is independent of Classic.
+See the [2MASS and INT/WFC i scorecard](filters-20261216/infrared/README.md) for J, H, Ks and INT/WFC i. Johnson J is separate. Version 0.2.6 opens with Direct in all 21 filters. Eligible eccentric detached CK2004 systems also use the [grazing correction](GRAZING_MESH.md). For Cousins R and SDSS u, i and z, [the scorecard](filters-20261216/optical/README.md) lists each supported geometry and atmosphere. The Instant preview selector disables methods that failed validation. If both methods are unavailable, release the slider for the native curve. A valid Classic V curve is required for Classic + Δ. Direct is independent of Classic.
 
 ### Ou 5
 
@@ -23,7 +23,7 @@ use **Surface physics → Model passband** to select Johnson V, U, B or J,
 SDSS g or r, Cousins I, Gaia DR3 BP, RP or G, TESS, OGLE-IV I or Kepler/K2. The observation filter
 stays fixed. **Instant preview** selects the estimate shown during a drag.
 
-- **Classic V** remains the opening preview. In other bands **Classic + Δ**
+- **Classic V** was the opening preview in 0.2.0. In other bands **Classic + Δ**
   adds a learned band difference to a Classic V prediction. When Classic
   cannot supply a curve, the workbench offers **Direct** as a manual choice.
 - **Direct** predicts the chosen band independently, including Johnson V.

@@ -29,10 +29,10 @@ def main():
             slider = page.locator('#range-inclination')
             legend = page.locator('.chart-legend span:last-child')
             expect(export).to_be_enabled(timeout=15000)
-            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.5 · 21 FILTERS')
+            expect(page.locator('.model-toolbar .eyebrow')).to_have_text('DEV 0.2.6 · 21 FILTERS')
             page.locator('#effects summary').click()
             expect(picker).to_have_value('Johnson:V')
-            expect(method).to_have_value('corrected')
+            expect(method).to_have_value('direct')
             bands = json.loads((ROOT / 'site/experiment/classic-multiband/manifest.json').read_text())['bands']
             manifest = json.loads((ROOT / 'site/experiment/classic-multiband/manifest.json').read_text())
             available = {b:manifest['validated'][b]['detached'] for b in bands[13:]}
@@ -81,14 +81,15 @@ def main():
                 picker.select_option(band)
                 expect(export).to_be_enabled(timeout=15000)
                 assert set(method.evaluate('s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)'))==set(methods)
-                expect(method).to_have_value('corrected' if 'corrected' in methods else 'direct')
+                expect(method).to_have_value('direct' if 'direct' in methods else 'corrected')
                 for name in methods:
                     if method.input_value()!=name:method.select_option(name)
                     drag('experimental ' + picker.locator('option:checked').inner_text() + ' · ' + ('Direct' if name=='direct' else 'Classic + Δ'))
-                if len(methods)>1:method.select_option('corrected')
+                if len(methods)>1:method.select_option('direct')
             picker.select_option('Johnson:V')
             expect(export).to_be_enabled()
-            expect(method).to_have_value('corrected')
+            expect(method).to_have_value('direct')
+            method.select_option('corrected')
             for band in bands[1:13]:
                 before_settings = dict(kernel.inputs[-1]['parameters'])
                 picker.select_option(band)
@@ -113,7 +114,7 @@ def main():
 
             load_example(page, 'examples/observed-v693-cas-tess.json')
             expect(picker).to_have_value('TESS:T')
-            expect(method).to_have_value('corrected')
+            expect(method).to_have_value('direct')
             expect(export).to_be_enabled()
             expect(fit).to_be_enabled()
             expect(page.locator('#passband-comparison')).to_have_text('Observed: TESS · Model: TESS')
@@ -133,6 +134,7 @@ def main():
             expect(picker).to_have_value('SDSS:g')
             page.locator('#hot-helium').evaluate("s=>{s.value='-1.1';s.dispatchEvent(new Event('change'))}")
             expect(export).to_be_enabled()
+            method.select_option('corrected')
             drag('Classic V unavailable')
             method.select_option('direct')
             drag('experimental SDSS g · Direct')

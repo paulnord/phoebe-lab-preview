@@ -9,7 +9,7 @@ async function fetchAsset(name, request = fetch) {
   return response;
 }
 
-async function verified(name, manifest, request) {
+export async function verified(name, manifest, request) {
   const expected = manifest.sha256[name];
   if (!expected) throw Error('No model for this band and geometry');
   const buffer = await (await fetchAsset(name, request)).arrayBuffer();
@@ -19,7 +19,7 @@ async function verified(name, manifest, request) {
   return buffer;
 }
 
-async function tensors(buffer, names) {
+export async function tensors(buffer, names) {
   const zip = new DataView(buffer), end = buffer.byteLength - 22;
   if (zip.getUint32(end, true) !== 0x06054b50) throw Error('Invalid model archive');
   const entries = new Map();
