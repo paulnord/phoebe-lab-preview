@@ -42,7 +42,7 @@ with each file.
 The original loader keys and deep links are retained. The three Kepler KIC
 4544587 entries share one target. The G283.7 published V and calibrated local
 starting settings remain distinct, even though they use the same observations.
-Hot-star rows distinguish observations-only filters and Johnson V proxies.
+The hot-star menu identifies approximate filter matches and editable trial models.
 Synthetic hot-star controls are kept as regression fixtures and can still be
 opened from existing direct links, but are not listed in the picker. The
 optional G283.7 preview preset still requires matching passband fingerprints.
@@ -64,7 +64,20 @@ These rows include editable trial models, not reproduced published fits. In Cola
 - **Th 3-15:** [OGLE-IV Cousins I](https://www.astrouw.edu.pl/ogle/ogle4/OCVS/blg/short_period_ecl/phot/I/OGLE-BLG-ECL-000009.dat), 396 magnitudes and formal uncertainties, and two MAST Kepler/K2 PDCSAP time series (Campaign 11a: 1,043; 11b: 2,012) for EPIC 251248559. K2 uses the [Jacoby et al. orbital period](https://doi.org/10.1093/mnras/stab2045) and its own display epoch and normalization. K2 exposures are long relative to the period and the aperture is strongly diluted; these datasets are intentionally separate from OGLE.
 - **PHR J1040−5417:** 46 quality-selected [Gaia DR3 G epochs](https://www.cosmos.esa.int/web/gaia/dr3) for source 5353877945092382336. The same source also provides 47 BP and 48 RP observations with an editable detached hot-primary trial (blackbody primary, CK2004 companion). Phase zero is illustrative, not an observed eclipse time. The overlapping DR2 release is not a second independent light curve.
 
-The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calculation when loaded and when a slider is released. Both stars are modeled as blackbodies with manual limb darkening in the observed band. PHOEBE fetches the two small official blackbody tables on first use, without changing the Johnson V startup. The trial parameters are in Dataset details. A saved starter can show while the first native run is pending; it is not a published solution. The Gaia points do not constrain the depth of the model eclipse. Automatic fitting and instant previews are unavailable for these two-blackbody presets. The K2 light curves remain observations only: no smearing/dilution model has been applied. No raw images or spectra are bundled.
+The OGLE I and Gaia G examples run a detached native PHOEBE 2.5.4 blackbody calculation when loaded and when a slider is released. Both stars are modeled as blackbodies with manual limb darkening in the observed band. PHOEBE fetches the two small official blackbody tables on first use, without changing the Johnson V startup. The trial parameters are in Dataset details. A saved starter can show while the first native run is pending; it is not a published solution. The Gaia points do not constrain the depth of the model eclipse. Automatic fitting and instant previews are unavailable for these two-blackbody presets. Each K2 trial borrows the stellar parameters of the OGLE model, keeps its own period and epoch, and uses a Kepler response averaged over 29.4 minutes. Aperture dilution remains unmodeled. No raw images or spectra are bundled.
+
+### Editable hot-star trials
+
+The eleven additional trial models preserve the observation filter, measurement arrays, and original timing. The model filter can be changed independently. The photometry and trial curve support shape comparisons. Their residuals also reflect filter differences and instrumental effects. Use **Dataset details** to see the assumptions for each example.
+
+| Observation | Initial model filter | Trial assumptions |
+|---|---|---|
+| Abell 63, JKT I | Cousins I | Blackbody primary because the initial TMAP model exceeds the grid |
+| G283.7, Bessell B and R, Gunn i | Johnson B, Cousins R, SDSS i | Archived starting values |
+| Hen 2-11, Gunn i | SDSS i | Blackbody primary at the archived temperature |
+| Hen 2-155, Hβ continuum | SDSS g | Broad-band approximation. A detached secondary with R₂/a = 0.22 and T₂ = 4,000 K fits the Roche and CK2004 limits. The published parameters are retained separately. |
+| Ou 5, mixed g, r and i | SDSS g, r and i | Multiple instruments, individual exposures unavailable |
+| Th 3-15, K2 campaigns 11a and 11b | Kepler / K2 | OGLE binary with two blackbodies, K2 ephemeris and a 29.4-minute average |
 
 ### Model and observed passbands
 
@@ -77,16 +90,16 @@ substituted. The development notebook offers 21 general model filters. For Cousi
 The V693 Cas example opens in TESS. Imported curves in these filters start in their declared band.
 The Th 3-15 OGLE I and PHR J1040−5417 Gaia G presets start with two blackbodies.
 A CK2004 companion enables experimental previews where its atmosphere table covers the star.
-The Th 3-15 starting secondary is outside that range. The KIC 4544587 examples include a 29.4-minute average. Th 3-15 K2 remains observations only.
+The Th 3-15 starting secondary is outside that range. The KIC 4544587 examples include a 29.4-minute average. The Th 3-15 K2 trials use the same averaging duration.
 The header and printout label cross-filter comparisons. Fitting requires matching filters.
 
 ### Ou 5
 
-Open **Examples → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The original mixed-instrument rows stay available as observations only.
+Open **Examples → Hot compact binaries → Ou 5**, choose an **INT/WFC** row, then select **Load example**. Each row loads its own measurements and passband. Reset restores the saved model. The mixed-instrument rows open separately with SDSS trial curves. They keep their own source rows and have no WFC exposure correction.
 
 To try a different passband, keep the WFC observations loaded and change **Surface physics → Model passband**. The original heating efficiency stays fixed. **Shape only** means that the observed and modeled filters differ. Automatic fitting stays disabled for hot primaries.
 
-Drag **Inclination** with the other controls at their preset values. The nearest native sample is labeled with its inclination. Samples cover 79.1° through 85.1°, with 0.1° steps within one degree of 82.1° and 0.2° steps farther out. Release the slider to calculate at the actual angle. Changing another physical parameter switches to native calculations only. The [Ou 5 checks](filters-20261216/ou5.md) explain the interpolation limits.
+With the matching filter selected, drag **Inclination** between 77.1° and 87.1° and adjust either radius, mass ratio, primary mass, temperatures, period, heating, helium abundance or small eccentricity. The [local preview](filters-20261216/ou5.md) interpolates native calculations near the preset. Release for the full native exposure comparison. If a slider goes outside the preview range, the legend gives the relevant limit. With a different model filter, the earlier inclination samples remain available from 79.1° to 85.1° at the preset physical settings.
 
 | INT/WFC filter | Exposures | Effective heating | Weighted RMS (mag) |
 |---|---:|---:|---:|

@@ -164,12 +164,32 @@ def main():
             expect(page.locator("#dataset-description")).to_contain_text("separate local")
             expect(export).to_be_enabled(timeout=15000)
             assert kernel.inputs[-1]["parameters"] != published
-            load_example(page, "examples/hot-atlas-ou5-g.json")
-            expect(page.locator("#dataset-name")).to_contain_text("Ou 5")
-            expect(export).to_be_disabled()
-            count = len(kernel.calls)
-            page.wait_for_timeout(200)
-            assert len(kernel.calls) == count, "observations-only example triggered compute"
+            for name, band in {
+                "abell63-I": "Cousins:I", "g2837-B": "Johnson:B", "g2837-R": "Cousins:R",
+                "g2837-i": "SDSS:i", "hen211-i": "SDSS:i", "hen2155-Hbc": "SDSS:g",
+                "ou5-g": "SDSS:g", "ou5-r": "SDSS:r", "ou5-i": "SDSS:i",
+            }.items():
+                key = "examples/hot-atlas-" + name + ".json"
+                original = json.loads((ROOT / "site" / key).read_text())
+                load_example(page, key)
+                expect(page.locator("#dataset-name")).to_have_text(original["name"])
+                expect(page.locator("#model-passband")).to_have_value(band)
+                expect(page.locator("#passband-comparison")).to_contain_text("approximation")
+                expect(export).to_be_enabled(timeout=15000)
+                expect(page.locator("#fit-button")).to_be_disabled()
+                expect(page.locator("#range-inclination")).to_be_enabled()
+                data = kernel.inputs[-1]["dataset"]
+                assert data["observed_passband"] == original["band"]
+                assert all(data.get(k) == original.get(k) for k in ("x","y","sigma","period","epoch","row_source"))
+                assert "native_passband" not in data and "exposure_seconds" not in data
+                params = kernel.inputs[-1]["parameters"]
+                assert params["model_passband"] == band
+                if name == "hen2155-Hbc":
+                    assert data["published_starting_parameters"] == original["published_starting_parameters"]
+                    assert params["radius_secondary"] == .22
+                    assert params["temperature_ratio"] * params["primary_teff"] == 4000
+                if name in ("abell63-I", "hen211-i"):
+                    assert params["hot_atmosphere"] == "blackbody"
             for suffix, band, n in [('bp','BP',47), ('rp','RP',48)]:
                 load_example(page, f'examples/observed-phr1040-gaia-{suffix}.json')
                 expect(page.locator("#dataset-name")).to_contain_text('Gaia DR3 ' + band)
@@ -192,11 +212,11 @@ def main():
                 assert p["contact"] == ('j0016' in key)
                 if '2mass-' in key:
                     assert p["model_passband"].startswith('2MASS:')
-            # Matched-band targets compute on release. K2 sends no compute.
+            # Paired blackbody presets compute on release, including the K2 trials.
             for slug, name, count, band in (
                 ("th315-ogle-i", "Th 3-15 · OGLE I", 396, "OGLE-IV:I"),
-                ("th315-k2-11a", "Th 3-15 · K2 Campaign 11a", 1043, None),
-                ("th315-k2-11b", "Th 3-15 · K2 Campaign 11b", 2012, None),
+                ("th315-k2-11a", "Th 3-15 · K2 Campaign 11a", 1043, "Kepler:mean"),
+                ("th315-k2-11b", "Th 3-15 · K2 Campaign 11b", 2012, "Kepler:mean"),
                 ("phr1040-gaia-g", "PHR J1040−5417 · Gaia DR3 G", 46, "GaiaDR3:G"),
             ):
                 calls = len(kernel.inputs)
@@ -205,15 +225,10 @@ def main():
                 expect(page.locator("#dataset-description")).to_contain_text(f"{count} points")
                 expect(page.locator("#time-panel")).to_be_visible()
                 expect(page.locator("#fit-button")).to_be_disabled()
-                if band is None:
-                    expect(page.locator("#passband-comparison")).to_contain_text("K2 · Observations only")
-                    expect(page.locator("#model-passband")).to_be_disabled()
-                    expect(page.locator("#multiband-controls")).to_be_hidden()
-                    expect(export).to_be_disabled()
-                    expect(page.locator("#plot-placeholder")).to_be_hidden()
-                    assert page.locator("#light-curve").evaluate("c => c.chart.data.phase.length") == count
-                    assert len(kernel.inputs) == calls
-                    continue
+                if band == "Kepler:mean":
+                    expect(page.locator("#passband-comparison")).to_contain_text("29.4 min average")
+                    expect(page.locator("#model-passband")).to_be_enabled()
+                    expect(page.locator("#dataset-description")).to_contain_text("dilution unmodeled")
                 expect(page.locator("#model-status-text")).to_contain_text(band, timeout=15000)
                 expect(export).to_be_enabled()
                 expect(page.locator("#saved-starter-key")).to_be_hidden()
@@ -222,7 +237,12 @@ def main():
                 expect(page.locator("#passband-help")).to_contain_text("preview unavailable")
                 expect(page.locator("#multiband-controls")).to_be_hidden()
                 first = kernel.inputs[-1]
-                assert first["dataset"]["native_passband"] == band
+                if band == "Kepler:mean":
+                    assert first["dataset"]["observed_passband"] == "K2 broad band"
+                    assert first["dataset"]["integration_seconds"] == 1764
+                    assert first["parameters"]["companion_atmosphere"] == "blackbody"
+                else:
+                    assert first["dataset"]["native_passband"] == band
                 assert first["parameters"]["hot_atmosphere"] == "blackbody"
                 assert first["parameters"]["distortion"]
                 slider = page.locator("#range-inclination")
@@ -236,7 +256,7 @@ def main():
                 expect(page.locator("#fit-button")).to_be_disabled()
                 assert len(kernel.inputs) == calls + 2
                 assert kernel.inputs[-1]["parameters"]["inclination"] != first["parameters"]["inclination"]
-                assert kernel.inputs[-1]["dataset"]["native_passband"] == band
+                assert kernel.inputs[-1]["parameters"]["model_passband"] == band
             # Changing the model band must not change the observed filter or
             # restore a cached curve from the wrong band.
             page.locator("#effects summary").click()

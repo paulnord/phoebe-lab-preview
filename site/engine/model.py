@@ -770,14 +770,17 @@ def _check_native_passband(dataset, p):
             raise ValueError("Choose the corresponding native Ou 5 example for this WFC band.")
         _ou5().validate(dataset, p)
         p["_ou5"] = True
-    companion = p.get("companion_atmosphere", "blackbody" if inferred else "ck2004")
-    if companion == "blackbody" and not inferred:
+    k2_trial = (dataset.get("atlas_id") == "th315" and observed == "K2 broad band"
+                and dataset.get("comparison_passband") == "Kepler:mean")
+    paired = inferred or k2_trial
+    companion = p.get("companion_atmosphere", "blackbody" if paired else "ck2004")
+    if companion == "blackbody" and not paired:
         raise ValueError("Two blackbodies require the Th 3-15 or PHR J1040−5417 stellar preset.")
-    if inferred:
+    if paired:
         if p.get("hot_atmosphere") != "blackbody" or p["contact"] or p["semidetached"]:
             raise ValueError("These stellar presets require a detached blackbody primary.")
         if companion == "blackbody":
-            p["_paired_blackbody_gravity"] = 1. if inferred == "OGLE-IV:I" else .32
+            p["_paired_blackbody_gravity"] = 1. if dataset.get("atlas_id") == "th315" else .32
     if selected != "Johnson:V":
         if selected not in SUPPORTED_BANDS or sys.platform == "emscripten":
             raise ValueError("Choose an available native PHOEBE Lab model passband.")

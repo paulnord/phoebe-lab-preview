@@ -14,7 +14,7 @@ See the [2MASS and INT/WFC i scorecard](filters-20261216/infrared/README.md) for
 
 ### Ou 5
 
-Select a single-instrument WFC example. An inclination edit with the remaining parameters at their starting values uses [native samples](filters-20261216/ou5.md) specific to the preset and current band. A different filter preserves the original observations. The browser fetches one 252 kB file per selected passband. The full native model computes the final residuals using the logged exposure times. The general Direct and Classic + Δ methods are unavailable for these three specialized models.
+Select an INT/WFC example in its matching filter. The [Ou 5 preview](filters-20261216/ou5.md) supports several nearby slider changes at once, including inclination from 77.1° to 87.1°. A different filter preserves the observations and uses the original inclination samples at the preset physical settings. Release for native residuals calculated with the logged exposure times. The general Direct and Classic + Δ methods are unavailable for these three specialized models.
 
 ## Thirteen-passband previews in Dev 0.2.0
 

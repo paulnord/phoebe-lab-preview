@@ -103,9 +103,6 @@ const classicDownloads=new Map();
 let previewDeclinedRevision=-1;
 const hotNativeHistory=new Map();
 let g2837PreviewPreset=null,exampleCatalogReady=false;
-const matchedBand=d=>d?.live_blackbody_passband===d?.native_passband &&
-  ((d?.atlas_id==='th315' && d.native_passband==='OGLE-IV:I') ||
-   (d?.atlas_id==='phr1040' && d.native_passband==='GaiaDR3:G'));
 const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
@@ -143,7 +140,7 @@ const modelBandUnchosen=()=>!!state.dataset?.observed_passband && !state.paramet
   (!MODEL_BANDS.includes(state.dataset.observed_passband) || (!colabNativeMode && state.dataset.observed_passband!=='Johnson:V'));
 const bandUnavailable=()=>modelBandUnchosen()||!bandSupported(selectedBand(),state.parameters,colabNativeMode,state.dataset);
 const examplesOnly=()=>!!state.dataset && (observationsOnly() || bandUnavailable() ||
-  (!state.parameters.model_passband && !matchedBand(state.dataset) && isHot(state.parameters) &&
+  (!state.parameters.model_passband && !pairedBandPreset(state.dataset) && isHot(state.parameters) &&
    (state.dataset.atlas_id==='hen2155' || state.dataset.native_passband!=='Johnson:V')));
 const fitBandMismatch=()=>bandMismatch(state.dataset,state.parameters) &&
   (!!state.dataset?.observed_passband || selectedBand()!=='Johnson:V');
@@ -153,7 +150,9 @@ function bandDescription(){
   const lead='Observed: '+(obs?observedLabel(state.dataset):'filter not specified');
   if(isK2())return lead+' · Observations only · K2 exposure and dilution are unmodeled.';
   if(examplesOnly())return lead+' · No live model'+(bandUnavailable() && !observationsOnly()?' in '+bandLabel(model):'');
-  return lead+' · Model: '+bandLabel(model)+(bandMismatch(state.dataset,state.parameters)?' (different filter)':'')+cadenceLabel();
+  const annotation=state.dataset.comparison_passband===model?' (approximation)':
+    bandMismatch(state.dataset,state.parameters)?' (different filter)':'';
+  return lead+' · Model: '+bandLabel(model)+annotation+cadenceLabel();
 }
 function updateBandControls(){
   const select=$('model-passband'), band=selectedBand(), obs=observedBand(state.dataset), p=state.parameters;
@@ -165,7 +164,7 @@ function updateBandControls(){
     option.dataset.wfc='true';select.add(option);
   }
   select.value=(modelBandUnchosen()||observationsOnly())?'':band;
-  $('companion-controls').hidden=!colabNativeMode || !matchedBand(state.dataset);
+  $('companion-controls').hidden=!colabNativeMode || !pairedBandPreset(state.dataset);
   $('companion-atmosphere').disabled=state.fitting;
   $('companion-atmosphere').value=p.companion_atmosphere??'blackbody';
   $('companion-help').textContent=twoBlackbodies()?'Original preset. CK2004 changes the companion and enables experimental previews.':
@@ -178,8 +177,10 @@ function updateBandControls(){
     bandUnavailable()?(!colabNativeMode?'Open the native Colab notebook for this filter.':'Native model unavailable for this filter.'):
     twoBlackbodies()?'Two blackbodies · native only · preview unavailable.':
     !colabNativeMode?'Open the native Colab notebook for more filters.':
-    wfc?(bandMismatch(state.dataset,p)?'Different filters · compare shapes only. ':'')+
-      'Ou 5 · drag inclination from 79.1° to 85.1° at the preset settings. Release for native PHOEBE with individual exposure times.':
+    wfc?(bandMismatch(state.dataset,p)?
+      'Different filters · shape only. Preview inclination from 79.1° to 85.1° at the preset settings.':
+      'Ou 5 · experimental preview from 77.1° to 87.1°. Release for native PHOEBE with individual exposures. Use the native result for eclipse timing, width and depth.'):
+    state.dataset?.comparison_passband===band?'Approximate filter · compare shapes only.':
     bandMismatch(state.dataset,p)?'Different filters · compare shapes only.':
     !previewMethod()?'Native PHOEBE only for this geometry and atmosphere. Release the slider to calculate the curve.':
     state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
@@ -846,13 +847,13 @@ function renderControls() {
     updateControlValues();parametersChanged(false,true,'model_passband');
   };
   $('companion-atmosphere').onchange=()=>{
-    if(!matchedBand(state.dataset)||!colabNativeMode||state.fitting)return updateControlValues();
+    if(!pairedBandPreset(state.dataset)||!colabNativeMode||state.fitting)return updateControlValues();
     state.parameters.companion_atmosphere=$('companion-atmosphere').value;
     updateControlValues();parametersChanged(false,true,'companion_atmosphere');
   };
   $('hot-atmosphere').onchange=()=>{
     const value=$('hot-atmosphere').value;
-    if(!colabNativeMode || matchedBand(state.dataset) || modeOf(state.parameters)!=='detached')return updateControlValues();
+    if(!colabNativeMode || pairedBandPreset(state.dataset) || modeOf(state.parameters)!=='detached')return updateControlValues();
     const next=switchPrimaryAtmosphere(state.parameters,value,hotSettingsSnapshot,parameterInputs);
     state.parameters=next.parameters;
     hotSettingsSnapshot=next.snapshot;
@@ -911,7 +912,7 @@ function updateControlValues() {
   $('hot-preview-note').textContent=hotSpec && !examplesOnly() ?
     'Local preview ranges at the tested geometry · '+hotSpec.keys.map((k,i)=>targets[k]+' '+hotSpec.lo[i]+'–'+hotSpec.hi[i]).join(' · '):'';
 
-  $('hot-atmosphere').disabled=!!ou5Band(state.dataset)||matchedBand(state.dataset)||modeOf(state.parameters)!=='detached'||state.fitting;
+  $('hot-atmosphere').disabled=!!ou5Band(state.dataset)||pairedBandPreset(state.dataset)||modeOf(state.parameters)!=='detached'||state.fitting;
   updateBandControls();
   for(const [key,{number,range,digits,min,max}] of parameterInputs) {
     const zoom=zoomOptions[key];
@@ -953,7 +954,7 @@ function updateControlValues() {
     : 'Watch the relative depths of the two eclipses.';
   const mode=modeOf(state.parameters),contact=mode==='contact',semi=mode==='semi';
   $('geometry-'+mode).checked=true;$('donor').value=state.parameters.donor;$('donor-row').hidden=!semi;
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=state.fitting||pairedBandPreset(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
   $('geometry-explanation').textContent=contact
     ? 'Contact: one fill-out factor controls the connected common envelope.'
     : semi
@@ -992,6 +993,7 @@ function updateControlValues() {
 
 function previewLabel() {
   if(dragView?.ou5Preview){
+    if(dragView.interpolated)return 'Local preview · '+bandLabel(dragView.passband)+' · timing uncertain · native on release';
     const kind=dragView.nearestSample?'Nearest native sample':'Native preview';
     return kind+' · '+bandLabel(dragView.passband)+' · '+dragView.sampleInclination.toFixed(1)+'°'+
       (fitBandMismatch()?' · shape only':'')+' · exact on release';
@@ -1148,7 +1150,7 @@ function unavailableReason() {
   if(modelBandUnchosen())return 'Choose a model passband to compare with these observations';
   if(bandUnavailable() && !observationsOnly())return 'No live '+bandLabel(selectedBand())+' curve with these settings';
   if(examplesOnly())return state.dataset?.saved_starter ? 'Saved starter · live calculations unavailable' : 'Published observations only · no matched native passband for this example';
-  if(ou5Band(state.dataset))return ou5Samples.note(selectedBand());
+  if(ou5Band(state.dataset))return ou5Samples.note(selectedBand(),state.dataset,state.parameters);
   if(usesMultiband())return (multiband.reason() || 'Preview unavailable')+' · release for native PHOEBE';
   if(selectedBand()!=='Johnson:V')return 'No instant preview in '+bandLabel(selectedBand())+' · release for native PHOEBE';
   if(isHot(state.parameters))return 'No validated instant preview for these settings · release for native PHOEBE';
@@ -1260,7 +1262,7 @@ function setBusy(busy,fitting=false) {
   updateBandControls();
   $('import-button').disabled=fitting;$('example-button').disabled=fitting;$('browse-examples').disabled=fitting||!exampleCatalogReady;$('reset-button').disabled=fitting;
   for(const {number,range} of parameterInputs.values()) {number.disabled=fitting;if(range)range.disabled=fitting;}
-  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||matchedBand(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
+  for(const radio of document.querySelectorAll('input[name="geometry"]'))radio.disabled=fitting||pairedBandPreset(state.dataset)||!!ou5Band(state.dataset)||!MODEL_BANDS.includes(selectedBand());
   $('donor').disabled=fitting;$('distortion').disabled=fitting || modeOf(state.parameters)!=='detached';$('irradiation').disabled=fitting;
 }
 
@@ -1489,7 +1491,7 @@ function requestModel(type='compute',fit=[]) {
 function savedStarter() {
   const d=state.dataset, curve=d?.saved_starter;
   if(!curve || !plotSettings.savedStarter || currentExact() || selectedBand()!==curve.passband)return null;
-  if(!examplesOnly() && (!matchedBand(d) || !twoBlackbodies() || Object.entries(d.starting_parameters??{}).some(([key,value])=>state.parameters[key]!==value)))return null;
+  if(!examplesOnly() && (!pairedBandPreset(d) || !twoBlackbodies() || Object.entries(d.starting_parameters??{}).some(([key,value])=>state.parameters[key]!==value)))return null;
   if(state.parameters.period!==d.period || state.parameters.epoch!==d.epoch)return null;
   const mag=median(d.y), toFlux=m=>10**(-.4*(m-mag));
   const norm=median(d.y.map(toFlux));
@@ -1808,7 +1810,7 @@ function installDataset(dataset,parameters=null,session=null) {
   const defaultBand = dataset.live_blackbody_passband ??
     (MODEL_BANDS.includes(observed) && (colabNativeMode || observed==='Johnson:V') ? observed : null);
   const baselinePreset = defaultBand ? {model_passband:defaultBand,
-    ...(matchedBand(dataset)?{companion_atmosphere:'blackbody'}:{}),...baseline} : baseline;
+    ...(pairedBandPreset(dataset)?{companion_atmosphere:'blackbody'}:{}),...baseline} : baseline;
   state.fileDefaults=Object.freeze(fileDefaults(DEFAULTS,dataset,mode,donor,baselinePreset));
   state.parameters=session?.restore ? {...state.fileDefaults,...parameters} : {...state.fileDefaults};
   hotSettingsSnapshot=null;standardStellarSettings=null;
@@ -1856,7 +1858,7 @@ function validateDataset(d) {
      d.exposure_seconds.some(t=>!Number.isFinite(t)||t<=0)))throw Error('Missing Ou 5 exposure times. Reload the WFC example.');
   if(d.saved_starter){
     const c=d.saved_starter;
-    if((d.model_disabled!==true && !matchedBand(d)) || d.y_kind!=='magnitude' || d.x_kind!=='time' ||
+    if((d.model_disabled!==true && !pairedBandPreset(d)) || d.y_kind!=='magnitude' || d.x_kind!=='time' ||
        !['OGLE-IV:I','GaiaDR3:G'].includes(c.passband) ||
        !Array.isArray(c.phase) || !Array.isArray(c.magnitude) ||
        c.phase.length!==c.magnitude.length || c.phase.length<3 || c.phase.length>1025 ||
@@ -2047,6 +2049,7 @@ function bindEvents() {
     const notes=[];
     if(ou5Band(state.dataset))notes.push('Ou 5 · WFC only · individual exposure times · one magnitude offset outside eclipse.'+
       (exact?' Weighted RMS '+state.result.comparison.weighted_rms_mag.toFixed(5)+' mag.':''));
+    if(state.dataset.comparison_passband)notes.push(state.dataset.provenance?.model_note);
     if(savedStarter())notes.push('Saved matched-band PHOEBE starter. '+(state.dataset.provenance?.model_note??""));
     if(twoBlackbodies()&&!examplesOnly())notes.push('Both stars modeled as blackbodies in '+selectedBand()+'. Only the flux scale is matched automatically; physical parameters are not fitted.');
     if(state.dataset.model_passband_proxy&&selectedBand()==='Johnson:V')notes.push('Johnson V model proxy over '+state.dataset.band+' observations. This is not a matched-band fit.');

@@ -31,13 +31,17 @@ def main():
                 exact = page.locator('#export-button')
                 legend = page.locator('.chart-legend span:last-child')
                 expect(name).to_contain_text('Sloan')
-                expect(exact).to_be_disabled()
+                expect(exact).to_be_enabled(timeout=20000)
+                expect(page.locator('#model-passband')).to_have_value('SDSS:g')
                 assert not any('/hot-wide/candidate' in url or '/ordinary/candidate' in url for url in requests)
 
                 example = 'examples/hot-synthetic-abell46-V.json'
                 page.goto(f'http://127.0.0.1:{server.server_port}/?example=hot-synthetic-abell46-V')
                 expect(name).to_contain_text('Abell 46')
                 expect(exact).to_be_enabled(timeout=20000)
+                # The wide hot-star model is the Classic V option in 0.2.6.
+                page.locator('#effects').evaluate('e=>e.open=true')
+                page.locator('#multiband-method').select_option('corrected')
                 slider = page.locator('#range-inclination')
                 drag(slider, 71.1)
                 expect(legend).to_contain_text('Red · unvalidated · wide hot-star')

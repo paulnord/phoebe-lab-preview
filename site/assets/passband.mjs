@@ -11,7 +11,6 @@ export const CLASSIC_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','S
   'Cousins:I','GaiaDR3:BP','GaiaDR3:RP','TESS:T','Johnson:J','OGLE-IV:I','GaiaDR3:G','Kepler:mean',
   'Cousins:R','SDSS:u','SDSS:i','SDSS:z',
   '2MASS:J','2MASS:H','2MASS:Ks','INTWFC:i']);
-const pairedBands=['OGLE-IV:I','GaiaDR3:G'];
 // Keep the native selectors grouped by filter family, independent of the trained preview order.
 export const MODEL_BANDS=Object.freeze(['Johnson:V','Johnson:U','Johnson:B','Johnson:J',
   'Cousins:R','Cousins:I','SDSS:u','SDSS:g','SDSS:r','SDSS:i','SDSS:z',
@@ -32,7 +31,11 @@ export function observedBand(d){
   return d.band??null;
 }
 export const modelBand=(dataset,p)=>p?.model_passband??dataset?.live_blackbody_passband??'Johnson:V';
-export const pairedBandPreset=d=>pairedBands.includes(d?.live_blackbody_passband);
+const k2Trial=d=>d?.atlas_id==='th315' && d.observed_passband==='K2 broad band' &&
+  d.comparison_passband==='Kepler:mean';
+export const pairedBandPreset=d=>k2Trial(d) || (d?.live_blackbody_passband===d?.native_passband &&
+  ((d?.atlas_id==='th315' && d.native_passband==='OGLE-IV:I') ||
+   (d?.atlas_id==='phr1040' && d.native_passband==='GaiaDR3:G')));
 export const bandSupported=(band,p,native,d)=>band==='Johnson:V' || (native && (MODEL_BANDS.includes(band) || (!!ou5Band(d) && OU5_BANDS.includes(band))));
 export const bandMismatch=(d,p)=>!!observedBand(d)&&observedBand(d)!==modelBand(d,p);
 export const observedLabel=d=>d?.atlas_id==='th315' && d.model_disabled && /K2/.test(d.name)

@@ -43,9 +43,40 @@ for(const band of targets){
       count++;
     }
     const q=previewSample(index,native,source,{...p,inclination:82.12},band);
-    assert.ok(q.nearestSample);
-    assert.equal(q.sampleInclination,82.1);
-    for(const diff of [{inclination:78},{inclination:86},{primary_teff:75000},{mass_ratio:.39},
+    if(source===band){
+      assert.ok(q.interpolated && !q.nearestSample);
+      assert.equal(q.sampleInclination,82.12);
+      assert.notDeepEqual(q.model,base.model);
+      const local=file.local;
+      assert.equal(createHash('sha256').update(buffer.subarray(0,local.center*512*4)).digest('hex'),
+        file.inclination_sha256);
+      // Each single-control endpoint must reproduce the corresponding
+      // PHOEBE calculation. The physical controls can also move together.
+      for(const [key,axis] of Object.entries(local.controls)){
+        for(const [side,offset] of [['low','minus'],['high','plus']]){
+          const trial=previewSample(index,native,source,{...p,[key]:axis[side]},band);
+          const start=512*(axis[offset]+local.anchors.indexOf(82.1));
+          assert.ok(trial.interpolated && trial.model.slice(0,512).every(
+            (y,j)=>Math.abs(y-native[start+j])<1e-12));
+        }
+        for(const value of [axis.low-.00001,axis.high+.00001])
+          assert.equal(previewSample(index,native,source,{...p,[key]:value},band),null);
+      }
+      for(const inclination of [77.1,78,82.11,86,87.1]){
+        for(const omega of [0,45,90,180,270,315]){
+          const changed={...p,inclination,omega,eccentricity:.002,primary_teff:67500,
+                         mass_ratio:.461,radius_secondary:.288,period:p.period+.0001};
+          const trial=previewSample(index,native,source,changed,band);
+          assert.ok(trial.interpolated && trial.model.every(y=>Number.isFinite(y)&&y>0));
+          assert.equal(trial.model[0],trial.model[512]);
+        }
+      }
+    }else{
+      assert.ok(q.nearestSample);
+      assert.equal(q.sampleInclination,82.1);
+      assert.equal(previewSample(index,native,source,{...p,primary_teff:67500},band),null);
+    }
+    for(const diff of [{inclination:77},{inclination:87.2},{eccentricity:.007},{primary_teff:75000},{mass_ratio:.39},
       {hot_atmosphere:'blackbody'},{irradiation:false},{period:.41}]){
       assert.equal(previewSample(index,native,source,{...p,...diff},band),null);
     }

@@ -50,6 +50,17 @@ def verify(url):
                 count++;
               }
               draws.push((performance.now()-t)/41);
+              if (band===d.native_passband) {
+                const before=performance.now();
+                for (let k=0;k<100;k++) {
+                  const edits={...p,inclination:77.1+k/10,primary_mass:.51,primary_teff:67500,
+                    mass_ratio:.461,radius_secondary:.288,temperature_ratio:.0686,eccentricity:.001};
+                  const raw=source.curve(d,edits,band);
+                  if(!raw?.interpolated || !compareOu5(raw,obs,p.period)?.comparison.residual.every(Number.isFinite))
+                    throw Error('Missing local preview for '+band);
+                }
+                draws.push((performance.now()-before)/100);
+              }
             }
           }
           for(const band of bands)await source.prepare(band);

@@ -1,3 +1,5 @@
+import {bandLabel} from './passband.mjs';
+
 // Editable trial values, not reproduced solutions or fit results. The loaded
 // observations keep their own timing, passband, and source metadata.
 const nearContact={semidetached:true, donor:'secondary', inclination:87, primary_mass:2,
@@ -27,7 +29,54 @@ const presets=[
 const aliases={'2MASS J':'2MASS:J','2MASS H':'2MASS:H','2MASS Ks':'2MASS:Ks'};
 export const hasObservedStarter=key=>presets.some(([pattern])=>pattern.test(key));
 
+// The observations retain their actual instrument labels. These defaults
+// select comparison curves and never grant a matched instrumental response.
+const atlasTrials=new Map([
+  ['hot-atlas-abell63-I','Cousins:I'],
+  ['hot-atlas-g2837-B','Johnson:B'],
+  ['hot-atlas-g2837-R','Cousins:R'],
+  ['hot-atlas-g2837-i','SDSS:i'],
+  ['hot-atlas-hen211-i','SDSS:i'],
+  ['hot-atlas-hen2155-Hbc','SDSS:g'],
+  ['hot-atlas-ou5-g','SDSS:g'],
+  ['hot-atlas-ou5-r','SDSS:r'],
+  ['hot-atlas-ou5-i','SDSS:i'],
+  ['observed-th315-k2-11a','Kepler:mean'],
+  ['observed-th315-k2-11b','Kepler:mean'],
+].map(([slug,band])=>['examples/'+slug+'.json',band]));
+export const atlasTrialBand=key=>atlasTrials.get(key);
+
+function atlasTrial(data,band){
+  let p=data.starting_parameters;
+  let note='Editable trial model · '+bandLabel(band)+' approximation for shape comparison';
+  const additions={};
+  if(data.atlas_id==='th315'){
+    // Use the same binary as the Th 3-15 OGLE trial with K2's own ephemeris.
+    p={inclination:68,primary_mass:.6002707189685936,mass_ratio:1,primary_teff:55000,
+      temperature_ratio:26000/55000,radius_primary:.3630623520126283,radius_secondary:.3157063930544594,
+      eccentricity:0,omega:90,distortion:true,irradiation:false,hot_atmosphere:'blackbody',
+      hot_efficiency:1,companion_atmosphere:'blackbody'};
+    additions.integration_seconds=1764;
+    note+=' · OGLE stellar parameters · 29.4-minute average · aperture dilution unmodeled';
+  }else if(data.atlas_id==='abell63' || data.atlas_id==='hen211'){
+    additions.archived_starting_parameters=p;
+    p={...p,hot_atmosphere:'blackbody'};
+    note+=' · blackbody primary because the preset exceeds TMAP coverage';
+  }else if(data.atlas_id==='hen2155'){
+    // The published secondary overflows its detached lobe in this geometry.
+    p={...data.published_starting_parameters,radius_secondary:.22,temperature_ratio:4000/90000};
+    note+=' · broad band over narrow Hβ continuum · trial R₂/a = 0.22 and T₂ = 4,000 K for a detached CK2004 companion';
+  }else if(data.atlas_id==='ou5'){
+    note+=' · mixed instruments with no individual exposure correction';
+  }
+  return {...data,...additions,observed_passband:data.band,comparison_passband:band,
+    model_disabled:false,native_preview_blocked:false,description:data.band+' · '+note,
+    starting_parameters:{...p,period:data.period,epoch:data.epoch,model_passband:band},
+    provenance:{...data.provenance,model_note:note}};
+}
+
 export function withObservedStarter(key,data,native){
+  if(native && atlasTrials.has(key))return atlasTrial(data,atlasTrials.get(key));
   const record=presets.find(([pattern])=>pattern.test(key));
   if(!record)return data;
   const band=aliases[data.observed_passband]??data.observed_passband;

@@ -43,7 +43,7 @@ class PreviewProbe(CatalogProbe):
     @staticmethod
     def result(payload, fit=False):
         result = CatalogProbe.result(payload, fit)
-        if payload['dataset'].get('atlas_id') == 'ou5':
+        if payload['dataset'].get('exposure_seconds'):
             result['integration_method'] = 'per_exposure_gauss_legendre'
             result['comparison']['exposure_seconds'] = payload['dataset']['exposure_seconds']
         return result
@@ -135,7 +135,7 @@ def run():
             expect(method).to_be_hidden()
             check('native', 'Native PHOEBE only · Gaia DR3 G')
             load_example(page, 'examples/observed-th315-k2-11a.json')
-            expect(row).to_be_hidden()
+            check('native', 'Native PHOEBE only · Kepler / K2')
             page.evaluate("intercept['intwfc_i.bin']='corrupt'")
             load_example(page, 'examples/ou5-int-wfc-i.json')
             expect(method).to_be_hidden()
@@ -144,8 +144,10 @@ def run():
             check('ready', 'Ready · INT/WFC i')
             incl = page.locator('#range-inclination')
             incl.dispatch_event('pointerdown')
-            for angle, state, text in [(78, 'native', 'Native PHOEBE only'), (82, 'ready', 'Ready')]:
+            for angle, state, text in [(76, 'native', 'Native PHOEBE only'), (78, 'ready', 'Ready'), (82, 'ready', 'Ready')]:
                 incl.evaluate(" (e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", angle)
+                if angle == 76:
+                    expect(page.locator('.chart-legend span:last-child')).to_contain_text('77.1°–87.1°')
                 check(state, text+' · INT/WFC i')
             incl.dispatch_event('pointerup')
             band.select_option('2MASS:J')

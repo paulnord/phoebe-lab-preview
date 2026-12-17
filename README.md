@@ -16,7 +16,7 @@ Choose **Runtime → Run all**, then open **Examples → Geometry demos → Deta
 
 **[21 native filters](docs/EXAMPLES_PICKER.md#compare-filters)** · All 21 general filters are available in **Examples → Compare filters**, **Surface physics → Model passband** and the **Observed filter** field when importing data. Release a slider to calculate a new native curve. The first calculation downloads and checks the filter table.
 
-**[Ou 5 in INT/WFC g, r and i](docs/EXAMPLES_PICKER.md#ou-5)** · Run all cells, then choose **Examples → Hot compact binaries → Ou 5**. Load an INT/WFC row for the saved model and per-exposure residuals. Drag inclination to see nearby native samples. Change the model filter for a shape comparison. [Ou 5 checks](docs/filters-20261216/ou5.md)
+**[Ou 5 in INT/WFC g, r and i](docs/EXAMPLES_PICKER.md#ou-5)** · Run all cells, then choose **Examples → Hot compact binaries → Ou 5**. Load an INT/WFC row for the saved model and per-exposure residuals. Vary inclination, radii, temperatures and other controls together for a local preview in the matching filter. Change the model filter for a shape comparison. [Ou 5 checks](docs/filters-20261216/ou5.md)
 
 **[13-filter Direct update](docs/DIRECT_13.md)** · Run all cells and choose **Surface physics → Instant preview → Direct**.
 

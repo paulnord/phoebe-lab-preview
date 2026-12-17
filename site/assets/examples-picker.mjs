@@ -1,4 +1,4 @@
-import {hasObservedStarter} from './observed-starters.mjs';
+import {atlasTrialBand,hasObservedStarter} from './observed-starters.mjs';
 /* Keep loader keys independent of labels, categories, and repeated target IDs. */
 import {MODEL_BANDS,bandLabel} from './passband.mjs';
 
@@ -94,7 +94,9 @@ export function exampleEntry(option) {
     const group=hotNames[target]||target;
     let title=label.split(' · ').slice(1).join(' · ')||label;
     let detail=option.dataset.detail || 'Observations only';
-    if(target==='m31'){
+    if(atlasTrialBand(key)){
+      detail='Editable trial model · '+bandLabel(atlasTrialBand(key))+' approximation';
+    }else if(target==='m31'){
       title='Hβ continuum + primary RVs';
       detail='Johnson V model proxy';
     }else if(key==='examples/observed-g2837.json' || key==='hot-g2837-preview'){

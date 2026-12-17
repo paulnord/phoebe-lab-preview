@@ -57,6 +57,23 @@ def test_ui(url):
             expect(label).to_contain_text("Exact PHOEBE", timeout=90000)
             expect(label).to_contain_text("INTWFC:i")
             expect(save).to_be_enabled()
+            # Keep the edited inclination and move a second control one step.
+            radius = page.locator("#range-radius_secondary")
+            radius.dispatch_event("pointerdown")
+            radius.evaluate("e=>{e.stepDown(); e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            expect(legend).to_contain_text("Local preview · INT/WFC i")
+            expect(legend).to_contain_text("timing uncertain")
+            expect(save).to_be_disabled()
+            expect(page.locator("#rms-stat")).to_have_text("—")
+            radius.dispatch_event("pointerup")
+            expect(save).to_be_enabled(timeout=180000)
+            expect(label).to_contain_text("Exact PHOEBE")
+            expect(page.locator("#preview-agreement")).to_be_visible()
+            with page.expect_download() as download:
+                page.locator("#parameter-export-button").click()
+            edited = json.loads(Path(download.value.path()).read_text())
+            assert edited["computation"]["source"] == "ou5_live"
+            assert len(edited["observations"]["exposure_seconds"]) == 93
             page.locator("#reset-button").click()
             expect(label).to_contain_text("5,201 phases", timeout=30000)
             page.locator("#effects").evaluate("e=>e.open=true")
@@ -77,8 +94,11 @@ def test_ui(url):
             )["bands"]["2MASS:J"]["table_sha256"]
             expect(page.locator("#fit-button")).to_be_disabled()
             load_example(page, "examples/hot-atlas-ou5-g.json")
-            expect(save).to_be_disabled()
-            expect(label).to_contain_text("observations only")
+            expect(select).to_have_value("SDSS:g")
+            expect(page.locator("#passband-comparison")).to_contain_text("approximation")
+            expect(label).to_contain_text("SDSS:g", timeout=90000)
+            expect(save).to_be_enabled()
+            expect(page.locator("#fit-button")).to_be_disabled()
             assert not failures, failures
             print("Live change, reset and mixed-table isolation passed.", flush=True)
         except Exception:
