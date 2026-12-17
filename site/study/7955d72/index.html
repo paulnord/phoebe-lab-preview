@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHOEBE Lab · Grazing eclipses and filter comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#142f45;font:16px/1.55 system-ui,sans-serif}main{width:min(860px,92%);margin:0 auto;padding:5vh 0}header{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #c5d8d8;padding-bottom:16px;color:#006e63;text-transform:uppercase;font-size:.78rem;font-weight:750;letter-spacing:.08em}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.14;letter-spacing:-.04em;margin:28px 0 12px}p{color:#425e71;margin:0 0 1.35rem}a{color:#00695e}.item{display:grid;grid-template-columns:1fr auto;gap:4px 18px;text-decoration:none;border:1px solid #d0dfdf;border-radius:14px;background:#fff;padding:20px 24px;margin:14px 0}.item:hover,.item:focus-visible{border-color:#007269;background:#f9fffe;box-shadow:0 5px 18px #1333460c}.item b{font-size:1.22rem}.item span{grid-column:1;color:#425e71}.item em{font-size:1.45rem;grid-column:2;grid-row:1/3;align-self:center;font-style:normal}.item small{color:#56717c}footer{margin:22px 4px;color:#496477;font-size:.89rem}strong{color:#00695e}@media(max-width:550px){.item{padding:14px}.item b{font-size:1.05rem}header{font-size:.66rem}main{padding-top:24px}}
+</style></head>
+<body><main><header><span>PHOEBE Lab · 0.2.5</span><span>Preview study · 7955d72</span></header>
+<h1>How well does the preview recover a grazing eclipse?</h1>
+<p>Explore synthetic light curves and compare each fast preview with native PHOEBE. The grazing experiments use eccentric detached binaries with CK2004 atmospheres at the Lab defaults.</p>
+<!-- resolution -->
+<a class="item" href="grazing-21.html"><b>Explore all 21 filters</b><span>Switch filters while keeping the same binary and inclination. Inspect 240 settings, zoom in on a small dip or show the whole orbit.</span><small>Independent confirmation · 25 MB</small><em aria-hidden="true">→</em></a>
+<a class="item" href="johnson-v.html"><b>Open the Johnson V pilot</b><span>Compare the original preview, the grazing correction and native PHOEBE on the earlier sample.</span><small>First experiment · 7 MB</small><em aria-hidden="true">→</em></a>
+<a class="item" href="scorecard.html"><b>Read the original filter scorecard</b><span>Compare full-orbit coverage and errors for the shipped Direct and Classic methods by geometry and atmosphere.</span><small>CPU replay · 78 KB</small><em aria-hidden="true">→</em></a>
+<footer><strong>Reading the dip score</strong> &nbsp;Zero means an exact fit. One means the local RMS error matches the RMS signal of the eclipse itself. SDSS u missed the development cutoff and remains native-only. These experimental results do not change the <a href="../../">public Lab</a>.</footer>
+</main></body></html>
