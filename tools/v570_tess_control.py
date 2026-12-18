@@ -109,7 +109,7 @@ def read_tess(raw, sector, stride):
 
 
 def build_tess(tess18, tess58, rv_rows, rv_sha, stride=8):
-    sets, facts = zip(read_tess(tess18, 18, stride), read_tess(tess58, 58, stride))
+    sets, facts = map(list, zip(read_tess(tess18, 18, stride), read_tess(tess58, 58, stride)))
     rv = [{"x": [centered(phase(r[1])) for r in rv_rows], "y": [r[v] for r in rv_rows],
            "sigma": [r[s] for r in rv_rows], "x_kind": "phase",
            "component": star, "label": f"V570 Per · {star} RV"}
