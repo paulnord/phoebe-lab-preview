@@ -13,7 +13,7 @@ import statistics
 import struct
 import subprocess
 
-from v570_joint_control import P, T0, PAPER_DOI, PAPER_URL, read_source, require, read_rv_layout, rv_control
+from v570_joint_control import P, T0, PAPER_DOI, PAPER_URL, read_source, require, read_rv_layout, rv_control, phase
 
 PREFIX = "https://stpubdata.s3.us-east-1.amazonaws.com/tess/public/tid/"
 SPOC = {
@@ -26,6 +26,10 @@ TESS_T0 = 2459894.392999
 TESS_P = 1.90093830
 TICS = 116991977
 FMT = {"D": "d", "E": "f", "J": "i"}
+
+
+def centered(ph):
+    return (ph + .5) % 1. - .5
 
 
 def source_url(sector):
@@ -93,7 +97,7 @@ def read_tess(raw, sector, stride):
     ]
     require(.04 < depths[1] < depths[0] < .16, "Unphysical TESS eclipse depths or phase order")
     chosen = good[::stride]
-    dataset = {"x": [r[1] for r in chosen], "y": [r[2]/med for r in chosen],
+    dataset = {"x": [centered(r[1]) for r in chosen], "y": [r[2]/med for r in chosen],
                "sigma": [r[3]/med for r in chosen], "x_kind": "phase", "y_kind": "flux",
                "observed_passband": "TESS:T", "label": f"V570 Per · TESS S{sector}",
                "integration_seconds": 120, "third_light_fraction": 0.}
@@ -106,14 +110,14 @@ def read_tess(raw, sector, stride):
 
 def build_tess(tess18, tess58, rv_rows, rv_sha, stride=8):
     sets, facts = zip(read_tess(tess18, 18, stride), read_tess(tess58, 58, stride))
-    rv = [{"x": [r[1] for r in rv_rows], "y": [r[v] for r in rv_rows],
-           "sigma": [r[s] for r in rv_rows], "x_kind": "time",
+    rv = [{"x": [centered(phase(r[1])) for r in rv_rows], "y": [r[v] for r in rv_rows],
+           "sigma": [r[s] for r in rv_rows], "x_kind": "phase",
            "component": star, "label": f"V570 Per · {star} RV"}
           for star, v, s in (("primary", 2, 3), ("secondary", 4, 5))]
-    # HJD period/epoch below apply only to the RV time axis; the TESS
-    # observations already encode orbital phase using the published TDB ephemeris.
+    # The two sources were folded with separate published ephemerides; the
+    # model needs a period as a physical scale and for the exposure integration.
     payload = {"dataset": sets[0], "datasets": sets, "rv_datasets": rv,
-               "parameters": {"period": P, "epoch": T0, "eccentricity": 0.0,
+               "parameters": {"period": P, "epoch": 0.0, "eccentricity": 0.0,
                               "inclination": 77.294, "radius_primary": .1690,
                               "radius_secondary": .1482, "primary_teff": 6842.,
                               "temperature_ratio": 6562./6842., "primary_mass": 1.4,
