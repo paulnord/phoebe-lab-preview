@@ -1,5 +1,9 @@
 # PHOEBE Lab
 
+**[Open the PHOEBE Lab 0.2.7 candidate in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/release/colab-v0.2.7/notebooks/PHOEBE-Lab-v0.2.7.ipynb)**
+
+Run all cells. Under **Fit selected parameters**, expand **Fit multiple light curves and radial velocities** and try the simulated joint-fit demo. The regular single-curve workflow remains available. See the [0.2.7 fitting guide](docs/FITTING_027.md) for the new controls and what the fit diagnostics mean.
+
 **[Open PHOEBE Lab v0.2.6 in Colab](https://colab.research.google.com/github/paulnord/phoebe-lab-preview/blob/release/colab-v0.2.6/notebooks/PHOEBE-Lab-v0.2.6.ipynb)**
 
 Choose **Runtime → Run all**, then open **Examples → Geometry demos → Detached → Grazing eclipse · mesh comparison**. Direct is the default for all 21 filters. Eligible eccentric detached CK2004 systems use the local grazing correction. Try **Compute settings → Native mesh** or the refinement button next to the light curve. PHOEBE supplies the final curve and fit.
