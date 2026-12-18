@@ -1462,13 +1462,21 @@ def _finish_joint_fit(p, info, state, started):
     lc_states, rv_states, band_states, rv_bundle, quality, weighted, dof = state
     phases = np.linspace(-.5, .5, 513)
     photometry, radial_velocity, cost = [], [], 0.
+    # These raw arrays are scoped to this finalization: every curve uses the
+    # same quality and 513-phase grid. Keep exposure, dilution and scaling out
+    # of the cache because they are applied independently for each dataset.
+    final_flux_by_geometry = {}
     for d, band_parameters, _ in lc_states:
         band = band_parameters["model_passband"]
         trial = dict(p, model_passband=band)
         trial.pop("_matched_passband", None)
         _check_native_passband(d, trial)
-        flux = _joint_flux(band_states, trial, quality, phases)
-        entry = _curve_result(trial, quality, phases, flux, d, started)
+        # Use the effective parameters after passband checks. These include
+        # the native passband and any mesh override, not just an observed label.
+        geometry = tuple(sorted(trial.items()))
+        if geometry not in final_flux_by_geometry:
+            final_flux_by_geometry[geometry] = _joint_flux(band_states, trial, quality, phases)
+        entry = _curve_result(trial, quality, phases, final_flux_by_geometry[geometry], d, started)
         entry["label"] = d.get("label") or d.get("title") or band
         comp = entry["comparison"]
         if weighted:

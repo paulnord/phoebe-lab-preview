@@ -29,6 +29,7 @@ import {parameterExport,parameterTable,parameterTsv,parameterErrorLabel,scientif
 import {bindPrintReport} from './print-report.mjs?v=rv-gamma';
 import {orbitSummary} from './orbit-summary.mjs';
 import {bindJointFit,lightSettings,renderFitSummary} from './joint-fit.mjs?v=rv-gamma';
+import {bindFittedSeriesViewer} from './joint-series-view.mjs?v=027';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
@@ -1652,7 +1653,8 @@ function renderOrbitSummary(){
   $('orbit-summary-values').replaceChildren(...terms);
   $('orbit-summary-note').textContent=data.note;
 }
-function drawPlots() {renderOrbitSummary();updateGeometryCaution();updateMeshAdvice();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
+const showFittedSeries=bindFittedSeriesViewer({panel:$('joint-series-inspector'),bandLabel,getPhaseStart:()=>phaseStart(plotSettings.shiftedPhase)});
+function drawPlots() {showFittedSeries(currentExact());renderOrbitSummary();updateGeometryCaution();updateMeshAdvice();drawVelocityPlot(state.parameters,state.dataset);drawTimeSeries();drawChart($('light-curve'),false);drawChart($('residual-curve'),true);drawOrbitViewer();}
 // Same fractional scale used in the LFHCal signed-log calibration residual plots.
 const residualScale=1e-4;
 let linearResidualLimit=null;

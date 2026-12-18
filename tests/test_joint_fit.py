@@ -71,6 +71,49 @@ class JointFitTests(unittest.TestCase):
         self.assertEqual(out["comparison"], out["photometry"][0]["comparison"])
         self.assertEqual(len(out["model"]), 513)
 
+    def test_final_fit_reuses_raw_flux_for_same_passband_only(self):
+        p = dict(model.DEFAULTS, epoch=2459000., primary_teff=6750., _mesh_target=1500)
+        grid = np.linspace(-.5, .5, 513)
+        first = dict(self.light(p, "TESS:T", 0.), label="TESS first")
+        second = dict(self.light(p, "TESS:T", 0.), label="TESS second",
+                      exposure_seconds=[7200.] * len(first["x"]), third_light_fraction=.27)
+        other = dict(self.light(p, "Johnson:B", .004), label="Different passband")
+        data = [first, other, second]
+        states = [(d, {"model_passband": d["observed_passband"]}, d["sigma"]) for d in data]
+        dof = sum(len(d["x"]) for d in data) - 3
+
+        def native_flux(bundles, trial, quality, phases):
+            self.assertEqual(quality, "refined")
+            self.assertEqual(trial["_mesh_target"], 1500)
+            np.testing.assert_array_equal(phases, grid)
+            return self.fake_flux(trial, quality, phases=phases)[1]
+
+        started = 0.
+        with patch.object(model, "_ensure_matched_band", return_value="table-digest"), \
+             patch.object(model, "_joint_flux", side_effect=native_flux) as compute:
+            result = model._finish_joint_fit(p, {}, (states, [], {}, None, "refined", True, dof), started)
+            self.assertEqual([call.args[1]["model_passband"] for call in compute.call_args_list],
+                             ["TESS:T", "Johnson:B"])
+            reference = []
+            for d in data:
+                trial = dict(p, model_passband=d["observed_passband"])
+                model._check_native_passband(d, trial)
+                uncached_grid, raw_flux = self.fake_flux(trial, "refined", phases=grid)
+                reference.append(model._curve_result(trial, "refined", uncached_grid, raw_flux, d, started))
+
+        self.assertEqual([entry["label"] for entry in result["photometry"]],
+                         ["TESS first", "Different passband", "TESS second"])
+        cost = 0.
+        for actual, uncached in zip(result["photometry"], reference):
+            uncached["comparison"]["reduced_chi2"] = None
+            self.assertEqual(actual["comparison"], uncached["comparison"])
+            self.assertEqual(actual["model"], uncached["model"])
+            residual = np.asarray(uncached["comparison"]["residual"]) / uncached["comparison"]["sigma"]
+            cost += float(np.dot(residual, residual))
+        self.assertEqual(result["fit"]["reduced_chi2"], cost / dof)
+        self.assertNotEqual(result["photometry"][0]["comparison"]["model_at_data"],
+                            result["photometry"][2]["comparison"]["model_at_data"])
+
     def test_individual_exposures_are_bound_to_same_row_across_folding(self):
         grid = np.linspace(-.5, .5, 513)
         phases = np.array([.03, -.011, .22, .34, -.44, .00, .48, -.045])

@@ -15,6 +15,10 @@ Velocity predictions use the stars’ center-of-mass motion, not changes in line
 
 Open **Parameters** after a completed fit to see its local 1σ standard errors beside the fitted values. The copied TSV, parameter JSON, and printable report carry those errors as well. A fixed or derived value does not get a fabricated error bar. The automatically profiled systemic velocity is reported without a standard error. If you change a fitted model input or load different data, the updated snapshot does not retain uncertainties from the earlier fit.
 
+Once the joint fit completes, use **Joint-fit datasets → Display dataset** above the plots to inspect its fitted light curves or either star’s velocities, with a separate residual plot. The chooser opens on the main workbench view and follows the same orbital phase display. Switching datasets here does not recompute the fit, change the sliders, or alter the main dataset used for fitting. The chooser disappears when the accepted result is no longer current.
+
+For final plots, repeated datasets with the same effective stellar model and passband share one raw 513-phase calculation. Exposure averaging, dilution, normalization and residuals remain separate. There is no cross-passband cache or measured wall-time claim for this change.
+
 ## Try the built-in control
 
 In the same fit dialog, choose **Load simulated joint-fit demo**. It loads Johnson V, Johnson B (120-second integrations), and both simulated velocity series. Reopen the fit dialog and run the selected epoch and mass-ratio fit. Open **Fit results** to inspect the separate model curves and residuals or save the diagnostic JSON. The values used to generate the control are q=0.933 and systemic velocity +23 km/s; the starting q is 0.91 and the epoch starts 0.008 d late.
