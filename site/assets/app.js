@@ -18,7 +18,7 @@ import {fileDefaults,modelMode,switchModelGeometry} from './model-defaults.mjs?v
 import {bindOrbitViewer,surfaceGeometryKey,snapshotOrbitViews} from './orbit-viewer.mjs?v=surface-temperature-scale1';
 import {bindSolveOrbit,bindStarGuide} from './stellar-shapes.mjs?v=camera-detail1';
 import {clearSeparation, supported as detachedWithin} from '../experiment/regional-surface.mjs?v=8d3e42c13d757728';
-import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=print-axis1';
+import {bindVelocityPlot,parseVelocity,validateVelocity} from './radial-velocity.mjs?v=rv-gamma';
 import {bindNativeFiles} from './native-files.js?v=3b11b7a04ffb63a2';
 import {requestMatches} from './request-guard.mjs?v=geometry1';
 import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './engine-client.mjs?v=colab-native2';
@@ -26,9 +26,9 @@ import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,ca
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=025-observed-1';
 import {parameterExport,parameterTable,parameterTsv,parameterErrorLabel,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=fit-report-errors';
-import {bindPrintReport} from './print-report.mjs?v=fit-report-errors';
+import {bindPrintReport} from './print-report.mjs?v=rv-gamma';
 import {orbitSummary} from './orbit-summary.mjs';
-import {bindJointFit,lightSettings,renderFitSummary} from './joint-fit.mjs?v=027';
+import {bindJointFit,lightSettings,renderFitSummary} from './joint-fit.mjs?v=rv-gamma';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
@@ -1392,6 +1392,9 @@ function startEngine() {
         }
         showAgreement(preview,state.result,true);state.result.revision=state.revision;
         rememberExact(state.result);
+        const fittedGamma=data.result.fit?.systemic_velocity_kms;
+        if(current.rvSource&&current.rvSource===activeVelocity(state.dataset)&&Number.isFinite(fittedGamma))
+          velocityOffsets.set(current.rvSource,fittedGamma);
         $('plot-placeholder').hidden=true;$('fit-button').disabled=isHot(state.parameters)||fitBandMismatch();updateExportButtons();
         let text=`${data.result.quality==='refined'?'Refined':'Preview'} model · ${data.result.phases.length} phases · ${data.result.seconds.toFixed(1)} s`;
         if(data.result.hot_atmosphere)text=`Exact PHOEBE · ${selectedBand()!=='Johnson:V'?data.result.passband+' · ':''}${data.result.hot_atmosphere} · ${data.result.phases.length} phases`;
@@ -1489,7 +1492,8 @@ function requestModel(type='compute',fit=[],expanded={}) {
   updateExportButtons();updateStats();drawPlots();
   const id=++state.request;
   const plotCount=type==='fit' ? 513 : plotPhases();
-  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation,expanded:!!expanded.datasets,previousResult:priorResult};state.queued=false;setBusy(true,type==='fit');
+  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation,expanded:!!expanded.datasets,previousResult:priorResult,
+    rvSource:expanded.rv_datasets?.length?activeVelocity(state.dataset):null};state.queued=false;setBusy(true,type==='fit');
   const location=colabNativeMode?'in Colab’s native Python runtime':'in this browser';
   status(type==='fit'?`Fitting selected parameters ${location}…`:`Computing ${state.quality} model ${location}…`,'busy');
   clearInterval(elapsedTimer);
@@ -1562,7 +1566,21 @@ function drawTimeSeries() {
 }
 
 const paintVelocityPlot=bindVelocityPlot($('rv-panel'));
-const drawVelocityPlot=(params,data,rescale=false)=>paintVelocityPlot(params,data,rescale,phaseStart(plotSettings.shiftedPhase));
+const velocityOffsets=new WeakMap();
+const activeVelocity=data=>data===state.dataset?(jointFit?.velocityObservations()??data?.radial_velocity):data?.radial_velocity;
+const displayGamma=observations=>observations?(velocityOffsets.get(observations)??observations.gamma??0):0;
+function velocityDisplay(data){
+  const observations=activeVelocity(data);
+  return {observations,gamma:displayGamma(observations)};
+}
+const drawVelocityPlot=(params,data,rescale=false)=>paintVelocityPlot(params,data,rescale,
+  phaseStart(plotSettings.shiftedPhase),null,velocityDisplay(data));
+function savedObservationDataset(){
+  const d=state.dataset,observations=activeVelocity(d);
+  if(!observations)return d;
+  // Preserve the guide offset in the compatible existing RV JSON field without modifying source data.
+  return {...d,radial_velocity:{...observations,gamma:displayGamma(observations)}};
+}
 function reportPhasePlots(){
   // Same virtual width and axis insets for all three snapshots. Print styles
   // give each image the same physical width and only expand the light curve.
@@ -1570,7 +1588,7 @@ function reportPhasePlots(){
   for(const [id,height] of [['light-curve',396],['residual-curve',116],['rv-curve',212]]){
     const canvas=document.createElement('canvas'), dimensions={width:760,height,dpr:2};
     if(id==='rv-curve')paintVelocityPlot(state.parameters,state.dataset,false,
-      phaseStart(plotSettings.shiftedPhase),{canvas,...dimensions});
+      phaseStart(plotSettings.shiftedPhase),{canvas,...dimensions},velocityDisplay(state.dataset));
     else drawChart(canvas,id==='residual-curve',dimensions);
     images[id]=canvas.toDataURL('image/png');
   }
@@ -1878,7 +1896,7 @@ function validateDataset(d) {
   if(!d||!Array.isArray(d.x)||!Array.isArray(d.y)||d.x.length!==d.y.length||d.x.length<8||d.x.length>5000)throw Error('Choose between 8 and 5,000 observations with matching coordinates and brightness values.');
   if(d.radial_velocity){
     validateVelocity(d.radial_velocity);
-    if(d.x_kind==='phase' && d.radial_velocity.axis==='time' &&
+    if(d.x_kind==='phase' && d.radial_velocity.axis==='time' && d.radial_velocity.use_shared_ephemeris!==true &&
        !(Number.isFinite(d.radial_velocity.reference_epoch) && Number.isFinite(d.radial_velocity.reference_period) && d.radial_velocity.reference_period>0))
       throw Error('Time-based radial velocities need the folding ephemeris for this phase-only light curve.');
   }
@@ -2013,7 +2031,7 @@ async function prepJointPresets() {
           for(const d of lc)validateDataset(d);
           const axis=recipe.rv_datasets[0]?.x_kind;
           if(recipe.rv_datasets.some(d=>d.x_kind!==axis))throw Error('The example velocity table has inconsistent coordinates.');
-          const rv={axis,gamma:0,source:recipe.name??(simulated?'Simulated velocities':'Published velocities'),rows:[]};
+          const rv={axis,gamma:0,use_shared_ephemeris:axis==='time',source:recipe.name??(simulated?'Simulated velocities':'Published velocities'),rows:[]};
           for(const d of recipe.rv_datasets){
             if(!['primary','secondary'].includes(d.component))throw Error('The example velocity component is invalid.');
             d.x.forEach((x,i)=>{const row=[x,null,null,null,null];const n=d.component==='primary'?1:2;row[n]=d.y[i];row[n+2]=d.sigma?.[i]??null;rv.rows.push(row);});
@@ -2035,7 +2053,7 @@ async function prepJointPresets() {
 }
 function bindEvents() {
   jointFit=bindJointFit({native:colabNativeMode,modelBands:[...MODEL_BANDS].sort(compareBandLabels),bandLabel,parseText,parseVelocity,
-    dataset:()=>state.dataset,params:()=>state.parameters,selectedBand});
+    dataset:()=>state.dataset,params:()=>state.parameters,selectedBand,onVelocityChanged:()=>drawVelocityPlot(state.parameters,state.dataset,true)});
   if(colabNativeMode)prepJointPresets();
   $('fullscreen-button').onclick=toggleFullscreen;
   $('window-button').onclick=openFullWindow;
@@ -2082,16 +2100,21 @@ function bindEvents() {
       if(dataset!==state.dataset)return;
       velocities.source=file.name;
       dataset.radial_velocity=velocities;
+      jointFit.replaceVelocitySource();
       $('rv-error').textContent='';
       drawVelocityPlot(state.parameters,dataset,true);
     }catch(error){if(dataset===state.dataset)$('rv-error').textContent=error.message;}
   };
-  $('rv-gamma').onchange=event=>{
-    const data=state.dataset?.radial_velocity;
-    if(!data)return;
-    if(Number.isFinite(event.target.valueAsNumber))data.gamma=event.target.valueAsNumber;
-    drawVelocityPlot(state.parameters,state.dataset,true);
+  const setVelocityOffset=event=>{
+    const observations=activeVelocity(state.dataset);
+    if(!observations)return;
+    const value=event.target.valueAsNumber;
+    if(!Number.isFinite(value)){event.target.value=displayGamma(observations);return;}
+    velocityOffsets.set(observations,value);
+    drawVelocityPlot(state.parameters,state.dataset);
   };
+  $('rv-gamma').onchange=setVelocityOffset;
+  $('rv-gamma-slider').oninput=setVelocityOffset;
   $('rv-rescale').onclick=()=>drawVelocityPlot(state.parameters,state.dataset,true);
   for(const el of document.querySelectorAll('.close-dialog'))el.addEventListener('click',()=>el.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',(e)=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
@@ -2127,7 +2150,7 @@ function bindEvents() {
   };
   bindExamplesPicker(loadExample);
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
-  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:state.dataset,quality:state.quality,mesh_target:meshOverride(),tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
+  $('save-button').onclick=()=>{if(!state.dataset){toast('Load observations first.');return;}download('phoebe-lab-session.json',JSON.stringify({schema:'phoebe-lab-session-v1',parameters:state.parameters,reset_parameters:state.fileDefaults,dataset:savedObservationDataset(),quality:state.quality,mesh_target:meshOverride(),tidal_phases:Number($('tidal-phases').value),radius_preview:sessionRadiusSpec??undefined},null,2));};
   $('export-button').onclick=()=>{
     if(!currentExact())return;
     const runtime=state.result.runtime || (colabNativeMode?'Colab native Python':'Browser WebAssembly');

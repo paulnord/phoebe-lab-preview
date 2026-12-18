@@ -9,9 +9,11 @@ Use the Colab native runtime for the joint fit. The original single-light-curve 
 - Inspect residuals by dataset. Each light curve can have a different filter and normalization, but the trial shares one orbit and stellar geometry. For a narrow eclipse or long integration, compare the solution at a finer native phase grid before interpreting small changes.
 - Reported uncertainty is a local diagnostic around the solution and is conditional on the selected model and error estimates. It is not a global search or a posterior distribution, and it does not account for uncertainty in a fixed dilution, passband, or exposure. A rank-deficient or bound-limited result is not a precise measurement.
 
+With RV observations loaded, use **Systemic velocity (γ)** directly under **Radial velocities** to move both model velocity curves up or down. Enter a precise value in km/s beside the slider. This only changes the RV comparison, not either star’s amplitudes, the light curve, or the saved best-fit result. A completed joint fit sets the displayed offset to its fitted γ; it still estimates that value automatically. With no RV observations, the preview stays centered at zero.
+
 Velocity predictions use the stars’ center-of-mass motion, not changes in line profiles during eclipses. Separate observing campaigns can require different radial-velocity zero points, changing orbital elements, additional light, or a temperature constraint. Treat a poor fit with these effects as a model limitation. Do not change the time standard, passband or units merely to obtain a lower score.
 
-Open **Parameters** after a completed fit to see its local 1σ standard errors beside the fitted values. The copied TSV, parameter JSON, and printable report carry those errors as well. A fixed or derived value does not get a fabricated error bar. The automatically profiled systemic velocity is reported without a standard error. If you move a slider or load different data, the updated snapshot does not retain uncertainties from the earlier fit.
+Open **Parameters** after a completed fit to see its local 1σ standard errors beside the fitted values. The copied TSV, parameter JSON, and printable report carry those errors as well. A fixed or derived value does not get a fabricated error bar. The automatically profiled systemic velocity is reported without a standard error. If you change a fitted model input or load different data, the updated snapshot does not retain uncertainties from the earlier fit.
 
 ## Try the built-in control
 

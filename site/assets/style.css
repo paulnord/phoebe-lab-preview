@@ -598,3 +598,12 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .joint-fit-errors dd { margin: 0; font-variant-numeric: tabular-nums; }
 #joint-teff-limits p { grid-column: 1 / -1; }
 @media (max-width: 520px) { #fit-dialog .joint-fieldset .import-columns.two { grid-template-columns: 1fr; } }
+
+/* RV comparison offset is display-only, independent of the model sliders. */
+.rv-gamma-controls{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(5rem,3fr) minmax(5rem,7rem);align-items:center;gap:.35rem .6rem;margin:.45rem 0}
+.rv-gamma-controls input{min-width:0;width:100%}
+.rv-gamma-controls p{grid-column:1/-1;margin:0}
+@media(max-width:460px){
+  .rv-gamma-controls{grid-template-columns:minmax(5rem,1fr) 6rem}
+  .rv-gamma-controls label{grid-column:1/-1}
+}

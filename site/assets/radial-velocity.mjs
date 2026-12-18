@@ -63,7 +63,7 @@ export function parseVelocity(text,dataset) {
 export function velocityPhase(x,observations,dataset,params) {
   let phase=x;
   if(observations.axis==='time'){
-    const dynamic=dataset.x_kind==='time';
+    const dynamic=dataset.x_kind==='time'||observations.use_shared_ephemeris===true;
     phase=(x-(dynamic?params.epoch:observations.reference_epoch))/(dynamic?params.period:observations.reference_period);
   }
   return phase-Math.floor(phase+.5);
@@ -72,17 +72,19 @@ export function velocityPhase(x,observations,dataset,params) {
 export function bindVelocityPlot(panel) {
   const liveCanvas=panel.querySelector('canvas'), primary=panel.querySelector('#rv-primary');
   const secondary=panel.querySelector('#rv-secondary');
-  let previousKey='', previousDataset, previousMeasurements, limit=0;
-  return function draw(params,dataset,rescale=false,start=-.5,render=null) {
+  let previousKey='', previousDataset, previousMeasurements, limit=0,gammaSpan=100;
+  return function draw(params,dataset,rescale=false,start=-.5,render=null,display={}) {
     const canvas=render?.canvas??liveCanvas;
     const {width,height}=render??canvas.getBoundingClientRect(), dpr=render?.dpr??(window.devicePixelRatio||1);
-    if(!width || !height || !dataset)return;
-    const observations=dataset.radial_velocity;
-    const gamma=observations?.gamma ?? 0;
+    if(!dataset)return;
+    const observations=display.observations??dataset.radial_velocity;
+    const gamma=observations?(display.gamma??observations.gamma??0):0;
     const rv=radialVelocities(params);
     if(!render){
       const key=[params.epoch,gamma,params.period,params.mass_ratio,params.primary_mass,params.inclination,params.eccentricity,params.omega,width,height,dpr,start].join('/');
-      if(previousDataset!==dataset || previousMeasurements!==observations || rescale)limit=0;
+      const changed=previousDataset!==dataset||previousMeasurements!==observations;
+      if(changed)gammaSpan=100;
+      if(changed || rescale)limit=0;
       else if(key===previousKey)return;
       previousKey=key;previousDataset=dataset;previousMeasurements=observations;
       const count=observations?.rows.reduce((n,row)=>n+Number(row[1]!=null)+Number(row[2]!=null),0) ?? 0;
@@ -91,13 +93,17 @@ export function bindVelocityPlot(panel) {
         : 'Model curves only';
       panel.querySelector('#rv-source').hidden=observations?.doi!=='10.1093/mnras/stt886';
       panel.querySelector('#rv-gamma-control').hidden=!observations;
-      panel.querySelector('#rv-gamma').value=gamma;
+      const number=panel.querySelector('#rv-gamma'), slider=panel.querySelector('#rv-gamma-slider');
+      number.value=gamma;
+      gammaSpan=Math.max(gammaSpan,Math.ceil(Math.abs(gamma)/50)*50||100);
+      slider.min=-gammaSpan;slider.max=gammaSpan;slider.value=gamma;
       panel.querySelector('#rv-clock').textContent=dataset.time_system || (Number.isFinite(dataset.provenance?.epoch_bjd_minus_2400000)?'BJD − 2400000':'the photometry time system');
       const scaleNote=panel.querySelector('#rv-mass-scale');
       if(scaleNote)scaleNote.textContent='model primary mass '+Number(params.primary_mass??1.2).toPrecision(4).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' M☉';
       primary.textContent=`Primary ${count ? "● " : ""}K₁ = ${rv.k1.toFixed(1)} km/s`;
       secondary.textContent=`Secondary ${count ? "▲ " : ""}K₂ = ${rv.k2.toFixed(1)} km/s`;
     }
+    if(!width||!height)return;
     const peak=Math.max(rv.k1,rv.k2)*(1+Math.abs(params.eccentricity*Math.cos(params.omega*Math.PI/180)));
     // Retain the vertical scale as velocities shrink so a period swipe is visible.
     let extent=Math.abs(gamma)+peak;

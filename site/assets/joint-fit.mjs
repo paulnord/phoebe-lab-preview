@@ -53,12 +53,12 @@ export function rvSeries(data, fallback) {
 }
 const formNumber=id=>$(id).value===''?null:$(id).valueAsNumber;
 const textLabel=(label,control)=>{const n=el('label',label);n.append(control);return n;};
-export function bindJointFit({native,modelBands,bandLabel,parseText,parseVelocity,dataset,params,selectedBand}) {
+export function bindJointFit({native,modelBands,bandLabel,parseText,parseVelocity,dataset,params,selectedBand,onVelocityChanged=()=>{}}) {
   const panel=$('joint-inputs'), list=$('joint-data-list'), fitScope=$('joint-fit-scope');
   let extras=[], ownRv=null, baseIdentity=null;
   panel.hidden=!native;
   $('joint-extra-parameters').hidden=!native;
-  if(!native)return {sync(){},reset(){},payload(){return {};},setPreset(){}};
+  if(!native)return {sync(){},reset(){},payload(){return {};},setPreset(){},velocityObservations:()=>dataset()?.radial_velocity,replaceVelocitySource(){}};
   const reset=()=>{
     extras=[];ownRv=null;baseIdentity=dataset();$('joint-rv-file').value='';$('joint-lc-file').value='';
     $('joint-use-rv').checked=false; $('joint-lc-sigma').value='';$('joint-base-sigma').value='';
@@ -67,9 +67,10 @@ export function bindJointFit({native,modelBands,bandLabel,parseText,parseVelocit
     for(const box of $('joint-extra-parameters').querySelectorAll('input[type=checkbox]'))box.checked=false;
     sync();
   };
-  const enabledRv=()=> $('joint-use-rv').checked && (ownRv ?? dataset()?.radial_velocity) || null;
+  const velocityObservations=()=>ownRv??dataset()?.radial_velocity;
+  const enabledRv=()=> $('joint-use-rv').checked && velocityObservations() || null;
   function sync() {
-    const d=dataset(), rv=ownRv??d?.radial_velocity;
+    const d=dataset(), rv=velocityObservations();
     const timestamped=[d,...extras].some(x=>x?.x_kind==='time')||enabledRv()?.axis==='time';
     for(const [id,disabled] of [['joint-fit-epoch',!timestamped],['joint-fit-mass',!enabledRv()]]){
       $(id).disabled=disabled;if(disabled)$(id).checked=false;
@@ -120,7 +121,7 @@ export function bindJointFit({native,modelBands,bandLabel,parseText,parseVelocit
       if(file.size>5e6)throw Error('Choose a file smaller than 5 MB.');
       const rv=parseVelocity((await file.text()).replace(/^\uFEFF/,''),{x_kind:'time'});
       if(base!==dataset()||event.target.files[0]!==file)return;
-      ownRv={...rv,source:file.name};$('joint-use-rv').checked=true;sync();
+      ownRv={...rv,source:file.name,use_shared_ephemeris:rv.axis==='time'};$('joint-use-rv').checked=true;sync();onVelocityChanged();
     }catch(e){if(base===dataset())$('joint-data-error').textContent=e.message;}
   };
   function payload(keys){
@@ -147,9 +148,10 @@ export function bindJointFit({native,modelBands,bandLabel,parseText,parseVelocit
     return {datasets,rv_datasets:rv,...(keys.includes('primary_teff')&&lo!==null?{primary_teff_bounds:[lo,hi]}:{})};
   }
   function setPreset({extraPhotometry=[],radialVelocity=null}={}) {
-    reset();extras=[...extraPhotometry];ownRv=radialVelocity;$('joint-use-rv').checked=!!radialVelocity;sync();
+    reset();extras=[...extraPhotometry];ownRv=radialVelocity;$('joint-use-rv').checked=!!radialVelocity;sync();onVelocityChanged();
   }
-  return {sync,reset,payload,setPreset};
+  function replaceVelocitySource(){ownRv=null;$('joint-rv-file').value='';sync();}
+  return {sync,reset,payload,setPreset,velocityObservations,replaceVelocitySource};
 }
 const keyNames={primary_teff:'Primary temperature (K)',primary_mass:'Primary mass (solar masses)',
   epoch:'Primary-eclipse epoch (days)',period:'Orbital period (days)',inclination:'Inclination (degrees)',
