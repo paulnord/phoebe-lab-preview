@@ -579,3 +579,22 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
   display:flex; flex-direction:column; gap:.32rem;
 }
 .compute-settings .mesh-control select { width:100%; min-width:0; box-sizing:border-box; }
+
+/* Joint fit is an optional workflow inside the existing Fit dialog. */
+#fit-dialog, #fit-result-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+#fit-dialog .joint-settings { margin: .8rem 0; border: 1px solid #dedbe8; border-radius: .6rem; padding: .75rem; }
+#fit-dialog .joint-settings > summary, #fit-result-dialog summary { cursor: pointer; font-weight: 650; }
+.joint-fieldset { min-width: 0; margin: .8rem 0; border: 1px solid #dedbe8; border-radius: .6rem; padding: .7rem; }
+.joint-fieldset legend { padding: 0 .25rem; font-weight: 650; }
+.joint-fieldset input[type=file] { max-width: 100%; }
+.joint-data-list { margin: .6rem 0; padding-left: 1rem; }
+.joint-data-list li { margin-bottom: .35rem; overflow-wrap: anywhere; }
+.joint-data-list button { margin-left: .35rem; }
+#fit-dialog .joint-check { display: flex; align-items: center; gap: .5rem; margin: .7rem 0; }
+#fit-dialog .joint-check input { width: auto; }
+#fit-result-body .joint-fit-chart { margin: .4rem 0 .9rem; padding: .5rem; border: 1px solid #dedbe8; border-radius: .45rem; }
+.joint-fit-chart svg { display: block; width: 100%; max-height: 280px; color: #514966; }
+.joint-fit-errors { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; }
+.joint-fit-errors dd { margin: 0; font-variant-numeric: tabular-nums; }
+#joint-teff-limits p { grid-column: 1 / -1; }
+@media (max-width: 520px) { #fit-dialog .joint-fieldset .import-columns.two { grid-template-columns: 1fr; } }

@@ -28,11 +28,12 @@ import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mj
 import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=mesh1';
 import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
 import {orbitSummary} from './orbit-summary.mjs';
+import {bindJointFit,lightSettings,renderFitSummary} from './joint-fit.mjs?v=027';
 const $ = (id) => document.getElementById(id);
 const colabNativeMode=nativeKernelRequired;
 if (colabNativeMode) {
   const label = document.querySelector('.model-toolbar .eyebrow');
-  if (label) label.textContent = 'DEV 0.2.6 · 21 FILTERS';
+  if (label) label.textContent = 'DEV 0.2.7 · 21 FILTERS';
 }
 import {hotPreview} from './hot-local-preview.mjs';
 import {jointHotEnabled, loadHotWidePreview, supportKey} from '../experiment/hot-wide/preview.mjs';
@@ -67,6 +68,7 @@ const limitsFor=(key,min,max,p)=>isHot(p) ? hotLimits[key] ?? [min,hotRadiusMax[
   : [min,p.semidetached&&isRadius(key) ? .50 : max];
 if(!applyColabRuntimeUI(document,colabNativeMode))
   applyBrowserWorkerDefaults(document,navigator.hardwareConcurrency);
+let jointFit;
 const DEFAULTS = {primary_mass:1.2,primary_teff:6300,contact:false,semidetached:false,donor:'primary',inclination:84.5,radius_primary:.21,radius_secondary:.17,fillout_factor:.25,temperature_ratio:.84,mass_ratio:.75,eccentricity:0,omega:90,period:1.8,epoch:0,distortion:false,irradiation:false};
 const KIC_TUNED = {inclination:87.9,radius_primary:.168,radius_secondary:.146,
   eccentricity:.268,omega:329,temperature_ratio:.935,mass_ratio:.84,
@@ -106,7 +108,7 @@ let g2837PreviewPreset=null,exampleCatalogReady=false;
 const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
-const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
+const cadenceLabel=()=>ou5Band(state.dataset)||state.dataset?.exposure_seconds?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
 // The 0.2.6 filter scorecard selects Direct in every band. Retain a validated
 // fallback where availability explicitly excludes it.
 const previewMethod=()=>{
@@ -136,7 +138,9 @@ const ou5Samples=ou5Previews(band=>{
 const matchesCurrentBand=r=>r && (r.passband??'Johnson:V')===selectedBand();
 const cadenceMatches=r=>ou5Band(state.dataset)
   ? r.integration_method==='per_exposure_gauss_legendre' && r.comparison?.exposure_seconds?.length===state.dataset.x.length
-  : (r.integration_seconds??0)===(state.dataset?.integration_seconds??0);
+  : state.dataset?.exposure_seconds
+    ? r.instantaneous_display===true
+    : (r.integration_seconds??0)===(state.dataset?.integration_seconds??0);
 let nativeFailureRevision=-1;
 const observationsOnly=()=>!!(state.dataset?.model_disabled || state.dataset?.native_preview_blocked);
 const modelBandUnchosen=()=>!!state.dataset?.observed_passband && !state.parameters.model_passband &&
@@ -280,6 +284,8 @@ function updateExportButtons(){
   const exact=!!currentExact();
   $('export-button').disabled=!exact;
   $('figure-export-button').disabled=!exact;
+  const fitResult=currentExact()?.fit;
+  $('fit-result-button').hidden=!(fitResult&&(fitResult.joint||fitResult.uncertainty));
   $('parameter-export-button').disabled=!state.dataset||examplesOnly();
   $('parameter-summary-button').disabled=!state.dataset||examplesOnly();
 }
@@ -961,7 +967,8 @@ function updateControlValues() {
   document.querySelector('[data-parameter="fillout_factor"]').hidden=!contact;
   const freeRadius=state.parameters.donor==='primary'?'radius_secondary':'radius_primary';
   const allowed=contact?new Set(['inclination','fillout_factor','temperature_ratio','mass_ratio']):semi?new Set(['inclination',freeRadius,'temperature_ratio','mass_ratio','period']):null;
-  for(const input of document.querySelectorAll('input[name=fit]'))input.closest('label').hidden=allowed?!allowed.has(input.value):input.value==='fillout_factor';
+  const expandedKeys=colabNativeMode?['primary_teff','epoch','primary_mass']:[];
+  for(const input of document.querySelectorAll('input[name=fit]'))input.closest('label').hidden=allowed?!(allowed.has(input.value)||expandedKeys.includes(input.value)):input.value==='fillout_factor';
   document.querySelector('input[name=fit][value="radius_primary"]').closest('label').querySelector('strong').textContent='Primary radius / separation';
   document.querySelector('input[name=fit][value="radius_secondary"]').closest('label').querySelector('strong').textContent='Secondary radius / separation';
   if(semi){
@@ -1298,6 +1305,12 @@ function startEngine() {
       if(!requestMatches(current,state.revision,modeOf(state.parameters)) || current.stopped){
         state.current=null;setBusy(false);requestModel('compute');return;
       }
+      if(current.expanded) {
+        // Do not adopt parameters if the remaining bands/RVs fail or the fit is stopped.
+        status('Fit search complete · calculating the final native curves','busy');
+        state.worker.postMessage({type:'continue',id:current.id});
+        return;
+      }
       state.parameters={...data.parameters};
       recordModel();
       current.revision=++state.revision;
@@ -1327,7 +1340,7 @@ function startEngine() {
         }
         state.worker.postMessage({type:'continue',id:current.id});
       };
-      if(requestMatches(current,state.revision,modeOf(state.parameters)) && !pointerHeld && !current.stopped &&
+      if(!current.expanded && requestMatches(current,state.revision,modeOf(state.parameters)) && !pointerHeld && !current.stopped &&
           (!colabNativeMode || (matchesCurrentBand(data) && cadenceMatches(data)))) {
         // The worker already scaled this partial curve to the observations.
         exactPartial={revision:current.revision,passband:data.passband,integration_seconds:data.integration_seconds,...compareDisplayCurve(data,normalizedData(),false)};
@@ -1357,6 +1370,12 @@ function startEngine() {
       state.current=null;
       setBusy(false);
       if(matches) {
+        if(current.expanded) {
+          state.parameters={...data.result.parameters};
+          recordModel();state.revision++;
+          Object.keys(zoomOptions).forEach(centerSlider);
+          updateControlValues();
+        }
         const preview=dragView;
         atmosphereRefusalRevision=-1;
         clearDisplay();exactPartial=null;state.result=data.result;
@@ -1376,7 +1395,7 @@ function startEngine() {
         if(data.result.source==='reused_geometry')text=`Exact PHOEBE · ${data.result.phases.length} phases · updated observation comparison`;
         if(data.result.source==='stored_exact')text=`Exact PHOEBE · ${data.result.phases.length} phases · saved reference for these settings`;
         if(data.result.source==='ou5_reference')text='Saved PHOEBE model · '+bandLabel(selectedBand())+' · 5,201 phases';
-        if(data.result.fit) {text=`Local fit complete · ${data.result.fit.objective_phases}-phase search · ${data.result.phases.length}-point curve · ${data.result.fit.evaluations} model evaluations · ${data.result.seconds.toFixed(1)} s`;toast(data.result.fit.converged?'Local fit completed. Inspect the residuals before accepting the model.':'The short fit reached its stopping limit. Inspect the residuals and starting values.');}
+        if(data.result.fit) {text=`${data.result.fit.joint?'Joint fit complete':'Local fit complete'} · ${data.result.fit.objective_phases}-phase search · ${data.result.phases.length}-point curve · ${data.result.fit.evaluations} model evaluations · ${data.result.seconds.toFixed(1)} s`;toast(data.result.fit.converged?'Local fit completed. Inspect the residuals before accepting the model.':'The short fit reached its stopping limit. Inspect the residuals and starting values.');}
         if(data.result.mesh_target)text+=' · mesh '+data.result.mesh_target.toLocaleString('en-US');
         status(text);drawPlots();updateStats();
         scheduleOrbitSurface();
@@ -1434,7 +1453,7 @@ function startEngine() {
   state.worker.postMessage({type:'initialize'});
 }
 
-function requestModel(type='compute',fit=[]) {
+function requestModel(type='compute',fit=[],expanded={}) {
   clearTimeout(computeTimer);
   if(examplesOnly()){labelCurve(unavailableReason());if(bandUnavailable()&&!observationsOnly()){status(unavailableReason());return;}status(state.dataset?.saved_starter?'Saved PHOEBE starter · not a live fit.':'Published observations only.','ready');return;}
   if(fitBandMismatch() && type!=='compute'){toast('Choose the observed filter before fitting.');return;}
@@ -1453,7 +1472,7 @@ function requestModel(type='compute',fit=[]) {
   updateExportButtons();updateStats();drawPlots();
   const id=++state.request;
   const plotCount=type==='fit' ? 513 : plotPhases();
-  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation};state.queued=false;setBusy(true,type==='fit');
+  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation,expanded:!!expanded.datasets};state.queued=false;setBusy(true,type==='fit');
   const location=colabNativeMode?'in Colab’s native Python runtime':'in this browser';
   status(type==='fit'?`Fitting selected parameters ${location}…`:`Computing ${state.quality} model ${location}…`,'busy');
   clearInterval(elapsedTimer);
@@ -1469,7 +1488,7 @@ function requestModel(type='compute',fit=[]) {
       }
     },1000);
   }
-  state.worker.postMessage({type,id,progressive:true,payload:{parameters:{...state.parameters},dataset:state.dataset,quality:state.quality,mesh_target:meshOverride(),plot_phases:plotCount,workers:selectedBand()!=='Johnson:V'?1:Number($('surface-workers').value),fit_phases:Number($('fit-phases').value),fit}});
+  state.worker.postMessage({type,id,progressive:true,payload:{parameters:{...state.parameters},dataset:state.dataset,quality:state.quality,mesh_target:meshOverride(),plot_phases:plotCount,workers:selectedBand()!=='Johnson:V'?1:Number($('surface-workers').value),fit_phases:Number($('fit-phases').value),fit,...expanded}});
 }
 
 // Keep the saved fit's brightness offset; put it on the same median flux
@@ -1779,14 +1798,14 @@ function updateStats() {
   const live=timingRevision===state.revision ? liveTiming : null;
   const c=current?.comparison;$('rms-stat').textContent=c?c.rms.toFixed(4):'—';$('chi-stat').textContent=c?.reduced_chi2!=null?c.reduced_chi2.toFixed(2):'—';
   const wfc=c?.weighted_rms_mag;
-  $('chi-note').textContent=Number.isFinite(wfc)?'Weighted RMS '+wfc.toFixed(5)+' mag':!current && live?'Waiting for completed PHOEBE result':c?.reduced_chi2!=null?'Uses measurement errors':'Add errors to estimate χ²';
+  $('chi-note').textContent=Number.isFinite(wfc)?'Weighted RMS '+wfc.toFixed(5)+' mag':!current && live?'Waiting for completed PHOEBE result':current?.fit?.joint?'Main light curve only · see Fit results':c?.reduced_chi2!=null?'Uses measurement errors':'Add errors to estimate χ²';
 }
 
 function installDataset(dataset,parameters=null,session=null) {
   validateDataset(dataset);
   sessionRadiusSpec=sessionRadiusCalibration(session?.radiusPreview);
   predictSessionRadius=sessionRadiusSpec && makeSemiRadiusPredictor(sessionRadiusSpec);
-  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;linearResidualLimit=null;
+  $('rv-error').textContent='';exampleRequest++;clearDisplay();exactPartial=null;previousExact=null;latestCompleted=null;latestFit=null;previousReference=null;exactHistory.clear();state.dataset=dataset;linearResidualLimit=null;jointFit?.reset();
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
   const baseline = session?.restore ? session.baseline : parameters;
@@ -1841,6 +1860,10 @@ function validateDataset(d) {
   if(!['time','phase'].includes(d.x_kind)||!['flux','magnitude'].includes(d.y_kind))throw Error('Choose the coordinate and brightness formats.');
   if(!d.x.every(Number.isFinite)||!d.y.every(Number.isFinite))throw Error('Some selected data values are missing or non-numeric.');
   if(d.y_kind==='flux'&&d.y.some(v=>v<=0))throw Error('Flux values must be greater than zero.');
+  if(d.integration_seconds!=null&&(!Number.isFinite(d.integration_seconds)||d.integration_seconds<0))throw Error('Exposure time must be nonnegative.');
+  if(d.third_light_fraction!=null&&(!Number.isFinite(d.third_light_fraction)||d.third_light_fraction<0||d.third_light_fraction>=1))throw Error('Third light must be between zero and less than one.');
+  if(d.exposure_seconds!=null&&(!Array.isArray(d.exposure_seconds)||d.exposure_seconds.length!==d.x.length||
+    d.exposure_seconds.some(v=>!Number.isFinite(v)||v<0)))throw Error('Exposure durations must match the observations and be nonnegative.');
   if(ou5Band(d) && (!Array.isArray(d.exposure_seconds) || d.exposure_seconds.length!==d.x.length ||
      d.exposure_seconds.some(t=>!Number.isFinite(t)||t<=0)))throw Error('Missing Ou 5 exposure times. Reload the WFC example.');
   if(d.saved_starter){
@@ -1885,7 +1908,13 @@ function prepareImport(parsed,name) {
     parsed.headers.forEach((h,i)=>select.add(new Option(h,String(i))));
   }
   $('import-passband').value='';
-  $('x-column').value='0';$('y-column').value='1';$('sigma-column').value=parsed.headers.length>=3?'2':'none';
+  $('import-instrument').hidden=!colabNativeMode;
+  $('import-integration-seconds').value='0';$('import-third-light').value='0';
+  const exposures=$('import-exposure-column');
+  exposures.replaceChildren(new Option('No duration column','none'),...parsed.headers.map((h,i)=>new Option(h,i)));
+  const ex=parsed.headers.findIndex(h=>/^(exposure[ _-]?seconds|integration[ _-]?seconds|exptime)$/i.test(h.trim()));
+  exposures.value=ex>=0?String(ex):'none';
+  $('x-column').value='0';$('y-column').value='1';$('sigma-column').value=parsed.headers.length>=3&&ex!==2?'2':'none';
   const first=Number(parsed.rows[0]?.cells[0]);$('x-kind').value=/phase/i.test(parsed.headers[0])||Math.abs(first)<=2?'phase':'time';
   $('y-kind').value=/mag/i.test(parsed.headers[1])?'magnitude':'flux';
   $('import-period').value=DEFAULTS.period;$('import-epoch').value=$('x-kind').value==='time'?first:DEFAULTS.epoch;
@@ -1935,7 +1964,52 @@ async function loadExample(notify=true) {
     if(notify)toast('Loaded '+(tuned?'the tuned KIC 4544587 example':data.name)+'.');
   }catch(e){if(id===exampleRequest)toast(cleanError(e));}
 }
+async function prepJointPresets() {
+  const specs=[
+    ['joint-native-preset','joint-fit-demo.json',true],
+    ['joint-v570-preset','v570-per-joint.json',false],
+  ];
+  for(const [id,file,simulated] of specs) {
+    (async()=>{
+      const response=await fetch(new URL('../examples/'+file,import.meta.url));
+      if(!response.ok)return;
+      const recipe=await response.json();
+      if(!recipe.parameters||!Array.isArray(recipe.datasets)||!recipe.datasets.length||!Array.isArray(recipe.rv_datasets))return;
+      const button=$(id);button.hidden=false;
+      button.onclick=()=>{
+        $('joint-data-error').textContent='';
+        try{
+          const p={...DEFAULTS,...recipe.parameters},lc=recipe.datasets.map(item=>({
+            ...item,name:item.name??item.label??'Photometry',synthetic:simulated,
+            epoch:p.epoch,period:p.period,provenance:item.provenance??recipe.provenance,
+          }));
+          for(const d of lc)validateDataset(d);
+          const axis=recipe.rv_datasets[0]?.x_kind;
+          if(recipe.rv_datasets.some(d=>d.x_kind!==axis))throw Error('The example velocity table has inconsistent coordinates.');
+          const rv={axis,gamma:0,source:recipe.name??(simulated?'Simulated velocities':'Published velocities'),rows:[]};
+          for(const d of recipe.rv_datasets){
+            if(!['primary','secondary'].includes(d.component))throw Error('The example velocity component is invalid.');
+            d.x.forEach((x,i)=>{const row=[x,null,null,null,null];const n=d.component==='primary'?1:2;row[n]=d.y[i];row[n+2]=d.sigma?.[i]??null;rv.rows.push(row);});
+          }
+          if(rv.rows.length)validateVelocity(rv);
+          if(rv.rows.length&&axis===lc[0].x_kind) lc[0].radial_velocity=rv;
+          installDataset(lc[0],p);
+          jointFit.setPreset({extraPhotometry:lc.slice(1),radialVelocity:rv.rows.length?rv:null});
+          if(Array.isArray(recipe.fit)){
+            for(const box of $('fit-form').querySelectorAll('input[name=fit]'))box.checked=recipe.fit.includes(box.value)&&!box.disabled;
+            jointFit.sync();
+          }
+          $('fit-dialog').close();
+          toast((simulated?'Simulated':'Published')+' joint-fit example loaded. Open Fit selected parameters to run it.');
+        }catch(e){$('joint-data-error').textContent=cleanError(e);}
+      };
+    })().catch(()=>{});
+  }
+}
 function bindEvents() {
+  jointFit=bindJointFit({native:colabNativeMode,modelBands:[...MODEL_BANDS].sort(compareBandLabels),bandLabel,parseText,parseVelocity,
+    dataset:()=>state.dataset,params:()=>state.parameters,selectedBand});
+  if(colabNativeMode)prepJointPresets();
   $('fullscreen-button').onclick=toggleFullscreen;
   $('window-button').onclick=openFullWindow;
   document.addEventListener('fullscreenchange',syncFullscreenButton);
@@ -2160,16 +2234,40 @@ function bindEvents() {
       const read=(row,col)=>{const value=row.cells[col];if(value===undefined||value.trim()===''||!Number.isFinite(Number(value)))throw Error(`Row ${row.line} has an invalid value in column ${col+1}.`);return Number(value);};
       for(const row of parsedFile.rows){d.x.push(read(row,xc));d.y.push(read(row,yc));if(d.sigma)d.sigma.push(read(row,Number(sc)));}
       d.observed_passband=$('import-passband').value||null;
+      if(colabNativeMode){
+        const exposure=$('import-integration-seconds').valueAsNumber;
+        Object.assign(d,lightSettings(Number.isNaN(exposure)?0:exposure,$('import-third-light').valueAsNumber||0));
+        const ec=$('import-exposure-column').value;
+        if(ec!=='none'){
+          if(exposure>0)throw Error('Select an exposure column or enter a constant exposure, not both.');
+          if([String(xc),String(yc),sc].includes(ec))throw Error('Choose a separate column for exposure time.');
+          d.exposure_seconds=parsedFile.rows.map(row=>read(row,Number(ec)));
+        }
+      }
       if(parsedFile.comments)d.comments=parsedFile.comments;
       installDataset(d);$('import-dialog').close();toast(`Loaded ${d.x.length} observations.`);
     }catch(error){$('import-error').textContent=cleanError(error);}
   };
-  $('fit-button').onclick=()=>{$('fit-error').textContent='';$('fit-dialog').showModal();};
+  $('fit-button').onclick=()=>{$('fit-error').textContent='';jointFit.sync();$('fit-dialog').showModal();};
+  $('fit-result-button').onclick=()=>{const fit=currentExact();if(!fit?.fit)return;renderFitSummary(fit,bandLabel);$('fit-result-dialog').showModal();};
+  $('fit-result-export').onclick=()=>{const result=currentExact();if(!result?.fit)return;download('phoebe-fit-diagnostics.json',JSON.stringify({
+    parameters:result.parameters,fit:result.fit,photometry:result.photometry,radial_velocity:result.radial_velocity},null,2));};
   $('fit-inclination-only').onclick=()=>{
     if(state.busy){$('fit-error').textContent='Wait for the current model to finish.';return;}
     $('fit-dialog').close();requestModel('fit',['inclination']);
   };
-  $('fit-form').onsubmit=(e)=>{e.preventDefault();const keys=[...document.querySelectorAll('input[name=fit]:checked')].filter(x=>!x.closest('label').hidden).map(x=>x.value);if(!keys.length){$('fit-error').textContent='Select at least one parameter.';return;}if(keys.includes('omega') && state.parameters.eccentricity===0 && !keys.includes('eccentricity')){$('fit-error').textContent='Also select eccentricity to fit periastron angle from a circular orbit.';return;}if(state.busy){$('fit-error').textContent='Wait for the current model to finish.';return;}$('fit-dialog').close();requestModel('fit',keys);};
+  $('fit-form').onsubmit=e=>{
+    e.preventDefault();
+    const keys=[...document.querySelectorAll('input[name=fit]:checked')].filter(x=>!x.disabled&&!x.closest('[hidden]')).map(x=>x.value);
+    try{
+      if(!keys.length)throw Error('Select at least one parameter.');
+      if(keys.includes('omega')&&state.parameters.eccentricity===0&&!keys.includes('eccentricity'))
+        throw Error('Also select eccentricity to fit periastron angle from a circular orbit.');
+      if(state.busy)throw Error('Wait for the current model to finish.');
+      const expanded=jointFit.payload(keys);
+      $('fit-dialog').close();requestModel('fit',keys,expanded);
+    }catch(error){$('fit-error').textContent=cleanError(error);}
+  };
   $('light-curve').addEventListener('pointermove',(e)=>{
     const canvas=$('light-curve'),c=canvas.chart;if(!c||!c.data.phase.length)return;
     const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;

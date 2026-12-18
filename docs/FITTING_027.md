@@ -1,0 +1,22 @@
+# Joint fitting in PHOEBE Lab 0.2.7
+
+Use the Colab native runtime for the joint fit. The original single-light-curve workflow is still available.
+
+- Load your first light curve and open **Fit selected parameters → Fit multiple light curves and radial velocities** to add more light curves and radial velocities. Use the same orbital phase convention, or the same day and time standard for all timestamped series. A phase-only file cannot constrain the epoch.
+- Choose the observed passband of each photometric series. Each retains its own flux scale, exposure time and third-light fraction. Give the exposure in seconds, not the gap between measurements. Use zero where there is no correction to apply; do not guess the dilution just to improve the residuals.
+- Enter velocities and errors in km/s, and distinguish the two stars. When combining velocities and light curves, supply either actual point errors or an explicit representative error for each series. Units and error weights matter: a large dataset is not automatically the more precise one.
+- Begin by fitting a few parameters, not all of them. Set the primary temperature from spectroscopy or a published value when available. An opt-in temperature fit uses the temperature ratio for the second star; normalized flux in multiple bands still does not necessarily fix both absolute temperatures independently.
+- Inspect residuals by dataset. Each light curve can have a different filter and normalization, but the trial shares one orbit and stellar geometry. For a narrow eclipse or long integration, compare the solution at a finer native phase grid before interpreting small changes.
+- Reported uncertainty is a local diagnostic around the solution and is conditional on the selected model and error estimates. It is not a global search or a posterior distribution, and it does not account for uncertainty in a fixed dilution, passband, or exposure. A rank-deficient or bound-limited result is not a precise measurement.
+
+Velocity predictions use the stars’ center-of-mass motion, not changes in line profiles during eclipses. Separate observing campaigns can require different radial-velocity zero points, changing orbital elements, additional light, or a temperature constraint. Treat a poor fit with these effects as a model limitation. Do not change the time standard, passband or units merely to obtain a lower score.
+
+## Try the built-in control
+
+In the same fit dialog, choose **Load simulated joint-fit demo**. It loads Johnson V, Johnson B (120-second integrations), and both simulated velocity series. Reopen the fit dialog and run the selected epoch and mass-ratio fit. Open **Fit results** to inspect the separate model curves and residuals or save the diagnostic JSON. The values used to generate the control are q=0.933 and systemic velocity +23 km/s; the starting q is 0.91 and the epoch starts 0.008 d late.
+
+An automated Chromium run using the real Colab launcher and a native PHOEBE 2.5.4 kernel finished the four-series fit, exported diagnostic JSON, and recovered q=0.933001, systemic velocity +23.000 km/s, and the input epoch within 8 seconds. This verifies wiring and a controlled calculation, not accuracy on measured stars. Tests do not imply that the hosted Colab service itself was exercised.
+
+```sh
+python -m pytest -q tests/test_joint_fit.py tests/test_colab_lab.py
+```

@@ -696,7 +696,7 @@ def surface_mesh(payload):
     return _cached_orbit_surface(values, requested)
 
 
-def _cadence_average(phases, flux, at, dataset, p):
+def _cadence_average(phases, flux, at, dataset, p, *, exposure_seconds=None):
     """Centered boxcar over the periodic piecewise-linear native curve, including the seam.
 
     Integrate on the actual (possibly uneven) progressive grid. Keep cached native
@@ -705,9 +705,13 @@ def _cadence_average(phases, flux, at, dataset, p):
     seconds = dataset.get("integration_seconds", 0.)
     if not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
         raise ValueError("A finite nonnegative integration time in seconds is required.")
-    if seconds == 0:
+    if exposure_seconds is not None:
+        seconds = exposure_seconds
+    np_seconds = np.asarray(seconds)
+    resolved = np_seconds / (86400. * p["period"]) > 1.e-10
+    if not np.any(resolved):
         return flux if at is phases else np.interp(at, phases, flux)
-    duration = seconds / (86400. * p["period"])
+    duration = np.where(resolved, np_seconds / (86400. * p["period"]), 1.)
     step = np.diff(phases)
     if np.any(step <= 0) or not np.isclose(phases[-1]-phases[0], 1.):
         raise ValueError("Cadence averaging requires a complete native orbit.")
@@ -721,12 +725,19 @@ def _cadence_average(phases, flux, at, dataset, p):
         dx = phase-phases[j]
         return cycles*area[-1] + area[j] + dx*(flux[j] + .5*dx*slope[j])
 
-    return (primitive(at + .5*duration) - primitive(at - .5*duration))/duration
+    averaged = (primitive(at + .5*duration) - primitive(at - .5*duration))/duration
+    return averaged if np.all(resolved) else np.where(resolved, averaged, np.interp(at, phases, flux))
 
 
 def _comparison(phases, flux, dataset, p, fitted_count=0, *, sort=True):
-    x, y, sigma = observations(dataset, p, sort=sort)
-    predicted = _cadence_average(phases, flux, x, dataset, p)
+    x, y, sigma = observations(dataset, p, sort=False)
+    order = np.argsort(x, kind="stable") if sort else None
+    individual = _exposure_at(dataset, order, len(x))
+    if order is not None:
+        x, y = x[order], y[order]
+        sigma = None if sigma is None else sigma[order]
+    predicted = _cadence_average(phases, _diluted_flux(flux, dataset), x, dataset, p,
+                                 exposure_seconds=individual)
     weights = np.ones_like(y) if sigma is None else 1.0 / sigma ** 2
     normalization = float(np.sum(weights * y * predicted) / np.sum(weights * predicted ** 2))
     predicted *= normalization
@@ -833,8 +844,9 @@ def compute(payload):
 
 def _curve_result(p, quality, phases, flux, dataset, started, fitted_count=0):
     comparison = _comparison(phases, flux, dataset, p, fitted_count)
-    return _curve_metadata(p, quality, phases, dataset, started, comparison,
-                           _cadence_average(phases, flux, phases, dataset, p) * comparison["normalization"])
+    display_dataset = (dict(dataset, integration_seconds=0.) if dataset.get("exposure_seconds") is not None else dataset)
+    curve = _cadence_average(phases, _diluted_flux(flux, dataset), phases, display_dataset, p)
+    return _curve_metadata(p, quality, phases, dataset, started, comparison, curve * comparison["normalization"])
 
 
 def _ou5_result(p, quality, dataset, started, count):
@@ -857,8 +869,11 @@ def _curve_metadata(p, quality, phases, dataset, started, comparison, curve):
         **({"passband_sha256": _ensure_matched_band(p["_matched_passband"], p.get("_ou5", False))} if "_matched_passband" in p else {}),
         "quality": quality, "mesh_target": _mesh_target(p, quality), "phases": phases.tolist(),
         "model": curve.tolist(),
-        **({"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}
+        **({"integration_method": "per_observation_periodic_linear_boxcar", "instantaneous_display": True}
+           if dataset.get("exposure_seconds") is not None else
+           {"integration_seconds": dataset["integration_seconds"], "integration_method": "periodic_linear_boxcar"}
            if dataset.get("integration_seconds") else {}),
+        **({"third_light_fraction": dataset["third_light_fraction"]} if dataset.get("third_light_fraction") else {}),
         "comparison": comparison, "seconds": time.perf_counter() - started,
         "engine": f"PHOEBE {phoebe.__version__}",
     }
@@ -997,6 +1012,195 @@ def worker_flux(payload):
     return _phase_flux(values, payload["quality"], tuple(payload["indices"])).tolist()
 
 
+def _diluted_flux(flux, dataset):
+    """Third light is a fraction of the model's median instantaneous total."""
+    fraction = dataset.get("third_light_fraction", 0.)
+    if (type(fraction) not in (int, float) or not math.isfinite(fraction)
+            or not 0. <= fraction < 1.):
+        raise ValueError("Third light must be a finite fraction from zero to less than one.")
+    if fraction == 0.:
+        return flux
+    return flux + np.median(flux) * fraction / (1. - fraction)
+
+
+def _exposure_at(dataset, phase_order, n):
+    exposures = dataset.get("exposure_seconds")
+    if exposures is None:
+        return None
+    try:
+        exposures = np.asarray(exposures, dtype=float)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Exposure durations must be finite, nonnegative seconds.") from error
+    if exposures.shape != (n,) or np.any(exposures < 0.) or not np.isfinite(exposures).all():
+        raise ValueError("Supply one finite, nonnegative exposure duration per observation.")
+    return exposures if phase_order is None else exposures[phase_order]
+
+
+def _fit_lc_states(payload, initial, legacy):
+    data = payload.get("datasets", [legacy])
+    rv = payload.get("rv_datasets", [])
+    if not isinstance(data, list) or not 1 <= len(data) <= 8 or any(not isinstance(d, dict) for d in data):
+        raise ValueError("A fit needs one to eight light curve datasets.")
+    if not isinstance(rv, list) or len(rv) > 8 or any(not isinstance(d, dict) for d in rv):
+        raise ValueError("Supply no more than eight radial velocity series.")
+    states = []
+    is_joint = "datasets" in payload or bool(rv)
+    for d in data:
+        p = dict(initial)
+        if is_joint:
+            band = d.get("observed_passband") or (d.get("native_passband") or "Johnson:V" if d.get("synthetic") else None)
+            if band not in MODEL_BANDS:
+                raise ValueError("Label every light curve with its exact supported observed passband.")
+            p["model_passband"] = band
+            _check_native_passband(d, p)
+        x, _, sigma = observations(d, p, sort=False)
+        _exposure_at(d, None, len(x))
+        _diluted_flux(np.array([1.]), d)
+        states.append((d, p, sigma))
+    rvmd = [(d, *_rv_observations(d, initial, sort=False)) for d in rv]
+    weighted = [x[2] is not None for x in states] + [x[3] is not None for x in rvmd]
+    if any(weighted) and not all(weighted) or rv and not all(weighted):
+        raise ValueError("Provide positive uncertainties for every series in a weighted or joint RV fit.")
+    return states, rvmd, bool(weighted and all(weighted)), is_joint
+
+
+def _rv_observations(dataset, p, *, sort):
+    component = dataset.get("component")
+    if component not in {"primary", "secondary"} or dataset.get("x_kind", "phase") not in {"phase", "time"}:
+        raise ValueError("Label each RV series with a star and phase or time coordinates.")
+    x, y = (np.asarray(dataset.get(key, []), dtype=float) for key in ("x", "y"))
+    if x.ndim != 1 or x.shape != y.shape or not 3 <= len(x) <= 5000:
+        raise ValueError("Supply 3 to 5,000 matching coordinates and velocities per RV series.")
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("RV times and velocities must be finite.")
+    sigma = dataset.get("sigma")
+    sigma = None if sigma is None else np.asarray(sigma, dtype=float)
+    if sigma is not None and (sigma.shape != y.shape or not np.isfinite(sigma).all() or np.any(sigma <= 0.)):
+        raise ValueError("Each RV uncertainty must be finite and greater than zero.")
+    phase = (x - p["epoch"]) / p["period"] if dataset.get("x_kind") == "time" else x
+    phase = (phase + .5) % 1. - .5
+    if not sort:
+        return phase, y, sigma
+    order = np.argsort(phase, kind="stable")
+    return phase[order], y[order], None if sigma is None else sigma[order]
+
+
+def _native_rv_bundle():
+    b = phoebe.default_binary()
+    b.flip_constraint("mass@primary", solve_for="sma@binary")
+    b.add_dataset("rv", compute_phases=np.linspace(-.5, .5, 513), dataset="joint_rv")
+    b.set_value_all("rv_method", value="dynamical")
+    return b
+
+
+def _native_orbital_velocities(bundle, p, phases=None):
+    phases = np.linspace(-.5, .5, 513) if phases is None else np.asarray(phases, dtype=float)
+    # PHOEBE uses the same superior-conjunction phase zero as the light-curve models.
+    b = bundle
+    for qualifier, component, key in (
+        ("mass", "primary", "primary_mass"), ("period", "binary", "period"),
+        ("q", "binary", "mass_ratio"), ("incl", "binary", "inclination"),
+        ("ecc", "binary", "eccentricity"), ("per0", "binary", "omega"),
+    ):
+        b.set_value(qualifier, component=component, value=p[key])
+    # The RV-only bundle uses a detached placeholder geometry. Its default
+    # one-solar-radius stars can overflow at short P although the actual stellar
+    # model passes its own checks. Dynamical velocities are independent of these
+    # dummy radii; keep checks enabled and choose a safe fractional radius.
+    sma = b.get_value("sma", component="binary", context="component")
+    for star in ("primary", "secondary"):
+        b.set_value("requiv", component=star, context="component", value=.06 * sma)
+    b.set_value("compute_phases", dataset="joint_rv", context="dataset", value=phases)
+    try:
+        b.run_compute(model="joint_orbit", overwrite=True, progressbar=False)
+        velocity = {star: np.asarray(b.get_value("rvs", dataset="joint_rv", component=star,
+                                                  model="joint_orbit", unit="km/s"), dtype=float)
+                    for star in ("primary", "secondary")}
+    except Exception as error:
+        raise ValueError("PHOEBE could not compute orbital velocities: " + str(error)[:500]) from error
+    if any(v.shape != phases.shape or not np.isfinite(v).all() for v in velocity.values()):
+        raise ValueError("PHOEBE returned invalid orbital velocities.")
+    return phases, velocity
+
+
+def _joint_rv_compare(rvmd, phases, velocity, p, *, sort, plot_grid=None):
+    """Profile one shared systemic velocity; do not fit instrument offsets."""
+    rows, numer, denom = [], 0., 0.
+    for d, *_ in rvmd:
+        x, y, sigma = _rv_observations(d, p, sort=sort)
+        v = velocity[d["component"]]
+        mu = np.interp(x, phases, v)
+        w = (1. / sigma) ** 2
+        numer += float(np.dot(w, y - mu))
+        denom += float(np.sum(w))
+        rows.append((d, x, y, sigma, mu, v))
+    gamma = numer / denom
+    out = []
+    for d, x, y, sigma, mu, v in rows:
+        residual = y - (mu + gamma)
+        curve_x = phases if plot_grid is None else plot_grid
+        curve = v if plot_grid is None else np.interp(plot_grid, phases, v)
+        out.append({"label": d.get("label") or d["component"].capitalize(),
+                    "component": d["component"], "phase": x.tolist(), "velocity": y.tolist(),
+                    "sigma": sigma.tolist(), "model_at_data": (mu + gamma).tolist(),
+                    "residual": residual.tolist(), "rms": float(np.sqrt(np.mean(residual ** 2))),
+                    "phases": curve_x.tolist(), "model": (curve + gamma).tolist()})
+    return out, gamma
+
+
+def _joint_flux(band_states, p, quality, phases):
+    """Reuse one ordinary bundle set per band for the duration of this fit only."""
+    global _bundle, _contact_bundle, _semi_bundles, _ordinary_band
+    band = p.get("model_passband", "Johnson:V")
+    saved = _bundle, _contact_bundle, _semi_bundles, _ordinary_band
+    _bundle, _contact_bundle, _semi_bundles, _ordinary_band = band_states.get(band, (None, None, {}, band))
+    try:
+        return _physical_flux(p, quality, phases=phases)[1]
+    finally:
+        band_states[band] = _bundle, _contact_bundle, _semi_bundles, _ordinary_band
+        _bundle, _contact_bundle, _semi_bundles, _ordinary_band = saved
+
+
+def _fit_uncertainty(result, jac, physical, x, lo, hi, keys, *, known_noise, cost, dof):
+    """First-order local sensitivity, not a posterior."""
+    output = {"status": "unavailable", "method": "local_linearized",
+              "parameters": list(keys), "standard_errors": None, "correlation": None,
+              "rank": None, "noise": "provided_sigma" if known_noise else "residual_scale"}
+
+    def fail(reason):
+        output["reason"] = reason
+        return output
+
+    if not result.success:
+        return fail("The local optimizer did not converge.")
+    if dof <= 0:
+        return fail("Not enough independent observations for these parameters.")
+    if np.any(np.minimum(x - lo, hi - x) <= 2.e-6 * (hi - lo)):
+        return fail("One or more fitted parameters reached a bound.")
+    norms = np.linalg.norm(jac, axis=0)
+    if not np.isfinite(norms).all() or np.any(norms == 0.):
+        return fail("At least one selected parameter has zero or invalid local sensitivity.")
+    _, singular, vt = np.linalg.svd(jac / norms, full_matrices=False)
+    rank = int(np.count_nonzero(singular > 1.e-6 * singular[0]))
+    output["rank"] = rank
+    if rank < len(keys):
+        return fail("The selected parameters are not independently constrained by these data.")
+    inv = vt.T / (norms[:, None] * singular[None, :])
+    covariance = physical @ (inv @ inv.T) @ physical.T
+    if not known_noise:
+        if cost <= 0.:
+            return fail("Uncertainties were not supplied and no residual noise could be estimated.")
+        covariance *= cost / dof
+    errors = np.sqrt(np.diag(covariance))
+    if np.any(errors <= 0.) or not np.isfinite(errors).all():
+        return fail("The local covariance did not yield finite positive errors.")
+    corr = np.clip(covariance / np.outer(errors, errors), -1., 1.)
+    if not np.isfinite(corr).all():
+        return fail("The local covariance did not yield a finite correlation matrix.")
+    output.update(status="available", standard_errors=errors.tolist(), correlation=corr.tolist())
+    return output
+
+
 def _fit_parameters(payload):
     from scipy.optimize import brentq, least_squares
     initial = parameters(payload.get("parameters", {}))
@@ -1008,24 +1212,33 @@ def _fit_parameters(payload):
     phases = np.linspace(-.5, .5, count)
     steps = {"inclination": .025, "radius_primary": .0002, "radius_secondary": .0002,
              "temperature_ratio": .0005, "mass_ratio": .002, "eccentricity": .0002,
-             "omega": .1, "period": initial["period"] * .0002, "fillout_factor": .0005}
+             "omega": .1, "period": initial["period"] * .0002, "fillout_factor": .0005,
+             "primary_teff": 8., "primary_mass": .002, "epoch": initial["period"] / (10 * (count - 1))}
     if not keys or len(set(keys)) != len(keys) or not set(keys) <= steps.keys():
         raise ValueError("Select one or more distinct slider parameters.")
     if "omega" in keys and initial["eccentricity"] == 0 and "eccentricity" not in keys:
         raise ValueError("To fit periastron angle at zero eccentricity, also select eccentricity.")
+    extra = {"primary_teff", "epoch", "primary_mass"}
     if initial["contact"]:
-        allowed = {"inclination", "fillout_factor", "temperature_ratio", "mass_ratio", "period"}
+        allowed = {"inclination", "fillout_factor", "temperature_ratio", "mass_ratio", "period"} | extra
         if not set(keys) <= allowed:
-            raise ValueError("Contact fits use inclination, fill-out, temperature ratio, mass ratio or period.")
+            raise ValueError("Select parameters available for a circular contact binary.")
     if initial["semidetached"]:
         free_radius = "radius_secondary" if initial["donor"] == "primary" else "radius_primary"
-        allowed = {"inclination", free_radius, "temperature_ratio", "mass_ratio", "period"}
+        allowed = {"inclination", free_radius, "temperature_ratio", "mass_ratio", "period"} | extra
         if not set(keys) <= allowed:
-            raise ValueError("Semi-detached fits use inclination, the free-star radius, temperature ratio, mass ratio or period.")
+            raise ValueError("Select parameters available for a circular semi-detached binary.")
     dataset = payload["dataset"]
-    _, _, sigma = observations(dataset, initial, sort=False)
-    if "period" in keys and dataset.get("x_kind") == "time":
-        baseline = max(initial["period"], np.max(np.abs(np.asarray(dataset["x"]) - initial["epoch"])))
+    lc_states, rv_states, known_noise, joint = _fit_lc_states(payload, initial, dataset)
+    sigma = lc_states[0][2]
+    timestamps = [d for d, *_ in [*lc_states, *rv_states] if d.get("x_kind") == "time"]
+    if "epoch" in keys and not timestamps:
+        raise ValueError("Fitting epoch requires at least one timestamped dataset.")
+    if "primary_mass" in keys and not rv_states:
+        raise ValueError("Fitting primary mass requires radial velocities.")
+    if "period" in keys and timestamps:
+        baseline = max(initial["period"], *(float(np.max(np.abs(np.asarray(d["x"], dtype=float) - initial["epoch"])))
+                                             for d in timestamps))
         # Limit the phase drift of a derivative probe to a tenth of a grid interval.
         steps["period"] = min(steps["period"], initial["period"]**2 / (10 * (count - 1) * baseline))
     quality = "refined" if payload.get("quality") == "refined" else "preview"
@@ -1033,6 +1246,26 @@ def _fit_parameters(payload):
     lower = np.array([bounds[key][0] for key in keys])
     upper = np.array([bounds[key][1] for key in keys])
     start = np.array([initial[key] for key in keys])
+    if "primary_teff" in keys and payload.get("primary_teff_bounds") is not None:
+        limits = payload["primary_teff_bounds"]
+        if (not isinstance(limits, list) or len(limits) != 2
+                or any(type(v) not in (int, float) or not math.isfinite(v) for v in limits)
+                or not bounds["primary_teff"][0] <= limits[0] < limits[1] <= bounds["primary_teff"][1]
+                or not limits[0] <= initial["primary_teff"] <= limits[1]):
+            raise ValueError("Temperature bounds must be within the slider limits and enclose the current temperature.")
+        i = keys.index("primary_teff")
+        lower[i], upper[i] = limits
+    if "epoch" in keys:
+        i = keys.index("epoch")
+        window = payload.get("epoch_window_days", initial["period"] * .25)
+        if type(window) not in (int, float) or not math.isfinite(window) or not 0. < window <= initial["period"] * .5:
+            raise ValueError("Epoch search half-width must be positive and no more than half the starting period.")
+        # Center the coordinates: a Julian date near 2.5 million would make
+        # the optimizer's relative tolerance far too loose for eclipse timing.
+        lower[i] = max(-window, LIMITS["epoch"][0] - initial["epoch"])
+        upper[i] = min(window, LIMITS["epoch"][1] - initial["epoch"])
+        start[i] = 0.
+        steps["epoch"] = max(steps["epoch"], 4 * np.spacing(max(1., abs(initial["epoch"]))))
     scaled_radius = initial["semidetached"] and free_radius in keys and "mass_ratio" in keys
     if initial["semidetached"]:
         def radius_ceiling(q):
@@ -1063,54 +1296,115 @@ def _fit_parameters(payload):
         # Search continuously through the 0/360 seam, then report the slider angle.
         i = keys.index("omega")
         lower[i], upper[i] = initial["omega"] - 180., initial["omega"] + 180.
+
     best = {"cost": float("inf")}
     evaluations = 0
+    invalid_trials = 0
+    nrows = sum(len(d["x"]) for d, *_ in [*lc_states, *rv_states])
+    dof = nrows - len(keys) - len(lc_states) - bool(rv_states)
+    band_states = {}
+    rv_bundle = _native_rv_bundle() if rv_states else None
+    rv_keys = ("primary_mass", "mass_ratio", "inclination", "eccentricity", "omega", "period", "epoch")
 
-    @lru_cache(maxsize=20)
-    def evaluate(values):
-        nonlocal evaluations
-        evaluations += 1
+    def physical(values):
         p = dict(initial, **dict(zip(keys, values)))
         if scaled_radius:
             p[free_radius] = (initial[free_radius] if np.array_equal(values, start) else
                               radius_min + p[free_radius] * (radius_ceiling(p["mass_ratio"]) - radius_min))
         if "omega" in keys:
             p["omega"] %= 360.
-        geometry_key = (quality, tuple(sorted((k,v) for k,v in p.items() if k != "epoch")))
-        if (_last_complete is not None and _last_complete[0] == geometry_key
-                and len(_last_complete[1]) >= count):
-            flux = _last_complete[2][::(len(_last_complete[1]) - 1) // (count - 1)]
-            seed = None  # The complete display grid is already available.
-        else:
-            _, flux = _physical_flux(p, quality, phases=phases)
-            seed = flux  # Keep absolute flux for merging with later midpoint batches.
-        # Each optimizer row must follow the same exposure as trial periods reorder phases.
-        comparison = _comparison(phases, flux / np.median(flux), dataset, p, len(keys), sort=False)
-        residual = np.asarray(comparison["residual"])
-        if sigma is not None:
-            residual = residual / sigma
+        if "epoch" in keys:
+            p["epoch"] += initial["epoch"]
+        return p
+
+    @lru_cache(maxsize=24)
+    def cached_flux(geometry):
+        return _joint_flux(band_states, dict(geometry), quality, phases)
+
+    @lru_cache(maxsize=12)
+    def cached_rv(orbit):
+        p = dict(orbit)
+        at = np.unique(np.concatenate([_rv_observations(d, p, sort=False)[0] for d, *_ in rv_states]))
+        return _native_orbital_velocities(rv_bundle, p, at)
+
+    @lru_cache(maxsize=24)
+    def evaluate(values):
+        nonlocal evaluations, invalid_trials
+        evaluations += 1
+        p = physical(values)
+        seed = None
+        try:
+            if joint:
+                residuals = []
+                for d, band_parameters, noise in lc_states:
+                    trial = dict(p, model_passband=band_parameters["model_passband"])
+                    flux = cached_flux(tuple(sorted((key, v) for key, v in trial.items() if key != "epoch")))
+                    comparison = _comparison(phases, flux, d, trial, sort=False)
+                    residual = np.asarray(comparison["residual"])
+                    residuals.append(residual if noise is None else residual / noise)
+                if rv_states:
+                    rv_grid, velocity = cached_rv(tuple((key, p[key]) for key in rv_keys))
+                    rv_results, _ = _joint_rv_compare(rv_states, rv_grid, velocity, p, sort=False)
+                    residuals.extend(np.asarray(r["residual"]) / r["sigma"] for r in rv_results)
+                residual = np.concatenate(residuals)
+            else:
+                geometry_key = (quality, tuple(sorted((key, v) for key, v in p.items() if key != "epoch")))
+                if (_last_complete is not None and _last_complete[0] == geometry_key
+                        and len(_last_complete[1]) >= count):
+                    flux = _last_complete[2][::(len(_last_complete[1]) - 1) // (count - 1)]
+                else:
+                    _, flux = _physical_flux(p, quality, phases=phases)
+                    seed = flux  # Keep absolute flux for merging with later midpoint batches.
+                comparison = _comparison(phases, flux / np.median(flux), dataset, p, len(keys), sort=False)
+                residual = np.asarray(comparison["residual"])
+                if sigma is not None:
+                    residual = residual / sigma
+            if not np.isfinite(residual).all():
+                raise ValueError("The weighted residuals are not finite. Check the measurement uncertainties.")
+        except ValueError:
+            # Validate the starting model and every imported series strictly.
+            # A later bad atmosphere/Roche trial cannot disqualify a good one.
+            if not math.isfinite(best["cost"]):
+                raise
+            invalid_trials += 1
+            return None
         cost = float(np.dot(residual, residual))
         if cost < best["cost"]:
-            best.update(cost=cost, parameters=p, seed=seed)
+            best.update(cost=cost, parameters=p, seed=seed, x=np.asarray(values), residual=residual)
         try:
             from js import modelProgress
-            modelProgress(json.dumps({"evaluation": evaluations, "rms": comparison["rms"]}))
+            modelProgress(json.dumps({"evaluation": evaluations, "rms": comparison["rms"], "joint": joint}))
         except ImportError:
             pass
         return residual
 
-    def residual(x):
+    def evaluated(x):
         return evaluate(tuple(map(float, x)))
 
+    def residual(x):
+        r = evaluated(x)
+        return np.full(nrows, 1.e12) if r is None else r
+
     def jacobian(x):
-        base = residual(x)
+        base = evaluated(x)
+        if base is None:
+            return np.zeros((nrows, len(keys)))
         columns = []
         for i, key in enumerate(keys):
-            probe = x.copy()
             step = max(steps[key], 4 * np.spacing(max(1., abs(x[i]))))
             forward, backward = min(step, upper[i] - x[i]), min(step, x[i] - lower[i])
-            probe[i] += forward if forward >= backward else -backward
-            columns.append((residual(probe) - base) / (probe[i] - x[i]))
+            directions = sorted((forward, -backward), key=abs, reverse=True)
+            for delta in directions:
+                probe = x.copy()
+                probe[i] += delta
+                if probe[i] == x[i]:
+                    continue
+                test = evaluated(probe)
+                if test is not None:
+                    columns.append((test - base) / (probe[i] - x[i]))
+                    break
+            else:
+                columns.append(np.zeros(nrows))
         return np.column_stack(columns)
 
     residual(start)  # Include the exact starting model, even when a bound is active.
@@ -1124,20 +1418,9 @@ def _fit_parameters(payload):
         anchors = sorted({float(lower[0]), 30., 50., 65., 75., 82.5, 87.,
                           float(upper[0]), float(start[0])})
 
-        failed_trials = set()
-
         def objective(inclination):
-            inclination = float(inclination)
-            if inclination not in failed_trials:
-                try:
-                    r = evaluate((inclination,))
-                    return float(np.dot(r, r))
-                except ValueError:
-                    # The starting model was already checked above. Some
-                    # optional angles can hit a native numerical failure;
-                    # do not let one bad trial discard the valid fits.
-                    failed_trials.add(inclination)
-            return 1e100
+            r = evaluate((float(inclination),))
+            return 1.e100 if r is None else float(np.dot(r, r))
 
         k = min(range(len(anchors)), key=lambda j: objective(anchors[j]))
         bracket = (anchors[max(0, k-1)], anchors[min(len(anchors)-1, k+1)])
@@ -1148,20 +1431,79 @@ def _fit_parameters(payload):
             residual, start, bounds=(lower, upper), jac=jacobian,
             x_scale="jac", max_nfev=12, ftol=2e-4, xtol=1e-8, gtol=2e-4,
         )
+    chosen = dict(best)
+    x = chosen["x"]
+    transform = np.eye(len(keys))
+    if scaled_radius:
+        i, j = keys.index(free_radius), keys.index("mass_ratio")
+        q = x[j]
+        dq = min(q + 1.e-6, upper[j]) - max(q - 1.e-6, lower[j])
+        slope = (radius_ceiling(min(q + 1.e-6, upper[j])) - radius_ceiling(max(q - 1.e-6, lower[j]))) / dq
+        transform[i, i] = radius_ceiling(q) - radius_min
+        transform[i, j] = x[i] * slope
+    # Diagnostics must not change the reported winning trial.
+    local_jac = jacobian(x) if result.success and dof > 0 else np.zeros((nrows, len(keys)))
+    uncertainty = _fit_uncertainty(result, local_jac, transform, x, lower, upper, keys,
+                                   known_noise=known_noise, cost=chosen["cost"], dof=dof)
     info = {"parameters": keys, "evaluations": evaluations, "objective_phases": len(phases),
-            "objective_triangles": _mesh_target(initial, quality),
-            "converged": bool(result.success), "message": str(result.message)}
+            "objective_triangles": _mesh_target(initial, quality), "joint": joint,
+            "objective_reduced_chi2": chosen["cost"] / dof if known_noise and dof > 0 else None,
+            "converged": bool(result.success), "message": str(result.message), "uncertainty": uncertainty,
+            "invalid_trials": invalid_trials}
     if inclination_only:
         info["search"] = "inclination-scan-and-refine"
-        info["invalid_trials"] = len(failed_trials)
-        if len(failed_trials) >= evaluations-1:
-            info.update(converged=False, message="No alternative inclination returned a valid native light curve.")
-    return best["parameters"], info, best["seed"]
+    if invalid_trials >= evaluations - 1:
+        info.update(converged=False, message="No alternative trial returned a valid native model.")
+    seed = (lc_states, rv_states, band_states, rv_bundle, quality, known_noise, dof) if joint else chosen["seed"]
+    return chosen["parameters"], info, seed
+
+
+def _finish_joint_fit(p, info, state, started):
+    lc_states, rv_states, band_states, rv_bundle, quality, weighted, dof = state
+    phases = np.linspace(-.5, .5, 513)
+    photometry, radial_velocity, cost = [], [], 0.
+    for d, band_parameters, _ in lc_states:
+        band = band_parameters["model_passband"]
+        trial = dict(p, model_passband=band)
+        trial.pop("_matched_passband", None)
+        _check_native_passband(d, trial)
+        flux = _joint_flux(band_states, trial, quality, phases)
+        entry = _curve_result(trial, quality, phases, flux, d, started)
+        entry["label"] = d.get("label") or d.get("title") or band
+        comp = entry["comparison"]
+        if weighted:
+            weighted_resid = np.asarray(comp["residual"]) / comp["sigma"]
+            cost += float(np.dot(weighted_resid, weighted_resid))
+        # Shared parameters do not have an honest per-band degrees-of-freedom count.
+        comp["reduced_chi2"] = None
+        photometry.append(entry)
+    if rv_states:
+        at = np.unique(np.concatenate([phases] + [_rv_observations(d, p, sort=False)[0] for d, *_ in rv_states]))
+        rv_grid, velocity = _native_orbital_velocities(rv_bundle, p, at)
+        radial_velocity, gamma = _joint_rv_compare(rv_states, rv_grid, velocity, p, sort=True, plot_grid=phases)
+        for entry in radial_velocity:
+            weighted_resid = np.asarray(entry["residual"]) / entry["sigma"]
+            cost += float(np.dot(weighted_resid, weighted_resid))
+        info.update(systemic_velocity_kms=gamma, rv_method="native_dynamical",
+                    rv_zero_points="one shared systemic velocity")
+    info.update(reduced_chi2=cost / dof if weighted and dof > 0 else None,
+                dof=dof, observations=sum(len(d["x"]) for d, *_ in [*lc_states, *rv_states]))
+    return dict(photometry[0], fit=info, photometry=photometry, radial_velocity=radial_velocity,
+                seconds=time.perf_counter() - started)
 
 
 def progressive_fit(payload):
-    dataset = payload.get("dataset", {})
+    datasets = payload.get("datasets")
+    if datasets is not None and (not isinstance(datasets, list) or not datasets or not isinstance(datasets[0], dict)):
+        raise ValueError("Supply at least one valid light curve dataset.")
+    dataset = datasets[0] if datasets is not None else payload.get("dataset", {})
     p = parameters(payload.get("parameters", {}))
+    if datasets is not None:
+        selected = dataset.get("observed_passband") or (dataset.get("native_passband") or "Johnson:V"
+                                                        if dataset.get("synthetic") else None)
+        if selected not in MODEL_BANDS:
+            raise ValueError("Label every light curve with its exact supported observed passband.")
+        p["model_passband"] = selected
     _check_native_passband(dataset, p)
     observed = dataset.get("observed_passband")
     if not observed and dataset.get("synthetic"):
@@ -1172,10 +1514,15 @@ def progressive_fit(payload):
         raise ValueError("Hot-primary mode supports manual forward modelling, not automatic fitting.")
     started = time.perf_counter()
     # Preserve a passband inferred from an import in every trial and in its seed grid.
-    best, info, seed = _fit_parameters(dict(payload, parameters=p))
+    best, info, seed = _fit_parameters(dict(payload, dataset=dataset, parameters=p))
+    if info.get("joint"):
+        best_public = {key: value for key, value in best.items() if not key.startswith("_")}
+        yield {"type": "fit_parameters", "parameters": best_public}
+        yield {"type": "result", "result": _finish_joint_fit(best, info, seed, started)}
+        return
     best.pop("_mesh_target", None)
     yield {"type": "fit_parameters", "parameters": best}
-    curve = progressive_curve(dict(payload, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
+    curve = progressive_curve(dict(payload, dataset=dataset, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
     response = None
     while True:
         update = curve.send(response)
@@ -1199,3 +1546,4 @@ def dispatch_json(text):
     payload = json.loads(text)
     result = fit(payload) if payload.get("operation") == "fit" else compute(payload)
     return json.dumps(result, allow_nan=False)
+
