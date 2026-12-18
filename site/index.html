@@ -6,7 +6,7 @@
   <meta name="description" content="Explore eclipsing binary stars with PHOEBE models calculated in your browser.">
   <title>PHOEBE Lab — Explore binary stars</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23e5af5b'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%239a90ec'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/style.css?v=mesh1">
+  <link rel="stylesheet" href="./assets/style.css?v=026-picker-polish">
 </head>
 <body>
   <header class="topbar">
@@ -49,13 +49,6 @@
             <option value="ck2004">CK2004</option>
           </select>
         </label>
-        <label class="switch-row" id="multiband-controls" hidden>
-          <span><strong>Instant preview</strong><small id="multiband-help"></small></span>
-          <select id="multiband-method" aria-label="Instant preview" aria-describedby="multiband-help preview-download-label">
-            <option value="corrected">Classic V</option>
-            <option value="direct">Direct</option>
-          </select>
-        </label>
         <div id="preview-download" hidden>
           <span id="preview-download-label" role="status" aria-live="polite" aria-atomic="true"></span>
           <span class="preview-size" hidden></span>
@@ -88,21 +81,20 @@
       <section class="chart-card" aria-labelledby="curve-title">
         <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span id="saved-starter-key" hidden><i class="legend-line"></i>Saved PHOEBE starter</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
         <p id="passband-comparison" class="muted small" hidden></p>
-        <details id="plot-settings"><summary>Plot settings</summary><div>
-          <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
-          <small>Before your first fit, the dashed line shows your last completed model.</small>
-          <label><input type="checkbox" id="show-shiftedPhase" checked> Phase zero at 25% (−0.25 to +0.75)</label>
-          <label id="saved-starter-setting" hidden><input type="checkbox" id="show-savedStarter" checked> Show saved PHOEBE starter</label>
-          <label><input type="checkbox" id="show-signedLog"> Show brightness difference as % of model (signed-log scale)</label>
-          <small>Percent difference relative to the model. The signed-log scale is 0.01%.</small>
-        </div></details>
+        <div class="plot-utilities">
+          <button type="button" id="mesh-advice-shortcut" class="text-button" aria-controls="mesh-advice" hidden></button>
+          <details id="plot-settings"><summary>Plot settings</summary><div>
+            <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
+            <small>Before your first fit, the dashed line shows your last completed model.</small>
+            <label><input type="checkbox" id="show-shiftedPhase" checked> Phase zero at 25% (−0.25 to +0.75)</label>
+            <label id="saved-starter-setting" hidden><input type="checkbox" id="show-savedStarter" checked> Show saved PHOEBE starter</label>
+            <label><input type="checkbox" id="show-signedLog"> Show brightness difference as % of model (signed-log scale)</label>
+            <small>Percent difference relative to the model. The signed-log scale is 0.01%.</small>
+          </div></details>
+        </div>
         <aside class="geometry-caution" id="geometry-caution" aria-labelledby="geometry-caution-title" hidden>
           <span class="geometry-caution-icon" aria-hidden="true">!</span>
           <div><strong id="geometry-caution-title"></strong><p id="geometry-caution-detail"></p><p id="geometry-caution-action"></p></div>
-        </aside>
-        <aside class="mesh-advice" id="mesh-advice" aria-labelledby="mesh-title" hidden>
-          <div role="status" aria-live="polite"><strong id="mesh-title"></strong><p id="mesh-note"></p></div>
-          <button type="button" class="button subtle" id="refine-mesh"></button>
         </aside>
         <div class="plot-wrap"><canvas id="light-curve" aria-label="Observed normalized flux and PHOEBE model versus orbital phase" role="img"></canvas><div id="plot-tooltip" class="plot-tooltip" hidden></div><div class="plot-placeholder" id="plot-placeholder"><span class="orbit-loader" aria-hidden="true"></span><strong>Preparing a real PHOEBE model</strong></div></div>
         <p id="preview-agreement" class="small muted" hidden></p>
@@ -126,7 +118,10 @@
           <p id="rv-error" class="form-error" role="alert"></p>
         </details></div>
       </section>
-
+      <aside class="mesh-advice" id="mesh-advice" aria-labelledby="mesh-title" tabindex="-1" hidden>
+        <div role="status" aria-live="polite"><strong id="mesh-title"></strong><p id="mesh-note"></p></div>
+        <button type="button" class="button subtle" id="refine-mesh" aria-describedby="mesh-note"></button>
+      </aside>
 
     </section>
     <aside class="fit-rail" id="workbench-results" aria-label="Fitting and engine status" tabindex="0">
@@ -260,9 +255,9 @@
         <li><strong>Red:</strong> An unvalidated estimate.</li>
       </ul>
       <p id="download-guide" hidden>Open <strong>Surface physics</strong> to check the preview download. <strong>Ready</strong> means the preview is available. The curve color shows confidence in the prediction. A cached preview is already in this tab. If a download fails, choose <strong>Retry</strong> to load the preview again. For <strong>Native PHOEBE only</strong>, release the slider to request the native calculation.</p>
-      <p id="multiband-guide" hidden>Under <strong>Surface physics</strong>, choose one of 21 model passbands. Direct is the default across all 21 filters. For eligible grazing eclipses it applies a local correction trained on detached CK2004 systems. For other filters, Classic + Δ adds a learned correction to Johnson V. Johnson J and 2MASS J have different response curves. For 2MASS, INT/WFC i, Cousins R and SDSS u, i and z, the available methods depend on geometry and atmosphere. If neither method passed, release the slider for native PHOEBE. Direct predicts the selected band independently, even when Classic has no estimate. Both preview methods are experimental. They predict relative light curves. Each filter has its own normalization. KIC 4544587 uses a 29.4-minute average. The original Th 3-15 (OGLE-IV I) and PHR J1040−5417 (Gaia G) presets use two blackbodies and support native curves only. Selecting a CK2004 companion changes the stellar model and allows experimental previews where available. Th 3-15 K2 is observations only.</p>
+      <p id="multiband-guide" hidden>Under <strong>Surface physics</strong>, choose one of 21 model passbands. The app selects the instant preview automatically. Direct is the first choice for all 21 filters. It applies a local correction for eligible detached CK2004 grazing eclipses. Johnson J and 2MASS J have different response curves. For 2MASS, INT/WFC i, Cousins R and SDSS u, i and z, the available methods depend on geometry and atmosphere. If neither method passed, release the slider for native PHOEBE. Direct predicts the selected band independently, even when Classic has no estimate. Both preview methods are experimental. They predict relative light curves. Each filter has its own normalization. KIC 4544587 uses a 29.4-minute average. The original Th 3-15 (OGLE-IV I) and PHR J1040−5417 (Gaia G) presets use two blackbodies and support native curves only. Selecting a CK2004 companion changes the stellar model and allows experimental previews where available. Th 3-15 K2 is observations only.</p>
       <h3>Small eclipses and surface resolution</h3>
-      <p>Try <strong>Examples → Geometry demos → Grazing eclipse · mesh comparison</strong>. Use <strong>Compute settings → Native mesh</strong> to compare surface resolutions. The inline warning offers refinement before you fit. Irradiation can make high resolution slow. <a href="./mesh-review/index.html" target="_blank" rel="noopener">Inspect the 21-filter mesh study</a></p>
+      <p>Try <strong>Examples → Geometry demos → Grazing eclipse · mesh comparison</strong>. Use <strong>Compute settings → Native mesh</strong> to compare surface resolutions. The grazing-eclipse notice links to refinement below the plots, without moving the curves. Irradiation can make high resolution slow. <a href="./mesh-review/index.html" target="_blank" rel="noopener">Inspect the 21-filter mesh study</a></p>
       <h3>How the preview is calculated</h3>
       <p>For circular contact and semi-detached systems, we fit cosine series to simulated PHOEBE light curves. A regression model maps the slider settings together to one set of Fourier coefficients. The browser evaluates the series to draw the curve.</p>
       <p>Some detached models start with the projected overlap of the stellar discs and add a fitted correction. Wide hot-primary models treat eclipses and out-of-eclipse brightness separately. <a href="https://github.com/paulnord/phoebe-lab-preview/blob/release/colab-v0.2.6/docs/INSTANT_PREVIEW.md" target="_blank" rel="noreferrer">Instant Preview documentation</a></p>
@@ -282,6 +277,6 @@
     <div class="dialog-actions"><button type="button" class="button subtle" id="print-report-save">Download report (HTML)</button><button type="button" class="button primary" id="print-report-run">Print / Save as PDF</button></div>
     <div id="print-report-content"></div>
   </dialog>
-  <script type="module" src="./assets/app.js?v=026-trials"></script>
+  <script type="module" src="./assets/app.js?v=026-picker-polish"></script>
 </body>
 </html>

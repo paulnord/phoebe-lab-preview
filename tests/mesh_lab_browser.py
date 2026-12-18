@@ -28,13 +28,14 @@ def main():
             page.goto(f'http://127.0.0.1:{server.server_port}/')
             export=page.locator('#export-button')
             warning=page.locator('#mesh-advice')
+            shortcut=page.locator('#mesh-advice-shortcut')
             action=page.locator('#refine-mesh')
             select=page.locator('#light-mesh')
             phases=page.locator('#tidal-phases')
             expect(export).to_be_enabled(timeout=20000)
             expect(warning).to_be_hidden()
             expect(select).to_have_value('')
-            expect(page.locator('#multiband-method')).to_have_value('direct')
+            assert page.locator('#multiband-method').count()==0
             dataset=json.loads((ROOT/'site/example.json').read_text())
             dataset.update(name='Grazing test', synthetic=True, observed_passband='Johnson:V')
             parameters=dict(contact=False,semidetached=False,distortion=True,irradiation=False,
@@ -57,6 +58,26 @@ def main():
                       quality='preview',tidal_phases=129,mesh_target=1000))
             expect(action).to_have_text('Use 8,000 triangles and 513 phases')
             expect(warning).to_be_visible()
+            expect(shortcut).to_have_text('Possible grazing eclipse')
+            # The indicator and full guidance must not move or resize any plot
+            # when toggled, including mobile where all tabs share one pane.
+            for width in (1340,390):
+                page.set_viewport_size({'width':width,'height':960})
+                positions=page.evaluate('''() => {
+                    const ids=['#light-curve','#residual-curve','#rv-curve'];
+                    const rects=()=>ids.map(i=>document.querySelector(i).getBoundingClientRect().toJSON());
+                    const before=rects();
+                    const items=['#mesh-advice-shortcut','#mesh-advice'].map(i=>document.querySelector(i));
+                    items.forEach(e=>e.hidden=true);
+                    const after=rects();
+                    items.forEach(e=>e.hidden=false);
+                    return [before,after];
+                }''')
+                assert positions[0]==positions[1], (width,positions)
+            page.set_viewport_size({'width':1340,'height':960})
+            shortcut.click()
+            expect(warning).to_be_focused()
+            page.locator('#light-curve').scroll_into_view_if_needed()
             assert kernel.inputs[-1]['mesh_target']==1000
             assert kernel.inputs[-1]['plot_phases']==129
             slider=page.locator('#range-inclination')
@@ -64,6 +85,18 @@ def main():
             slider.evaluate("s=>{s.value=83.3;s.dispatchEvent(new Event('input',{bubbles:true}));}")
             expect(page.locator('.chart-legend span:last-child')).to_contain_text('Direct + grazing correction',timeout=12000)
             expect(export).to_be_disabled()
+            # Cross the threshold in both directions during one drag.
+            plot=page.locator('#light-curve')
+            measure=lambda: page.evaluate("() => Object.fromEntries(['#workbench-plots','.chart-toolbar','.chart-legend','.plot-utilities','#geometry-caution','#light-curve','#mesh-advice','#dataset-description'].map(s=>{const e=document.querySelector(s);return [s,[e.offsetTop,e.offsetHeight,e.scrollTop,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.hidden,e.textContent.slice(0,160)]]}))")
+            position=plot.bounding_box()
+            before_placement=measure()
+            for value, seen in ((84, False), (83.3, True)):
+                slider.evaluate(" (s,v)=>{s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));}", value)
+                if seen:
+                    expect(shortcut).to_be_visible()
+                else:
+                    expect(shortcut).to_be_hidden()
+                assert plot.bounding_box()==position, (value, position, plot.bounding_box(), before_placement, measure())
             screenshot=os.environ.get('MESH_SCREENSHOT')
             if screenshot:
                 warning.scroll_into_view_if_needed()

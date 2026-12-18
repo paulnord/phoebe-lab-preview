@@ -36,12 +36,19 @@ def main():
                 assert not any('/hot-wide/candidate' in url or '/ordinary/candidate' in url for url in requests)
 
                 example = 'examples/hot-synthetic-abell46-V.json'
+                # The classic wide-star model is retained for internal regression
+                # coverage, but is no longer a public method selector.
+                def legacy_classic(route):
+                    response=route.fetch()
+                    source=response.text()
+                    chosen="return available.includes('direct')?'direct':available[0];"
+                    assert source.count(chosen)==1
+                    route.fulfill(response=response,body=source.replace(chosen,"return available[0];"))
+                page.route('**/assets/app.js?*', legacy_classic)
                 page.goto(f'http://127.0.0.1:{server.server_port}/?example=hot-synthetic-abell46-V')
                 expect(name).to_contain_text('Abell 46')
                 expect(exact).to_be_enabled(timeout=20000)
-                # The wide hot-star model is the Classic V option in 0.2.6.
-                page.locator('#effects').evaluate('e=>e.open=true')
-                page.locator('#multiband-method').select_option('corrected')
+                assert page.locator('#multiband-method').count()==0
                 slider = page.locator('#range-inclination')
                 drag(slider, 71.1)
                 expect(legend).to_contain_text('Red · unvalidated · wide hot-star')

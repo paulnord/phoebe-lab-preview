@@ -73,7 +73,9 @@
 
 #preview-agreement { margin: 0; padding: 4px 18px 8px; font-variant-numeric: tabular-nums; }
 
-#plot-settings { position: relative; z-index: 2; width: max-content; margin: 6px 18px 0 auto; font-size: 12px; }
+.plot-utilities{display:flex;align-items:center;gap:8px;min-block-size:26px;margin:4px 18px 0}
+#mesh-advice-shortcut{font-size:12px;color:#784e04;white-space:nowrap}
+#plot-settings { position: relative; z-index: 2; width: max-content; margin: 0 0 0 auto; font-size: 12px; flex:none; }
 #plot-settings summary { cursor: pointer; color: var(--muted); }
 #plot-settings > div { position: absolute; right: 0; width: min(235px, 80vw); padding: 12px; background: #fff; border: 1px solid #dfdce7; border-radius: 8px; box-shadow: 0 4px 12px #27233818; }
 #plot-settings label { display: flex; align-items: center; gap: 7px; padding: 5px 0; cursor: pointer; }
@@ -403,7 +405,7 @@
   #workbench{display:grid;grid-template-columns:var(--controls-width,clamp(375px,39vw,600px)) 9px minmax(0,1fr) 197px;
     height:calc(100dvh - var(--workbench-top,56px));min-height:0;align-items:stretch}
   #workbench > :is(.controls-panel,.main-panel,.fit-rail){overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;min-height:0;overscroll-behavior-y:contain}
-  #workbench .main-panel{padding:0 12px 14px}
+  #workbench .main-panel{padding:0 12px 14px;scrollbar-gutter:stable}
   #workbench .fit-rail{border-left:1px solid var(--line)}
   #workbench .plot-pane-header{padding:8px 0}
   #workbench .controls-panel{border-right:0}
@@ -440,6 +442,7 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .examples-section{background:#faf9fc;border:1px solid var(--line);border-radius:8px;padding:0 10px}
 .examples-section summary{cursor:pointer;padding:8px 4px;color:var(--ink);font-weight:650}
 .examples-section details{border-top:1px solid var(--line)}
+.examples-subgroup{margin-inline-start:16px}
 .examples-section details summary{font-size:12px}
 .examples-choices{display:grid;gap:4px;padding:0 0 7px}
 #examples-dialog .example-card{display:flex;align-items:start;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:white;font-size:12px;cursor:pointer}
@@ -516,7 +519,7 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 .compute-settings .switch-row select{flex:none;font:inherit;padding:.2rem;border:1px solid #d7d4df;border-radius:4px;background:white;color:var(--ink)}
 .compute-settings #surface-workers-value{width:min-content}
 
-#passband-controls select, #multiband-controls select, #companion-controls select {
+#passband-controls select, #companion-controls select {
   flex: 0 0 116px;
   min-width: 0;
   padding: 5px;
@@ -552,11 +555,14 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
 }
 #preview-retry:hover {text-decoration:underline}
 
-.mesh-advice:not([hidden]) {
+.mesh-advice:not([hidden]), .mesh-advice[hidden][data-was-shown] {
   display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem;
   background:#fff7df; color:#654504; border:1px solid #e6c478;
   border-radius:9px; padding:.65rem .85rem; margin:.4rem 0;
 }
+/* Keep the footer space once the tip has appeared. Removing it while the
+   pane is scrolled down would force the browser to clamp the scroll offset. */
+.mesh-advice[hidden][data-was-shown] { display:flex!important; visibility:hidden; }
 .mesh-advice > div { flex:1 1 17rem; font-size:.89rem; }
 .mesh-advice p { margin:.18rem 0 0; line-height:1.4; }
 .mesh-advice button { white-space:normal; min-height:2.2rem; height:auto; }

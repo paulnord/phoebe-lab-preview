@@ -93,13 +93,24 @@ def main():
             dialog.get_by_text("Compare filters", exact=True).click()
             comparison = dialog.locator(".filter-comparison")
             expect(comparison.locator("svg")).to_have_count(len(FILTERS))
-            assert comparison.locator("input").evaluate_all("a=>a.map(x=>x.value)") == sorted(
-                FILTERS, key=lambda k: FILTER_DATA["curves"][FILTERS[k]]["wavelength_nm"])
+            names = comparison.locator("label strong").all_text_contents()
+            assert names == sorted(names, key=str.casefold)
+            assert set(comparison.locator("input").evaluate_all("a=>a.map(x=>x.value)")) == set(FILTERS)
             comparison.get_by_text("Johnson J", exact=True).click()
             expect(comparison.locator("label:has(input:checked)")).to_contain_text("17.6%")
             expect(page.locator("#dataset-name")).to_have_text("Example binary")
             assert len(kernel.calls) == count
             dialog.get_by_text("Compare filters", exact=True).click()
+            hot = dialog.locator("details.examples-section").filter(
+                has=page.get_by_text("Hot compact binaries", exact=True))
+            hot.locator(":scope > summary").click()
+            targets = hot.locator(":scope > div > details.examples-subgroup")
+            assert targets.count() > 1
+            counts = [target.locator("input").count() for target in targets.all()]
+            assert 1 in counts and any(n > 1 for n in counts)
+            groups = hot.locator(":scope > summary").bounding_box()
+            subgroup = targets.first.locator("summary").bounding_box()
+            assert subgroup["x"] - groups["x"] >= 12
             dialog.get_by_text("Observed binaries", exact=True).click()
             dialog.get_by_text("Kepler · KIC 4544587", exact=True).click()
             dialog.get_by_text("Kepler · Unfolded", exact=True).click()
@@ -109,6 +120,9 @@ def main():
             expect(launch).to_be_focused()
             expect(dialog).to_be_hidden()
             picker = page.locator("#model-passband")
+            model_labels = picker.locator("option").all_text_contents()
+            assert model_labels == names
+            assert page.locator("#multiband-method").count() == 0
             for key, band in FILTERS.items():
                 load_example(page, key)
                 expect(picker).to_have_value(band)
@@ -235,7 +249,7 @@ def main():
                 expect(page.locator("#hot-atmosphere")).to_be_disabled()
                 expect(page.locator("#geometry-contact")).to_be_disabled()
                 expect(page.locator("#passband-help")).to_contain_text("preview unavailable")
-                expect(page.locator("#multiband-controls")).to_be_hidden()
+                assert page.locator("#multiband-method").count() == 0
                 first = kernel.inputs[-1]
                 if band == "Kepler:mean":
                     assert first["dataset"]["observed_passband"] == "K2 broad band"

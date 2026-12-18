@@ -34,7 +34,7 @@ def test_ui(url):
                 assert len(options) == len(set(options)) == 23
                 expect(page.locator("#preview-agreement")).to_be_visible(timeout=20000)
                 expect(page.locator("#fit-button")).to_be_disabled()
-                expect(page.locator("#multiband-controls")).to_be_hidden()
+                assert page.locator("#multiband-method").count() == 0
                 expect(save).to_be_enabled()
                 with page.expect_download() as download:
                     page.locator("#parameter-export-button").click()

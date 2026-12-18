@@ -1,6 +1,6 @@
 import {atlasTrialBand,hasObservedStarter} from './observed-starters.mjs';
 /* Keep loader keys independent of labels, categories, and repeated target IDs. */
-import {MODEL_BANDS,bandLabel} from './passband.mjs';
+import {MODEL_BANDS,bandLabel,compareBandLabels} from './passband.mjs?v=026-picker-polish';
 
 const compare='Compare filters';
 export const filterExamples=new Map();
@@ -12,7 +12,7 @@ export async function preloadFilterExamples(select) {
   const {curves,phase,truth,phoebe,ntriangles}=await response.json();
   const group=document.createElement('optgroup');
   group.label=compare;
-  const ordered=[...MODEL_BANDS].sort((a,b)=>curves[a].wavelength_nm-curves[b].wavelength_nm);
+  const ordered=[...MODEL_BANDS].sort(compareBandLabels);
   for(const band of ordered){
     const {wavelength_nm,flux,table_sha256}=curves[band];
     const key='filter-'+band.toLowerCase().replace(':','-'), label=bandLabel(band);
@@ -180,8 +180,9 @@ export function bindExamplesPicker(loadExample) {
       });
       for(const name of names){
         const subgroup=members.filter(entry=>entry.group===name);
-        const nest=name&&(section!==hot||subgroup.length>1);
-        const list=element('div',null,nest?disclosure(body,name):body);list.className='examples-choices';
+        const group=name?disclosure(body,name):body;
+        if(name)group.className='examples-subgroup';
+        const list=element('div',null,group);list.className='examples-choices';
         for(const entry of subgroup){
           const label=element('label',null,list);label.className='example-card';
           const radio=element('input',null,label);
@@ -189,7 +190,7 @@ export function bindExamplesPicker(loadExample) {
           if(entry.demo)filterRow(label,entry,radio);
           else{
             const copy=element('span',null,label);
-            element('strong',name&&!nest?name+' · '+entry.label:entry.label,copy);
+            element('strong',entry.label,copy);
             element('small',entry.detail,copy);
           }
           radio.addEventListener('change',()=>choose(entry));

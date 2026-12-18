@@ -6,8 +6,8 @@ import {family as previewFamily} from '../experiment/classic-multiband/predict.m
 import {methodsFor} from '../experiment/classic-multiband/availability.mjs';
 import {previewDownload, previewIndicator} from './preview-download.mjs';
 import {multibandPreview} from './multiband-preview.mjs';
-import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs';
-import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=025-four-sections';
+import {CLASSIC_BANDS,MODEL_BANDS,OU5_BANDS,ou5Band,bandLabel,compareBandLabels,observedBand,observedLabel,modelBand,bandSupported,bandMismatch,pairedBandPreset} from './passband.mjs?v=026-picker-polish';
+import {bindExamplesPicker,filterExamples,preloadFilterExamples} from './examples-picker.mjs?v=026-picker-polish';
 import {bindWorkbenchPanes} from './workbench-panes.mjs?v=four-button-toolbar1';
 import {phasePlotPadding,phaseStart,phaseTicks,phaseLabel,displayedPhase,tracePhaseCurve} from './phase-display.mjs';
 import {makePrimaryTemperaturePredictor,temperatureFromCompleted} from '../experiment/primary-temperature-predict.mjs?v=teff1';
@@ -107,9 +107,12 @@ const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
 const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
-let preferredPreview='direct';
-const previewMethods=()=>methodsFor(selectedBand(),previewFamily(state.parameters));
-const previewMethod=()=>previewMethods().includes(preferredPreview)?preferredPreview:previewMethods()[0];
+// The 0.2.6 filter scorecard selects Direct in every band. Retain a validated
+// fallback where availability explicitly excludes it.
+const previewMethod=()=>{
+  const available=methodsFor(selectedBand(),previewFamily(state.parameters));
+  return available.includes('direct')?'direct':available[0];
+};
 const canPreviewBand=()=>colabNativeMode && !ou5Band(state.dataset) && CLASSIC_BANDS.includes(selectedBand()) &&
   !twoBlackbodies() && !examplesOnly() && !!previewMethod();
 const usesMultiband=()=>canPreviewBand() && (selectedBand()!=='Johnson:V' || previewMethod()==='direct');
@@ -161,7 +164,8 @@ function updateBandControls(){
   if(wfc)for(const name of OU5_BANDS){
     if(MODEL_BANDS.includes(name) || [...select.options].some(o=>o.value===name))continue;
     const option=new Option(bandLabel(name),name);
-    option.dataset.wfc='true';select.add(option);
+    option.dataset.wfc='true';
+    select.add(option,[...select.options].find(o=>compareBandLabels(name,o.value)<0)??null);
   }
   select.value=(modelBandUnchosen()||observationsOnly())?'':band;
   $('companion-controls').hidden=!colabNativeMode || !pairedBandPreset(state.dataset);
@@ -185,17 +189,6 @@ function updateBandControls(){
     !previewMethod()?'Native PHOEBE only for this geometry and atmosphere. Release the slider to calculate the curve.':
     state.dataset?.integration_seconds?'Model averaged over the observation cadence.':
     band==='Kepler:mean'?'Instantaneous Kepler response. Exposure and dilution are unmodeled.':'Native PHOEBE runs in the selected band.';
-  const method=$('multiband-method');
-  $('multiband-controls').hidden=!state.dataset || !canPreviewBand();
-  const available=previewMethods();
-  for(const option of method.options)option.disabled=!available.includes(option.value);
-  method.value=previewMethod()??'';
-  method.disabled=state.fitting || available.length<2;
-  method.options[0].textContent=band==='Johnson:V'?'Classic V':'Classic + Δ';
-  $('multiband-help').textContent=available.length===1?
-    (available[0]==='direct'?'Direct only · Classic correction unvalidated here.':'Classic + Δ only · Direct unvalidated here.'):
-    method.value==='direct'?'Experimental · predicts this filter directly.':
-    band==='Johnson:V'?'Try Direct for an independent preview.':'Experimental · adds a correction to Classic V.';
   indicator.update();
   const line=$('passband-comparison');
   line.textContent=bandDescription();line.hidden=!state.dataset;
@@ -823,7 +816,7 @@ function renderControls() {
   $('hot-settings').hidden=!colabNativeMode;
   $('hot-example-group').hidden=!colabNativeMode;
   $('hot-example-group').disabled=!colabNativeMode;
-  for(const band of MODEL_BANDS){
+  for(const band of [...MODEL_BANDS].sort(compareBandLabels)){
     $('model-passband').add(new Option(bandLabel(band),band));
     if(colabNativeMode || ['Johnson:V','TESS:T','OGLE-IV:I','GaiaDR3:G','Kepler:mean'].includes(band))
       $('import-passband').add(new Option(bandLabel(band),band));
@@ -831,13 +824,6 @@ function renderControls() {
   $('multiband-guide').hidden=$('download-guide').hidden=!colabNativeMode;
   $('preview-retry').onclick=()=>{
     loadActivePreview(true);
-    previewChoiceChanged();
-  };
-  $('multiband-method').onchange=()=>{
-    preferredPreview=$('multiband-method').value;
-    $('preview-agreement').hidden=true;
-    updateBandControls();
-    loadActivePreview();
     previewChoiceChanged();
   };
   $('model-passband').onchange=()=>{
@@ -1563,13 +1549,15 @@ function updateMeshAdvice() {
   if(fixed)mesh.value='';
   const advice=state.dataset && !fixed && !examplesOnly() && !unphysicalReason() &&
     meshAdvice(state.parameters,nativeMesh(),plotPhases());
-  $('mesh-advice').hidden=!advice;
+  const banner=$('mesh-advice'), shortcut=$('mesh-advice-shortcut');
+  banner.hidden=shortcut.hidden=!advice;
+  if(advice)banner.dataset.wasShown='';
   $('refine-mesh').disabled=state.fitting;
   if(!advice)return;
   const caution=state.parameters.distortion && state.parameters.irradiation
     ? ' Verify the dip natively. Irradiated Roche models can retain preview errors even at high resolution.'
     : ' Compare successive resolutions before fitting.';
-  const lines={'mesh-title':advice.title,'mesh-note':advice.effect+caution+' Higher resolution takes longer.','refine-mesh':advice.action};
+  const lines={'mesh-title':advice.title,'mesh-advice-shortcut':advice.title,'mesh-note':advice.effect+caution+' Higher resolution takes longer.','refine-mesh':advice.action};
   for(const [id,text] of Object.entries(lines))if($(id).textContent!==text)$(id).textContent=text;
 }
 function updateGeometryCaution() {
@@ -1802,7 +1790,6 @@ function installDataset(dataset,parameters=null,session=null) {
   const mode=modeOf(parameters??state.parameters);
   const donor=(parameters??state.parameters).donor;
   const baseline = session?.restore ? session.baseline : parameters;
-  $('multiband-method').value=preferredPreview='direct';
   // Keep fine meshes local to the system. An unrelated heated example can
   // take much longer to compute at a high triangle count.
   if(!session?.restore)$('light-mesh').value=dataset.provenance?.setting==='dev-012-shallow'?'1000':'';
@@ -2009,6 +1996,12 @@ function bindEvents() {
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',(e)=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   $('guide-button').onclick=()=>$('guide-dialog').showModal();
   $('light-mesh').onchange=()=>parametersChanged();
+  $('mesh-advice-shortcut').onclick=()=>{
+    const advice=$('mesh-advice');
+    if(advice.hidden)return;
+    advice.scrollIntoView({block:'nearest'});
+    advice.focus({preventScroll:true});
+  };
   $('refine-mesh').onclick=()=>{
     if(state.fitting || $('mesh-advice').hidden)return;
     const advice=meshAdvice(state.parameters,nativeMesh(),plotPhases());

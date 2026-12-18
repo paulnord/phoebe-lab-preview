@@ -1,10 +1,10 @@
 # Examples picker (v0.2.6 development)
 
-Select **Examples** to browse **Compare filters**, **Geometry demos**, **Observed binaries**, and **Hot compact binaries**. Native Colab shows all four sections; the standalone browser omits Compare filters and Hot compact binaries. Observations are grouped by target, with geometry shown on the rows. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
+Select **Examples** to browse **Compare filters**, **Geometry demos**, **Observed binaries**, and **Hot compact binaries**. Native Colab shows all four sections; the standalone browser omits Compare filters and Hot compact binaries. Observations are grouped by target, including hot compact binaries with only one observation. Geometry is shown on the ordinary observed rows. Expand a group, select a row, then choose **Load example**. Browsing alone leaves the current dataset and model in place.
 
 ### Compare filters
 
-All 21 rows show the same simulated detached binary (6,300 K and 4,095 K) ordered by the effective wavelength in the PHOEBE table. Each miniature spans one orbit from phase −0.25 on a common flux scale. The two percentages give the light lost at phases 0 and 0.5 relative to the median in that band. Try **Johnson U** and **Johnson J**. The cooler star contributes more of the total light in J, so its eclipse is much easier to see.
+All 21 rows show the same simulated detached binary (6,300 K and 4,095 K) listed alphabetically by filter name, with the effective wavelength shown separately. Each miniature spans one orbit from phase −0.25 on a common flux scale. The two percentages give the light lost at phases 0 and 0.5 relative to the median in that band. Try **Johnson U** and **Johnson J**. The cooler star contributes more of the total light in J, so its eclipse is much easier to see.
 
 These eight additions use native PHOEBE 2.5.4. Their effective wavelengths and eclipse depths for this example are shown below. The Sloan filters use the unprimed SDSS responses. The INT/WFC rows in [Ou 5](#ou-5) use their own instrument tables.
 
@@ -84,7 +84,7 @@ The eleven additional trial models preserve the observation filter, measurement 
 **Surface physics → Model passband** changes the calculated filter and preserves the loaded observations. Examples start with their supported matched band or their existing
 labeled proxy. Choose the observed filter separately when loading a text curve.
 If the chosen band cannot be calculated for the current atmosphere, no curve is
-substituted. The development notebook offers 21 general model filters. For Cousins R and SDSS u, i and z, the [validated previews](filters-20261216/optical/README.md#development-availability) depend on geometry and atmosphere. The menu shows only the methods available for that combination. Release a slider to recalculate with native PHOEBE. The first calculation downloads and verifies a missing catalog table. Each contains blackbody, CK2004 and TMAP sdO data.
+substituted. The development notebook offers 21 general model filters. For Cousins R and SDSS u, i and z, the [validated previews](filters-20261216/optical/README.md#development-availability) depend on geometry and atmosphere. The app chooses the instant preview automatically. Direct is the first choice in each band; unsupported settings use native PHOEBE. Release a slider to recalculate with native PHOEBE. The first calculation downloads and verifies a missing catalog table. Each contains blackbody, CK2004 and TMAP sdO data.
 
 [INT/WFC i and 2MASS J, H and Ks](filters-20261216/infrared/README.md) use bundled atmosphere tables. Select Johnson J separately for the Johnson response.
 The V693 Cas example opens in TESS. Imported curves in these filters start in their declared band.

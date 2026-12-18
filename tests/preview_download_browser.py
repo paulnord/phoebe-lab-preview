@@ -71,7 +71,7 @@ def run():
             retry = row.get_by_role('button', name='Retry preview download')
             bar = row.locator('progress')
             band = page.locator('#model-passband')
-            method = page.locator('#multiband-method')
+            assert page.locator('#multiband-method').count() == 0
             export = page.locator('#export-button')
 
             def check(state, text):
@@ -104,24 +104,25 @@ def run():
             check('ready', 'Ready · SDSS i · cached')
             assert page.evaluate("requests['detached--SDSS_i.npz']") == 1
 
-            # Failed preview and retry must preserve the native curve and its export.
+            # The selected band's download can fail independently of native work.
+            page.evaluate("intercept['detached--Cousins_R.npz']='fail'")
+            band.select_option('Cousins:R')
+            check('failed', 'Download failed · Cousins R')
             expect(export).to_be_enabled()
             before = len(kernel.inputs)
-            page.evaluate("intercept['detached--SDSS_i.npz']='fail'")
-            method.select_option('corrected')
-            check('failed', 'Download failed · SDSS i')
-            expect(export).to_be_enabled()
             retry.click()
-            check('ready', 'Ready · SDSS i')
+            check('ready', 'Ready · Cousins R')
             expect(retry).to_be_hidden()
             expect(export).to_be_enabled()
             assert len(kernel.inputs) == before
-            assert page.evaluate("requests['detached--SDSS_i.npz']") == 3
+            assert page.evaluate("requests['detached--Cousins_R.npz']") == 2
 
             page.evaluate("intercept['detached--SDSS_u.npz']='unknown'")
             band.select_option('SDSS:u')
             check('loading', 'Downloading · SDSS u')
-            expect(row.locator('.preview-size')).to_have_text('2.6 MB')
+            unknown_loaded = ((directory / 'detached--SDSS_u.npz').stat().st_size//2
+                              + (directory / 'grazing-SDSS_u.npz').stat().st_size)
+            expect(row.locator('.preview-size')).to_have_text(f'{unknown_loaded/1e6:.1f} MB')
             assert bar.evaluate('p=>p.position') == -1
             band.select_option('2MASS:J')
             check('ready', 'Ready · 2MASS J')
@@ -132,13 +133,13 @@ def run():
             check('ready', 'Ready · SDSS u · cached')
 
             load_example(page, 'examples/observed-phr1040-gaia-g.json')
-            expect(method).to_be_hidden()
+            assert page.locator('#multiband-method').count() == 0
             check('native', 'Native PHOEBE only · Gaia DR3 G')
             load_example(page, 'examples/observed-th315-k2-11a.json')
             check('native', 'Native PHOEBE only · Kepler / K2')
             page.evaluate("intercept['intwfc_i.bin']='corrupt'")
             load_example(page, 'examples/ou5-int-wfc-i.json')
-            expect(method).to_be_hidden()
+            assert page.locator('#multiband-method').count() == 0
             check('failed', 'Download failed · INT/WFC i')
             retry.click()
             check('ready', 'Ready · INT/WFC i')

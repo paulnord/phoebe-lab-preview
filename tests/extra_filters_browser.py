@@ -37,13 +37,7 @@ def check_filters(url):
                 )
                 expect(select).to_have_value(band)
                 expect(save).to_be_enabled(timeout=155000)
-                options = RELEASE["validated"][band]["detached"]
-                method = page.locator("#multiband-method")
-                assert set(method.evaluate("s=>[...s.options].filter(o=>!o.disabled).map(o=>o.value)")) == set(options)
-                if options:
-                    expect(method).to_have_value("direct" if "direct" in options else "corrected")
-                else:
-                    expect(page.locator("#multiband-controls")).to_be_hidden()
+                assert page.locator("#multiband-method").count() == 0
                 expect(page.locator("#fit-button")).to_be_enabled()
                 expect(page.locator("#passband-comparison")).to_have_text(
                     f"Observed: {label} · Model: {label}"
@@ -87,7 +81,6 @@ def check_filters(url):
             select.select_option("SDSS:r")
             expect(page.locator("#passband-comparison")).to_contain_text("different filter")
             expect(page.locator("#fit-button")).to_be_disabled()
-            expect(page.locator("#multiband-controls")).to_be_visible()
             expect(save).to_be_enabled(timeout=155000)
             # Published observations are a separate import and display check.
             # Preserve the Cousins I identification, original HJD and differential magnitudes.

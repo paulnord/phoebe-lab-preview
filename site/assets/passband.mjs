@@ -20,6 +20,8 @@ export const OU5_BANDS=Object.freeze(['INTWFC:g','INTWFC:r','INTWFC:i']);
 export const ou5Band=d=>d?.atlas_id==='ou5' && OU5_BANDS.includes(d.observed_passband)
   && d.observed_passband===d.native_passband ? d.observed_passband : null;
 export const bandLabel=band=>BAND_LABELS[band]??band;
+const bandCollator=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+export const compareBandLabels=(a,b)=>bandCollator.compare(bandLabel(a),bandLabel(b));
 export function observedBand(d){
   if(!d)return null;
   if(Object.hasOwn(d,'observed_passband'))return d.observed_passband;
