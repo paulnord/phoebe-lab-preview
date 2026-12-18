@@ -60,7 +60,7 @@ def main():
             with p.expect_download() as dl:
                 p.locator("#print-report-save").click()
             html=dl.value.path().read_text()
-            assert "±48" in html and "Std. error (1σ)" in html and "residuals are much larger" in html
+            assert "±48" in html and "Value ± 1σ" in html and "residuals are much larger" in html
             p.locator("#print-report-dialog").get_by_role("button",name="Close print report").click()
             slider=p.locator("#number-primary_teff")
             slider.fill("6700");slider.press("Tab")

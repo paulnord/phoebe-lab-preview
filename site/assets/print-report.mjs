@@ -1,4 +1,4 @@
-import {parameterColumns,parameterErrorLabel} from './scientific-export.mjs?v=fit-report-errors';
+import {parameterErrorLabel} from './scientific-export.mjs?v=fit-report-errors';
 // A report freezes the displayed canvases and their labels. It does not submit a job.
 const reportCSS = `
 .phoebe-report{font:11pt/1.35 system-ui,sans-serif;color:#20202a;background:white;text-align:left}
@@ -162,11 +162,13 @@ export function bindPrintReport({snapshot,download,toast}) {
     element('p',model.mass_ratio_definition+' · phase zero: '+model.phase_zero_definition,settings);
     const table=element('table',null,settings);
     const head=element('tr',null,element('thead',null,table));
-    for(const header of parameterColumns)element('th',header,head).scope='col';
+    for(const header of ['Parameter',s.record.fit?'Value ± 1σ':'Value','Unit','Role'])element('th',header,head).scope='col';
     const tbody=element('tbody',null,table);
     for(const row of s.rows){
       const tr=element('tr',null,tbody);
-      for(const value of [String(row.parameter).replaceAll('_',' '),row.value,row.unit,row.role,parameterErrorLabel(row)])element('td',String(value??'—'),tr);
+      const value=row.uncertainty_status==='available'?String(row.value)+' '+parameterErrorLabel(row):row.value;
+      const role=row.role+(row.uncertainty_status==='unavailable'?' (error unavailable)':'');
+      for(const cell of [String(row.parameter).replaceAll('_',' '),value,row.unit,role])element('td',String(cell??'—'),tr);
     }
     element('h2','Computation and fit',detailsPage);
     element('p',[label('model-status-text'),compute.model_phase_count&&compute.model_phase_count+' completed phases','Resolution setting: '+compute.quality].filter(Boolean).join(' · '),detailsPage);
