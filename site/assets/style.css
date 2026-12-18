@@ -73,8 +73,14 @@
 
 #preview-agreement { margin: 0; padding: 4px 18px 8px; font-variant-numeric: tabular-nums; }
 
-.plot-utilities{display:flex;align-items:center;gap:8px;min-block-size:26px;margin:4px 18px 0}
-#mesh-advice-shortcut{font-size:12px;color:#784e04;white-space:nowrap}
+.plot-utilities{display:flex;align-items:center;gap:8px;min-block-size:40px;margin:4px 18px 0}
+.mesh-advice-button{
+  min-block-size:36px; padding:4px 11px; border:1px solid #ba8c31; border-radius:6px;
+  line-height:1.2; font-family:inherit; font-size:12px; font-weight:650;
+  color:#654504; background:#fff2ce; white-space:nowrap; cursor:pointer;
+}
+.mesh-advice-button:hover{background:#ffe6a3}
+.mesh-advice-button:focus-visible{outline:2px solid #6247aa;outline-offset:2px}
 #plot-settings { position: relative; z-index: 2; width: max-content; margin: 0 0 0 auto; font-size: 12px; flex:none; }
 #plot-settings summary { cursor: pointer; color: var(--muted); }
 #plot-settings > div { position: absolute; right: 0; width: min(235px, 80vw); padding: 12px; background: #fff; border: 1px solid #dfdce7; border-radius: 8px; box-shadow: 0 4px 12px #27233818; }
@@ -564,7 +570,9 @@ div.slider-zoom{gap:.35rem;flex-wrap:wrap}
    pane is scrolled down would force the browser to clamp the scroll offset. */
 .mesh-advice[hidden][data-was-shown] { display:flex!important; visibility:hidden; }
 .mesh-advice > div { flex:1 1 17rem; font-size:.89rem; }
-.mesh-advice p { margin:.18rem 0 0; line-height:1.4; }
+.mesh-advice p { margin:.32rem 0 0; line-height:1.4; }
+.mesh-advice-steps { margin:.45rem 0; padding-inline-start:1.35em; line-height:1.4; }
+.mesh-advice-steps li+li { margin-block-start:.2rem; }
 .mesh-advice button { white-space:normal; min-height:2.2rem; height:auto; }
 
 .compute-settings .mesh-control {

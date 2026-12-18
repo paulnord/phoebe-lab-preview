@@ -6,7 +6,7 @@
   <meta name="description" content="Explore eclipsing binary stars with PHOEBE models calculated in your browser.">
   <title>PHOEBE Lab — Explore binary stars</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23e5af5b'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%239a90ec'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/style.css?v=026-picker-polish">
+  <link rel="stylesheet" href="./assets/style.css?v=026-grazing-button">
 </head>
 <body>
   <header class="topbar">
@@ -82,7 +82,7 @@
         <div class="chart-toolbar"><div><h2 id="curve-title">Light curve</h2><span class="muted small">One orbit, folded around primary eclipse</span></div><div class="chart-legend"><span><i class="legend-dot observations"></i>Observations</span><span id="previous-curve-key" hidden><i aria-hidden="true"></i>Previous fit</span><span id="preview-overlay-key" hidden><i class="legend-line"></i>Preview</span><span id="saved-starter-key" hidden><i class="legend-line"></i>Saved PHOEBE starter</span><span><i class="legend-line"></i>PHOEBE model</span></div></div>
         <p id="passband-comparison" class="muted small" hidden></p>
         <div class="plot-utilities">
-          <button type="button" id="mesh-advice-shortcut" class="text-button" aria-controls="mesh-advice" hidden></button>
+          <button type="button" id="mesh-advice-shortcut" class="mesh-advice-button" aria-controls="mesh-advice" hidden></button>
           <details id="plot-settings"><summary>Plot settings</summary><div>
             <label><input type="checkbox" id="show-previous" checked> Show dashed previous fit on the light curve while updating</label>
             <small>Before your first fit, the dashed line shows your last completed model.</small>
@@ -119,7 +119,15 @@
         </details></div>
       </section>
       <aside class="mesh-advice" id="mesh-advice" aria-labelledby="mesh-title" tabindex="-1" hidden>
-        <div role="status" aria-live="polite"><strong id="mesh-title"></strong><p id="mesh-note"></p></div>
+        <div>
+          <div role="status" aria-live="polite" aria-atomic="true"><strong id="mesh-title"></strong><p id="mesh-note"></p></div>
+          <p>This warning comes from the model geometry, not from an eclipse detected in the observations.</p>
+          <ol class="mesh-advice-steps">
+            <li>Release the slider and let the current PHOEBE curve finish. Note the dip’s shape and depth and the residuals around it.</li>
+            <li>Use the resolution button without changing the star or orbit sliders. Check whether the dip or residuals change and whether the curve looks jagged near the dip.</li>
+          </ol>
+          <p>If those features still change with resolution, don’t interpret small shifts as physics.</p>
+        </div>
         <button type="button" class="button subtle" id="refine-mesh" aria-describedby="mesh-note"></button>
       </aside>
 

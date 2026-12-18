@@ -58,7 +58,10 @@ def main():
                       quality='preview',tidal_phases=129,mesh_target=1000))
             expect(action).to_have_text('Use 8,000 triangles and 513 phases')
             expect(warning).to_be_visible()
-            expect(shortcut).to_have_text('Possible grazing eclipse')
+            expect(shortcut).to_have_accessible_name('Possible grazing eclipse')
+            expect(warning).to_contain_text('not from an eclipse detected in the observations')
+            expect(warning).to_contain_text('without changing the star or orbit sliders')
+            expect(warning).to_contain_text('residuals')
             # The indicator and full guidance must not move or resize any plot
             # when toggled, including mobile where all tabs share one pane.
             for width in (1340,390):
@@ -74,9 +77,15 @@ def main():
                     return [before,after];
                 }''')
                 assert positions[0]==positions[1], (width,positions)
+                assert shortcut.bounding_box()['height']>=36
+                assert shortcut.evaluate("e=>parseFloat(getComputedStyle(e).borderTopWidth)>=1")
+                if width==1340:
+                    shortcut.focus()
+                    shortcut.press('Enter')
+                else:
+                    shortcut.click()
+                expect(warning).to_be_focused()
             page.set_viewport_size({'width':1340,'height':960})
-            shortcut.click()
-            expect(warning).to_be_focused()
             page.locator('#light-curve').scroll_into_view_if_needed()
             assert kernel.inputs[-1]['mesh_target']==1000
             assert kernel.inputs[-1]['plot_phases']==129
