@@ -1522,7 +1522,7 @@ def progressive_fit(payload):
         return
     best.pop("_mesh_target", None)
     yield {"type": "fit_parameters", "parameters": best}
-    curve = progressive_curve(dict(payload, dataset=dataset, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
+    curve = progressive_curve(dict(payload, parameters=best, plot_phases=513), fitted_count=len(info["parameters"]), initial_flux=seed)
     response = None
     while True:
         update = curve.send(response)

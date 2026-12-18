@@ -20,3 +20,9 @@ An automated Chromium run using the real Colab launcher and a native PHOEBE 2.5.
 ```sh
 python -m pytest -q tests/test_joint_fit.py tests/test_colab_lab.py
 ```
+
+## Measured validation: V570 Per
+
+The offline source helper `tools/v570_tess_control.py` reconstructs the two TESS observations from NASA/MAST and the paired velocities from [Tomasella et al., Table 2](https://doi.org/10.1051/0004-6361:20079305). No observation rows are included in the repository. The TESS sectors are in the **same** filter and were phase-folded using their published BJD ephemeris; the RVs use their published HJD ephemeris. This is a joint fit, not a shared-epoch test across two time standards. The synthetic B/V example supplies the separate two-passband check.
+
+The native 513-phase run used 1,586 S18 points, 2,417 S58 points, and 31 velocities per star. With geometry and temperatures fixed, it gave q=0.93017 and a common systemic velocity of +23.13 km/s; a separate fit to the RVs alone gives q=0.93123 and +23.12 km/s. The joint reduced chi-square was **78.3**, with TESS residual RMS 0.25% and 0.26% of normalized flux. The fixed model does not explain the photometry at its nominal precision, so this validates the joint calculation and its RV solution, not the stellar parameters or formal local error bars.

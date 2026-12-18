@@ -161,6 +161,10 @@ export function renderFitSummary(result,bandLabel) {
   const fit=result?.fit;if(!fit)return;
   const out=el('p',`Local fit ${fit.converged?'converged':'ended without confirmed convergence'}${finite(fit.reduced_chi2)?' · combined reduced χ² '+pretty(fit.reduced_chi2):''}${finite(fit.systemic_velocity_kms)?' · systemic velocity '+pretty(fit.systemic_velocity_kms)+' km/s':''}.`);
   root.append(out);
+  if(finite(fit.reduced_chi2)&&fit.reduced_chi2>5){
+    const caution=el('p','The residuals are much larger than the supplied uncertainties. Check the model, exposure settings and input errors. Local fit errors do not capture this mismatch.');
+    caution.className='form-error';root.append(caution);
+  }
   const photo=Array.isArray(result.photometry)?result.photometry.map(d=>({
     label:[d.label, d.passband&&bandLabel(d.passband)].filter(Boolean).join(' · ')||'Light curve',
     x:d.comparison?.phase, y:d.comparison?.flux,xm:d.phases, ym:d.model,rms:d.comparison?.rms,unit:'relative flux'})):[];

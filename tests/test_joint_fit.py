@@ -89,6 +89,15 @@ class JointFitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one finite"):
             model._comparison(grid, flux, dict(data, exposure_seconds=[12.]), p)
 
+    def test_native_dynamical_velocities_at_short_period(self):
+        p = model.parameters(dict(primary_mass=.4, period=.1, eccentricity=.5, mass_ratio=.15,
+                                  radius_primary=.035, radius_secondary=.035))
+        requested = np.array([-.23, .04, .30])
+        actual, velocities = model._native_orbital_velocities(model._native_rv_bundle(), p, requested)
+        np.testing.assert_array_equal(actual, requested)
+        np.testing.assert_allclose(velocities["primary"] + p["mass_ratio"] * velocities["secondary"], 0., atol=1.e-9)
+        self.assertGreater(np.ptp(velocities["secondary"]), 200.)
+
     def test_uncertainty_and_input_guards(self):
         p = model.DEFAULTS
         good = dict(x=list(np.linspace(-.45, .45, 15)), y=[1.] * 15, observed_passband="Johnson:V")

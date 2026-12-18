@@ -108,7 +108,7 @@ let g2837PreviewPreset=null,exampleCatalogReady=false;
 const selectedBand=()=>modelBand(state.dataset,state.parameters);
 const twoBlackbodies=()=>pairedBandPreset(state.dataset)&&state.parameters.companion_atmosphere!=='ck2004';
 const isK2=()=>state.dataset?.atlas_id==='th315' && state.dataset.model_disabled && /K2/.test(state.dataset.name);
-const cadenceLabel=()=>ou5Band(state.dataset)||state.dataset?.exposure_seconds?' · individual exposure times':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
+const cadenceLabel=()=>ou5Band(state.dataset)?' · individual exposure times':state.dataset?.exposure_seconds?' · residuals use per-row exposures; displayed curve is instantaneous':state.dataset?.integration_seconds?' · '+(state.dataset.integration_seconds/60).toFixed(1)+' min average':'';
 // The 0.2.6 filter scorecard selects Direct in every band. Retain a validated
 // fallback where availability explicitly excludes it.
 const previewMethod=()=>{
@@ -286,6 +286,7 @@ function updateExportButtons(){
   $('figure-export-button').disabled=!exact;
   const fitResult=currentExact()?.fit;
   $('fit-result-button').hidden=!(fitResult&&(fitResult.joint||fitResult.uncertainty));
+  $('rv-joint-guide-note').hidden=!(fitResult?.joint&&currentExact()?.radial_velocity?.length);
   $('parameter-export-button').disabled=!state.dataset||examplesOnly();
   $('parameter-summary-button').disabled=!state.dataset||examplesOnly();
 }
@@ -1405,12 +1406,23 @@ function startEngine() {
       return;
     }
     if(data.type==='error') {
-      const outdated=state.current.revision!==state.revision;
-      const atmosphereRefused=state.current.type==='compute' && /atmosphere (?:table|extrapolation)|extrapolation_max_frac/i.test(data.error);
+      const failed=state.current;
+      const outdated=failed.revision!==state.revision;
+      const atmosphereRefused=failed.type==='compute' && /atmosphere (?:table|extrapolation)|extrapolation_max_frac/i.test(data.error);
       state.current=null;
+      if(failed.expanded&&!outdated&&failed.previousResult?.revision===state.revision) {
+        state.result=failed.previousResult;
+        previousExact=state.result;
+      }
       setBusy(false);
       if(state.queued) {state.queued=false;requestModel('compute');return;}
       if(outdated)return;
+      if(failed.expanded){
+        if(currentExact())labelCurve('Previous PHOEBE curve · fit did not complete');
+        updateExportButtons();updateStats();drawPlots();
+        status(cleanError(data.error),'error');toast(cleanError(data.error));
+        return;
+      }
       if(atmosphereRefused)atmosphereRefusalRevision=state.revision;
       if(atmosphereRefused && isHot(state.parameters)){
         const key=supportKey(state.dataset,state.parameters);
@@ -1465,6 +1477,7 @@ function requestModel(type='compute',fit=[],expanded={}) {
   if(type==='compute' && restoreExact())return;
   if(!state.ready){if(engineFailed)startEngine();return;}
   if(state.busy){state.queued=true;return;}
+  const priorResult=type==='fit'&&expanded.datasets?currentExact():null;
   state.result=null;exactPartial=null;
   if(type==='fit'){previousReference=latestFit||latestCompleted;clearDisplay();liveTiming=null;timingRevision=-1;}
   else if(!dragView) refreshPreview();
@@ -1472,7 +1485,7 @@ function requestModel(type='compute',fit=[],expanded={}) {
   updateExportButtons();updateStats();drawPlots();
   const id=++state.request;
   const plotCount=type==='fit' ? 513 : plotPhases();
-  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation,expanded:!!expanded.datasets};state.queued=false;setBusy(true,type==='fit');
+  state.current={id,revision:state.revision,type,plotCount,mode:modeOf(state.parameters),tides:state.parameters.distortion,heating:state.parameters.irradiation,expanded:!!expanded.datasets,previousResult:priorResult};state.queued=false;setBusy(true,type==='fit');
   const location=colabNativeMode?'in Colab’s native Python runtime':'in this browser';
   status(type==='fit'?`Fitting selected parameters ${location}…`:`Computing ${state.quality} model ${location}…`,'busy');
   clearInterval(elapsedTimer);
@@ -1593,7 +1606,15 @@ function currentOrbitMesh(){
   return orbitSurface.geometryKey===surfaceGeometryKey(state.parameters)?orbitSurface.mesh:null;
 }
 function currentOrbitSummary(){
-  return state.dataset ? orbitSummary(state.parameters,currentOrbitMesh(),!!unphysicalReason()||examplesOnly()) : null;
+  if(!state.dataset)return null;
+  const summary=orbitSummary(state.parameters,currentOrbitMesh(),!!unphysicalReason()||examplesOnly());
+  const result=currentExact();
+  if(!summary||!result?.fit?.joint||!result.radial_velocity?.length)return summary;
+  const fittedMass=result.fit.parameters?.includes('primary_mass');
+  return {...summary,
+    rows:summary.rows.map(row=>fittedMass?{...row,role:row.role.replace('From entered mass scale','From joint fit mass scale').replace('Entered mass scale','Joint fit parameter')}:row),
+    note:fittedMass?'Radial velocities contributed to the joint fit of the primary mass and orbital scale.':
+      'Radial velocities contributed to this joint fit. The primary mass was held fixed.'};
 }
 let orbitSummaryKey='';
 function renderOrbitSummary(){
@@ -1946,6 +1967,8 @@ async function loadExample(notify=true) {
       if(observed)data.observed_passband=observed.passband;
       if(choice==='examples/observed-v2612-oph.json')data.observed_passband='Johnson:V';
     }
+    // The default simulated observations were generated in the native Johnson V band.
+    if(choice==='example.json')data.observed_passband??='Johnson:V';
     let parameters=observed?observed.parameters:choice==='example.json'?DEFAULTS:(data.truth||data.starting_parameters);
     if(previewPreset && g2837PreviewPreset){
       const m=g2837PreviewPreset;
@@ -2163,7 +2186,7 @@ function bindEvents() {
       status('Stopped · surface calculation');return;
     }
     state.current.stopped=true;status('Stopping after this batch…','busy');return;
-  }toast('Calculation stopped. Restarting the cached browser engine.');startEngine();};
+  }toast(colabNativeMode?'Calculation stopped. Reconnecting to the native runtime.':'Calculation stopped. Restarting the cached browser engine.');startEngine();};
   $('dataset-details-button').onclick=()=>{
     const dataset=state.dataset;
     if(!dataset)return;
