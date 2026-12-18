@@ -219,9 +219,11 @@ function updateHistoryButtons() {
 
 function recordModel() {
   const previous=modelHistory[historyIndex];
-  if(!previous || [...Object.keys(DEFAULTS),'hot_atmosphere','hot_efficiency','hot_loghefrac','model_passband','companion_atmosphere'].some(key=>previous[key]!==state.parameters[key])) {
+  const rv=activeVelocity(state.dataset), gamma=displayGamma(rv);
+  const priorGamma=previous && previous.rv===rv ? previous.gamma : rv?.gamma??0;
+  if(!previous || gamma!==priorGamma || [...Object.keys(DEFAULTS),'hot_atmosphere','hot_efficiency','hot_loghefrac','model_passband','companion_atmosphere'].some(key=>previous.parameters[key]!==state.parameters[key])) {
     modelHistory.splice(historyIndex+1);
-    modelHistory.push({...state.parameters});
+    modelHistory.push({parameters:{...state.parameters},rv,gamma});
     if(modelHistory.length>101) modelHistory.shift();
     historyIndex=modelHistory.length-1;
   }
@@ -232,8 +234,15 @@ function stepModel(direction) {
   const target=historyIndex+direction;
   if(state.fitting || pointerHeld || target<0 || target>=modelHistory.length) return;
   const before=state.parameters;
+  const snapshot=modelHistory[target], rv=activeVelocity(state.dataset);
   historyIndex=target;
-  state.parameters={...modelHistory[target]};
+  state.parameters={...snapshot.parameters};
+  if(rv)velocityOffsets.set(rv,snapshot.rv===rv ? snapshot.gamma : rv.gamma??0);
+  if(Object.keys({...before,...state.parameters}).every(key=>before[key]===state.parameters[key])){
+    drawVelocityPlot(state.parameters,state.dataset);
+    updateHistoryButtons();
+    return;
+  }
   if(isHot(before)&&!isHot(state.parameters))hotSettingsSnapshot=captureHotSettings(before);
   const changed=Object.keys(DEFAULTS).filter(key=>before[key]!==state.parameters[key]);
   Object.keys(zoomOptions).forEach(centerSlider);
@@ -1378,7 +1387,7 @@ function startEngine() {
       if(matches) {
         if(current.expanded) {
           state.parameters={...data.result.parameters};
-          recordModel();state.revision++;
+          state.revision++;
           Object.keys(zoomOptions).forEach(centerSlider);
           updateControlValues();
         }
@@ -1396,6 +1405,7 @@ function startEngine() {
         const fittedGamma=data.result.fit?.systemic_velocity_kms;
         if(current.rvSource&&current.rvSource===activeVelocity(state.dataset)&&Number.isFinite(fittedGamma))
           velocityOffsets.set(current.rvSource,fittedGamma);
+        if(current.expanded)recordModel();
         $('plot-placeholder').hidden=true;$('fit-button').disabled=isHot(state.parameters)||fitBandMismatch();updateExportButtons();
         let text=`${data.result.quality==='refined'?'Refined':'Preview'} model · ${data.result.phases.length} phases · ${data.result.seconds.toFixed(1)} s`;
         if(data.result.hot_atmosphere)text=`Exact PHOEBE · ${selectedBand()!=='Johnson:V'?data.result.passband+' · ':''}${data.result.hot_atmosphere} · ${data.result.phases.length} phases`;
@@ -2115,8 +2125,9 @@ function bindEvents() {
     velocityOffsets.set(observations,value);
     drawVelocityPlot(state.parameters,state.dataset);
   };
-  $('rv-gamma').onchange=setVelocityOffset;
+  $('rv-gamma').onchange=event=>{setVelocityOffset(event);recordModel();};
   $('rv-gamma-slider').oninput=setVelocityOffset;
+  $('rv-gamma-slider').onchange=event=>{setVelocityOffset(event);recordModel();};
   $('rv-rescale').onclick=()=>drawVelocityPlot(state.parameters,state.dataset,true);
   for(const el of document.querySelectorAll('.close-dialog'))el.addEventListener('click',()=>el.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',(e)=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
@@ -2143,12 +2154,18 @@ function bindEvents() {
   };
   $('engine-retry').onclick=startEngine;
   $('reset-button').onclick=()=>{
-    state.parameters={...(state.fileDefaults??DEFAULTS)};
+    const rv=activeVelocity(state.dataset);
+    if(rv)velocityOffsets.delete(rv);
+    const defaults=state.fileDefaults??DEFAULTS;
+    const changed=Object.keys({...state.parameters,...defaults}).some(key=>state.parameters[key]!==defaults[key]);
+    state.parameters={...defaults};
     hotSettingsSnapshot=null;
     for(const key of Object.keys(modeSnapshots))modeSnapshots[key]=null;
     modeSnapshots[modeOf(state.parameters)]={...state.parameters};
     Object.keys(zoomOptions).forEach(centerSlider);
-    updateControlValues();parametersChanged(false,true);
+    updateControlValues();recordModel();
+    if(changed)parametersChanged(false,true);
+    else drawVelocityPlot(state.parameters,state.dataset,true);
   };
   bindExamplesPicker(loadExample);
   for(const button of document.querySelectorAll('.quality'))button.onclick=()=>{state.quality=button.dataset.quality;document.querySelectorAll('.quality').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});parametersChanged();scheduleCompute(50);};
