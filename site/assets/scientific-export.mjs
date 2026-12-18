@@ -1,24 +1,61 @@
 import {bandLabel,observedBand,modelBand} from './passband.mjs';
 const units={inclination:'deg',radius_primary:'separation',radius_secondary:'separation',
   fillout_factor:'dimensionless',temperature_ratio:'T2/T1',mass_ratio:'M2/M1',
-  eccentricity:'dimensionless',omega:'deg',period:'day',epoch:'dataset time unit'};
+  eccentricity:'dimensionless',omega:'deg',period:'day',epoch:'day'};
 
 const xml=value=>String(value??'').replace(/[<>&"']/g,char=>({
   '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[char]));
 const finite=value=>Number.isFinite(value)?value:null;
 
+const nonnegative=value=>Number.isFinite(value)&&value>=0?value:null;
+const positive=value=>Number.isFinite(value)&&value>0?value:null;
+function fitErrors(fit,comparison) {
+  if(!fit)return {byKey:new Map(),diagnostic:null,reason:null,warning:null,reducedChiSquare:null};
+  const raw=fit.uncertainty;
+  const reducedChiSquare=nonnegative(fit.joint?fit.reduced_chi2:comparison?.reduced_chi2);
+  const warning=reducedChiSquare>5?'The residuals are much larger than the supplied uncertainties. Local fit errors do not capture this model or data mismatch.':null;
+  const failed=fit.converged===false;
+  const reason=failed?'The local optimizer did not converge.':
+    (raw?.status==='unavailable'&&typeof raw.reason==='string'&&raw.reason||null);
+  const keys=Array.isArray(raw?.parameters)?raw.parameters.slice():[];
+  const estimates=Array.isArray(raw?.standard_errors)?raw.standard_errors:[];
+  const byKey=new Map();
+  if(!failed&&raw?.status==='available'&&keys.length===estimates.length&&new Set(keys).size===keys.length)
+    keys.forEach((key,i)=>{const error=positive(estimates[i]);if(typeof key==='string'&&error!==null)byKey.set(key,error);});
+  const diagnostic=raw?{
+    status:byKey.size?'available':'unavailable',
+    method:raw.method??null,noise:raw.noise??null,rank:raw.rank??null,
+    parameters:keys,
+    standard_errors:byKey.size?keys.map(k=>byKey.get(k)??null):null,
+    correlation:byKey.size===keys.length&&byKey.size&&Array.isArray(raw.correlation)?raw.correlation:null,
+    reason:byKey.size?null:reason??'No reliable local standard errors are available.',
+  }:null;
+  return {byKey,diagnostic,reason,warning,reducedChiSquare};
+}
+
 export function parameterExport({parameters,dataset,result,quality,nativePhases,meshOverride=null,runtime}) {
   const authoritative=!!result;
-  const fitted=new Set(result?.fit?.parameters || []);
+  const fit=result?.fit;
+  const errors=fitErrors(fit,result?.comparison);
+  const fitted=new Set(Array.isArray(fit?.parameters)?fit.parameters:[]);
   const geometry=parameters.contact?'contact':parameters.semidetached?'semi-detached':'detached';
   const active=['inclination',...(geometry==='detached'?['radius_primary','radius_secondary','eccentricity','omega']:
     geometry==='contact'?['fillout_factor']:[parameters.donor==='primary'?'radius_secondary':'radius_primary']),
     'temperature_ratio','mass_ratio','period','epoch'];
-  const rows=active.map(name=>({name,value:finite(parameters[name]),unit:units[name],
-    role:fitted.has(name)?'fitted':result?.fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value'}));
-  rows.push({name:'primary_mass',value:parameters.primary_mass??1.2,unit:'solar mass',role:'held fixed at the entered value'},
-            {name:'primary_temperature',value:parameters.primary_teff??6300,unit:'K',role:'held fixed at the entered value'},
+  const physical=(name,value,unit,fitKey=name)=>{
+    const isFitted=fitted.has(fitKey);
+    const standard_error=isFitted?errors.byKey.get(fitKey)??null:null;
+    return {name,value:finite(value),unit,
+      role:isFitted?'fitted':fit?'held fixed during fit':authoritative?'forward-model value':'unfitted snapshot value',
+      standard_error,uncertainty_status:isFitted?(standard_error===null?'unavailable':'available'):fit?'fixed':'not_applicable'};
+  };
+  const rows=active.map(name=>physical(name,parameters[name],units[name]));
+  rows.push(physical('primary_mass',parameters.primary_mass??1.2,'solar mass'),
+            physical('primary_temperature',parameters.primary_teff??6300,'K','primary_teff'),
             {name:'passband',value:result?.passband??modelBand(dataset,parameters),unit:null,role:observedBand(dataset)?(observedBand(dataset)===(result?.passband??modelBand(dataset,parameters))?'Matched to the observations':'Comparison over '+bandLabel(observedBand(dataset))+' observations'):'Observed filter not specified'});
+  if(Number.isFinite(fit?.systemic_velocity_kms))rows.push({
+    name:'systemic_velocity',value:fit.systemic_velocity_kms,unit:'km/s',
+    role:'profiled from radial velocities',standard_error:null,uncertainty_status:'unavailable'});
   if(result?.integration_method==='per_exposure_gauss_legendre')rows.push(
     {name:'exposure_integration',value:result.integration_nodes,unit:'nodes',role:'Gauss–Legendre flux averages over individual logged exposures'},
     {name:'magnitude_offset_points',value:result.comparison.offset_points,unit:'points',role:'WFC measurements at absolute phases 0.07 to 0.43'});
@@ -52,10 +89,15 @@ export function parameterExport({parameters,dataset,result,quality,nativePhases,
       ...(result?.mesh_target?{mesh_target:result.mesh_target,source:result.source,
       bolometric_sha256:result.bolometric_sha256,integration_method:result.integration_method}:{}),native_curve_phases:nativePhases,engine_runtime:authoritative?(result.runtime||runtime):null,
       engine_version:authoritative?'PHOEBE 2.5.4':null,passband_sha256:result?.passband_sha256??null,model_phase_count:authoritative?result.phases.length:null},
-    fit:result?.fit?{parameters:[...result.fit.parameters],objective_phases:result.fit.objective_phases,objective_triangles:result.fit.objective_triangles,
-      evaluations:result.fit.evaluations,converged:result.fit.converged,
-      message:result.fit.message||null,uncertainties:null,
-      note:'PHOEBE Lab does not estimate parameter uncertainties or uniqueness.'}:null,
+    fit:fit?{parameters:[...fitted],objective_phases:fit.objective_phases,objective_triangles:fit.objective_triangles,
+      evaluations:fit.evaluations,converged:fit.converged,joint:!!fit.joint,
+      message:fit.message||null,uncertainties:errors.diagnostic,reduced_chi2:errors.reducedChiSquare,
+      uncertainty_warning:errors.warning,
+      note:errors.diagnostic?.status==='available'?
+        'Quoted errors are approximate local 1σ standard errors for fitted parameters, in the listed units.'+
+        (errors.diagnostic.noise==='residual_scale'?' The noise scale was estimated from residuals.':'')+
+        ' They do not establish a unique solution or include systematic errors.':
+        errors.reason||'No reliable local standard errors are available for this fit.'}:null,
     statistics:authoritative?{residual_rms:comparison?.rms??null,reduced_chi2:comparison?.reduced_chi2??null,
       ...(comparison?.weighted_rms_mag!=null?{weighted_rms_mag:comparison.weighted_rms_mag,
         chi2_units:'magnitude',offset_points:comparison.offset_points}:{}),normalized_flux:true}:null,
@@ -190,12 +232,25 @@ export function scientificFigurePdf({datasetName,result,width=960,height=720,opt
   return pdfDocument(parts,width,height);
 }
 
+export const parameterColumns=['Parameter','Value','Unit','Role','Std. error (1σ)'];
 export function parameterTable(report){
-  return report.model.parameters.map(row=>({parameter:row.name,value:row.value,unit:row.unit||'',role:row.role}));
+  return report.model.parameters.map(row=>({
+    parameter:row.name,value:row.value,unit:row.unit||'',role:row.role,
+    standard_error:row.standard_error??null,uncertainty_status:row.uncertainty_status??'not_applicable',
+  }));
 }
-
+export function parameterErrorLabel(row){
+  if(row.uncertainty_status==='available'&&positive(row.standard_error)!==null)
+    return '±'+String(Number(row.standard_error.toPrecision(3)));
+  return row.uncertainty_status==='unavailable'?'Unavailable':'—';
+}
 const tabCell=value=>String(value??'').replace(/[\t\r\n]+/g,' ');
 export function parameterTsv(report){
-  const rows=[['Parameter','Value','Unit','Role'],...parameterTable(report).map(row=>[row.parameter,row.value,row.unit,row.role])];
+  const rows=[[...parameterColumns,'Uncertainty status'],
+    ...parameterTable(report).map(row=>[row.parameter,row.value,row.unit,row.role,row.standard_error,row.uncertainty_status])];
+  if(report.fit){
+    rows.push(['Fit uncertainty note',report.fit.note,'','','','']);
+    if(report.fit.uncertainty_warning)rows.push(['Fit uncertainty warning',report.fit.uncertainty_warning,'','','','']);
+  }
   return rows.map(row=>row.map(tabCell).join('\t')).join('\r\n')+'\r\n';
 }

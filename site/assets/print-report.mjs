@@ -1,3 +1,4 @@
+import {parameterColumns,parameterErrorLabel} from './scientific-export.mjs?v=fit-report-errors';
 // A report freezes the displayed canvases and their labels. It does not submit a job.
 const reportCSS = `
 .phoebe-report{font:11pt/1.35 system-ui,sans-serif;color:#20202a;background:white;text-align:left}
@@ -161,18 +162,23 @@ export function bindPrintReport({snapshot,download,toast}) {
     element('p',model.mass_ratio_definition+' · phase zero: '+model.phase_zero_definition,settings);
     const table=element('table',null,settings);
     const head=element('tr',null,element('thead',null,table));
-    for(const header of ['Parameter','Value','Unit','Role'])element('th',header,head).scope='col';
+    for(const header of parameterColumns)element('th',header,head).scope='col';
     const tbody=element('tbody',null,table);
     for(const row of s.rows){
       const tr=element('tr',null,tbody);
-      for(const value of [String(row.parameter).replaceAll('_',' '),row.value,row.unit,row.role])element('td',String(value??'—'),tr);
+      for(const value of [String(row.parameter).replaceAll('_',' '),row.value,row.unit,row.role,parameterErrorLabel(row)])element('td',String(value??'—'),tr);
     }
     element('h2','Computation and fit',detailsPage);
     element('p',[label('model-status-text'),compute.model_phase_count&&compute.model_phase_count+' completed phases','Resolution setting: '+compute.quality].filter(Boolean).join(' · '),detailsPage);
     if(s.exact){
-      element('p','Residual RMS: '+label('rms-stat')+' (normalized flux) · Reduced χ²: '+label('chi-stat'),detailsPage);
       const fit=s.record.fit;
-      if(fit)element('p','Local fit: '+fit.parameters.join(', ')+' · '+fit.evaluations+' evaluations · '+(fit.converged?'converged':'not converged')+'. '+fit.note,detailsPage);
+      const rmsLabel=fit?.joint?'Main-band residual RMS: ':'Residual RMS: ';
+      element('p',rmsLabel+label('rms-stat')+' (normalized flux)'+(fit?.joint?'':' · Reduced χ²: '+label('chi-stat')),detailsPage);
+      if(fit){
+        const chi=fit.joint&&Number.isFinite(fit.reduced_chi2)?' · combined reduced χ²: '+fit.reduced_chi2.toPrecision(4):'';
+        element('p',(fit.joint?'Joint fit: ':'Local fit: ')+fit.parameters.join(', ')+' · '+fit.evaluations+' evaluations · '+(fit.converged?'converged':'not converged')+chi+'. '+fit.note,detailsPage);
+        if(fit.uncertainty_warning)element('p',fit.uncertainty_warning,detailsPage).className='report-warning';
+      }
     } else element('p','No current exact fit statistics are included.',detailsPage);
     plot(detailsPage,'time-curve','Unfolded observations',label('time-origin'));
     return report;

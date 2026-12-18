@@ -25,8 +25,8 @@ import {createScientificEngine,nativeKernelConfig,nativeKernelRequired} from './
 import {applyBrowserWorkerDefaults,applyColabRuntimeUI,applyColabWorkerStatus,canOpenAdvancedWorkspace,isNativeProjectJson,NATIVE_PROJECT_ERROR} from './runtime-mode.mjs?v=instant-preview-guide1';
 import {geometryPhysicalReason,geometryPhysicalIssue,freeLobeRadius} from '../experiment/preview-confidence.mjs?v=semi-radius1';
 import {OBSERVATION_EXAMPLES,observationDataset} from './observation-examples.mjs?v=025-observed-1';
-import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=mesh1';
-import {bindPrintReport} from './print-report.mjs?v=residual-fixed1';
+import {parameterExport,parameterTable,parameterTsv,parameterErrorLabel,scientificFigurePdf,scientificFigureSvg} from './scientific-export.mjs?v=fit-report-errors';
+import {bindPrintReport} from './print-report.mjs?v=fit-report-errors';
 import {orbitSummary} from './orbit-summary.mjs';
 import {bindJointFit,lightSettings,renderFitSummary} from './joint-fit.mjs?v=027';
 const $ = (id) => document.getElementById(id);
@@ -308,10 +308,14 @@ function showParameterRecord(){
   const report=parameterRecord(),body=$('parameter-table-body');body.replaceChildren();
   for(const row of parameterTable(report)){
     const tr=document.createElement('tr');
-    for(const value of [row.parameter,row.value,row.unit,row.role]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+    for(const value of [row.parameter,row.value,row.unit,row.role,parameterErrorLabel(row)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
     body.append(tr);
   }
   $('parameter-authority').textContent=report.authority.statement;
+  $('parameter-fit-note').textContent=report.fit?.note??'No current fit; no parameter errors are shown.';
+  const warning=$('parameter-fit-warning');
+  warning.hidden=!report.fit?.uncertainty_warning;
+  warning.textContent=report.fit?.uncertainty_warning??'';
   $('parameter-copy-fallback').hidden=true;
   $('parameter-dialog').showModal();
 }

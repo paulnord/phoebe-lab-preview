@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parameterExport,parameterTable,parameterTsv,scientificFigurePdf,scientificFigureSvg} from '../site/assets/scientific-export.mjs';
+import {parameterExport,parameterTable,parameterTsv,parameterErrorLabel,scientificFigurePdf,scientificFigureSvg} from '../site/assets/scientific-export.mjs';
 
 const parameters={contact:true,semidetached:false,donor:'primary',inclination:86,radius_primary:.21,
   radius_secondary:.17,fillout_factor:.134,temperature_ratio:1.032,mass_ratio:.534,eccentricity:0,
@@ -22,9 +22,37 @@ assert.equal(fitted.model.phase_zero_definition,'epoch / PHOEBE t0_supconj');
 assert.equal(fitted.fit.uncertainties,null);assert.equal(fitted.statistics.residual_rms,.01);
 assert.equal(parameterTable(fitted).find(row=>row.parameter==='mass_ratio').role,'fitted');
 assert.equal(parameterTable(fitted).find(row=>row.parameter==='period').role,'held fixed during fit');
-const tsv=parameterTsv(fitted);assert(tsv.startsWith('Parameter\tValue\tUnit\tRole\r\n'));
+const tsv=parameterTsv(fitted);assert(tsv.startsWith('Parameter\tValue\tUnit\tRole\tStd. error (1σ)\tUncertainty status\r\n'));
 assert(tsv.includes('mass_ratio\t0.534\tM2/M1\tfitted'));assert.equal(typeof parameterTable(fitted)[0].value,'number');
 
+const stats={status:'available',method:'local_linearized',noise:'provided_sigma',
+  parameters:['epoch','primary_teff','inclination','primary_mass','period'],standard_errors:[.00001,123,.3,.02,.05],
+  correlation:null,rank:5};
+const complex={...result,fit:{...result.fit,joint:true,reduced_chi2:78,systemic_velocity_kms:23.12,
+  parameters:['inclination','epoch','primary_mass','primary_teff'],uncertainty:stats}};
+const makeReport=result=>parameterExport({parameters:{...parameters,primary_teff:6100,primary_mass:1.3},
+  dataset,result,quality:'preview',nativePhases:129,runtime:'Colab'});
+const rich=makeReport(complex);
+const row=k=>parameterTable(rich).find(x=>x.parameter===k);
+for(const [key,value,unit] of [['primary_temperature',123,'K'],['primary_mass',.02,'solar mass'],['epoch',.00001,'day'],['inclination',.3,'deg']]){
+  assert.equal(row(key).standard_error,value);assert.equal(row(key).unit,unit);assert.equal(row(key).role,'fitted');
+}
+assert.equal(parameterErrorLabel(row('primary_temperature')),'±123');
+assert.equal(row('period').standard_error,null);assert.equal(row('period').uncertainty_status,'fixed');
+assert.equal(row('systemic_velocity').role,'profiled from radial velocities');
+assert.equal(parameterErrorLabel(row('systemic_velocity')),'Unavailable');
+assert.match(rich.fit.uncertainty_warning,/residuals are much larger/);
+assert.match(parameterTsv(rich),/primary_temperature\t6100\tK\tfitted\t123\tavailable/);
+assert.match(parameterTsv(rich),/Fit uncertainty warning/);
+assert.equal(makeReport(null).fit,null);
+assert.equal(parameterTable(makeReport(null)).find(x=>x.parameter==='primary_temperature').standard_error,null);
+const failed=makeReport({...complex,fit:{...complex.fit,converged:false}});
+assert.equal(failed.fit.uncertainties.status,'unavailable');
+assert.equal(parameterTable(failed).find(x=>x.parameter==='primary_temperature').standard_error,null);
+assert.match(failed.fit.note,/did not converge/);
+const degenerate=makeReport({...complex,fit:{...complex.fit,uncertainty:{...stats,status:'unavailable',reason:'Reached a bound.'}}});
+assert.match(degenerate.fit.note,/Reached a bound/);
+assert.equal(parameterTable(degenerate).find(x=>x.parameter==='primary_temperature').uncertainty_status,'unavailable');
 assert.throws(()=>scientificFigureSvg({datasetName:'none',result:null}),/current completed/);
 const svg=scientificFigureSvg({datasetName:'Held-out & checked',result});
 for(const text of ['<svg','Normalized flux','Residual (observed - model)','Orbital phase','Authoritative PHOEBE model','Colab native Python'])assert(svg.includes(text),text);

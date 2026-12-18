@@ -11,6 +11,8 @@ Use the Colab native runtime for the joint fit. The original single-light-curve 
 
 Velocity predictions use the stars’ center-of-mass motion, not changes in line profiles during eclipses. Separate observing campaigns can require different radial-velocity zero points, changing orbital elements, additional light, or a temperature constraint. Treat a poor fit with these effects as a model limitation. Do not change the time standard, passband or units merely to obtain a lower score.
 
+Open **Parameters** after a completed fit to see its local 1σ standard errors beside the fitted values. The copied TSV, parameter JSON, and printable report carry those errors as well. A fixed or derived value does not get a fabricated error bar. The automatically profiled systemic velocity is reported without a standard error. If you move a slider or load different data, the updated snapshot does not retain uncertainties from the earlier fit.
+
 ## Try the built-in control
 
 In the same fit dialog, choose **Load simulated joint-fit demo**. It loads Johnson V, Johnson B (120-second integrations), and both simulated velocity series. Reopen the fit dialog and run the selected epoch and mass-ratio fit. Open **Fit results** to inspect the separate model curves and residuals or save the diagnostic JSON. The values used to generate the control are q=0.933 and systemic velocity +23 km/s; the starting q is 0.91 and the epoch starts 0.008 d late.
