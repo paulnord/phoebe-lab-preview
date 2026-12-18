@@ -93,8 +93,10 @@ def read_rv_layout(layout):
         line = re.sub(r"([+-])\s+(?=\d)", r"\1", line.replace("−", "-"))
         if not re.match(r"^\s*3\d{4}\s+\d{3}\.\d{4}\s+0\.\d{3}\s+", line):
             continue
-        fields = line.split()
-        require(len(fields) == 10, "Unexpected RV Table 2 column count")
+        # pdftotext -layout may append the facing prose column to a row.
+        fields = line.split()[:10]
+        require(len(fields) == 10 and fields[-1].isdecimal(),
+                "Unexpected RV Table 2 numeric columns")
         run, h, published_phase, v1, s1, _, v2, s2, _, sn = map(float, fields)
         t = 2451000 + h
         require(.1 <= s1 <= 2 and .1 <= s2 <= 2 and abs(v1) < 160 and abs(v2) < 160,
